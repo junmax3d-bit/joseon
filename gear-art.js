@@ -1,0 +1,2 @@
+// tools/import_gear_icons.py 가 만듦 — 들어온 장비 아이콘 (<칸>-<등급>)
+export const GEAR_ART = ["charm-0", "charm-1", "charm-2", "charm-3", "charm-4", "hat-0", "hat-1", "hat-2", "hat-3", "hat-4", "norigae-0", "norigae-1", "norigae-2", "norigae-3", "norigae-4", "shoes-0", "shoes-1", "shoes-2", "shoes-3", "shoes-4", "sword-0", "sword-1", "sword-2", "sword-3", "sword-4", "vest-0", "vest-1", "vest-2", "vest-3", "vest-4"];

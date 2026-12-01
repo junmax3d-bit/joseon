@@ -1,0 +1,10 @@
+export const GRAPHICS={quality:{label:'화질',dpr:1.8,pixels:2200000,min:.85},balanced:{label:'균형',dpr:1.6,pixels:1800000,min:.8},performance:{label:'성능',dpr:1.3,pixels:1200000,min:.75}};
+export function graphicsMode(mode){return Object.hasOwn(GRAPHICS,mode)?mode:'balanced';}
+export function renderSize(width,height,dpr=1,mobile=false,mode='balanced'){const config=GRAPHICS[graphicsMode(mode)],scale=Math.min(Math.max(1,dpr||1),mobile?config.dpr:2),budget=mobile?config.pixels:3000000;const reduce=Math.min(1,Math.sqrt(budget/Math.max(1,width*height*scale*scale)));return {width:Math.max(1,Math.floor(width*scale*reduce)),height:Math.max(1,Math.floor(height*scale*reduce))};}
+// Separate slow/fast thresholds prevent oscillation; recovery needs sustained stable play.
+export class FrameBudget{
+ constructor(mobile=false,mode='balanced'){this.mobile=mobile;this.setMode(mode);}
+ setMode(mode){this.mode=graphicsMode(mode);this.scale=1;this.count=this.total=this.slow=this.stable=0;this.last=null;this.measureFrames=0;this.measureMs=0;this.measureSlow=0;this.hist=Array(251).fill(0);}
+ sample(ms){if(!Number.isFinite(ms)||ms<=0||ms>250)return;this.measureFrames++;this.measureMs+=ms;if(ms>25)this.measureSlow++;this.hist[Math.min(250,Math.ceil(ms))]++;this.count++;this.total+=ms;if(ms>25)this.slow++;if(this.count<120)return;this.last={averageMs:this.total/this.count,slowFrames:this.slow,frames:this.count};if(this.mobile){if(this.last.averageMs>25&&this.slow>36){this.scale=Math.max(GRAPHICS[this.mode].min,Math.round((this.scale-.1)*100)/100);this.stable=0;}else if(this.last.averageMs<19&&this.slow<6){this.stable++;if(this.stable>=3){this.scale=Math.min(1,Math.round((this.scale+.05)*100)/100);this.stable=0;}}else this.stable=0;}this.count=this.total=this.slow=0;}
+ report(){let cumulative=0,p95=0;for(let i=0;i<this.hist.length;i++){cumulative+=this.hist[i];if(cumulative>=this.measureFrames*.95){p95=i;break;}}return {...this.last,resolutionScale:this.scale,mode:this.mode,samples:this.measureFrames,averageFps:this.measureMs?this.measureFrames*1000/this.measureMs:0,p95Ms:p95,slowPct:this.measureFrames?this.measureSlow*100/this.measureFrames:0};}
+}

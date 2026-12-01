@@ -1,0 +1,146 @@
+{
+  "lobby": {
+    "title": "Assembly Bay",
+    "bpm": 92,
+    "loopEnd": 83.47825,
+    "bars": 32,
+    "peak": 0.46975788474082947,
+    "rms": 0.08500000089406967
+  },
+  "stage-01": {
+    "title": "Dockside Drive",
+    "bpm": 126,
+    "loopEnd": 60.952375,
+    "bars": 32,
+    "peak": 0.597607433795929,
+    "rms": 0.11000000685453415
+  },
+  "stage-02": {
+    "title": "Scrap Circuit",
+    "bpm": 128,
+    "loopEnd": 60.0,
+    "bars": 32,
+    "peak": 0.5866358876228333,
+    "rms": 0.10999999195337296
+  },
+  "stage-03": {
+    "title": "Battery Rush",
+    "bpm": 130,
+    "loopEnd": 59.0769375,
+    "bars": 32,
+    "peak": 0.6016392111778259,
+    "rms": 0.10999999940395355
+  },
+  "stage-04": {
+    "title": "Harbor Guardian",
+    "bpm": 132,
+    "loopEnd": 58.1818125,
+    "bars": 32,
+    "peak": 0.5947266817092896,
+    "rms": 0.10999999195337296
+  },
+  "stage-05": {
+    "title": "Molten Motor",
+    "bpm": 132,
+    "loopEnd": 58.1818125,
+    "bars": 32,
+    "peak": 0.555967390537262,
+    "rms": 0.11000000685453415
+  },
+  "stage-06": {
+    "title": "Forge Assembly",
+    "bpm": 134,
+    "loopEnd": 57.3134375,
+    "bars": 32,
+    "peak": 0.6075917482376099,
+    "rms": 0.10999999195337296
+  },
+  "stage-07": {
+    "title": "Heat Surge",
+    "bpm": 136,
+    "loopEnd": 56.47059375,
+    "bars": 32,
+    "peak": 0.5815466046333313,
+    "rms": 0.10999999940395355
+  },
+  "stage-08": {
+    "title": "Iron Sentinel",
+    "bpm": 138,
+    "loopEnd": 55.6521875,
+    "bars": 32,
+    "peak": 0.562109112739563,
+    "rms": 0.10999999195337296
+  },
+  "stage-09": {
+    "title": "Neon Relay",
+    "bpm": 138,
+    "loopEnd": 55.6521875,
+    "bars": 32,
+    "peak": 0.5757332444190979,
+    "rms": 0.10999999940395355
+  },
+  "stage-10": {
+    "title": "Quantum Workshop",
+    "bpm": 140,
+    "loopEnd": 54.85715625,
+    "bars": 32,
+    "peak": 0.5833148956298828,
+    "rms": 0.10999999195337296
+  },
+  "stage-11": {
+    "title": "Voltage Sprint",
+    "bpm": 142,
+    "loopEnd": 54.0845,
+    "bars": 32,
+    "peak": 0.5520191192626953,
+    "rms": 0.10999999195337296
+  },
+  "stage-12": {
+    "title": "Core Overdrive",
+    "bpm": 144,
+    "loopEnd": 53.33334375,
+    "bars": 32,
+    "peak": 0.5532994866371155,
+    "rms": 0.11000000685453415
+  },
+  "theme-harbor": {
+    "title": "Harbor Circuit",
+    "bpm": 108,
+    "loopEnd": 35.5555625,
+    "bars": 16,
+    "peak": 0.6466949583480145,
+    "rms": 0.10659116126223539
+  },
+  "theme-forge": {
+    "title": "Molten Machinery",
+    "bpm": 116,
+    "loopEnd": 33.1034375,
+    "bars": 16,
+    "peak": 0.7238113974737532,
+    "rms": 0.10708459049446314
+  },
+  "theme-power": {
+    "title": "Voltage Relay",
+    "bpm": 128,
+    "loopEnd": 30.0,
+    "bars": 16,
+    "peak": 0.6574607865227805,
+    "rms": 0.10670750366363121
+  },
+  "theme-cooling": {
+    "title": "Cryogenic Signal",
+    "bpm": 96,
+    "loopEnd": 40.0,
+    "bars": 16,
+    "peak": 0.6577947742306066,
+    "rms": 0.1068645029254649
+  },
+  "theme-reactor": {
+    "title": "Reactor Overdrive",
+    "bpm": 136,
+    "loopEnd": 28.23528125,
+    "bars": 16,
+    "peak": 0.6290712158523725,
+    "rms": 0.1070330412494957
+  }
+}

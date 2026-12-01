@@ -1,0 +1,1793 @@
+/* GPT 그림 재료 입히기 (그림: assets/ui/*.webp, 원본: 새그림/완성/원본 → 지시서 02 전투, 03 메뉴)
+   ui-theme.css 다음에 읽혀서 색 상자 모양을 그림으로 덮는다. 글자는 그대로 두고 바탕만 바꾼다.
+   늘어나는 판(버튼·창·막대)은 border-image 9칸 자르기로 모서리 나사가 찌그러지지 않게 한다. */
+
+:root{--ui:url(assets/ui/)}
+
+/* ───────── 전투 화면 ───────── */
+
+/* 대시 버튼: 원형 그림 4종 (보통 · 눌림 · 대기 · 각성 중) */
+/* 아래 '대시 베기' 글자가 화면 밖으로 잘리지 않게 버튼을 조금 올림 */
+#attack{width:92px!important;height:92px!important;bottom:14px!important;border:0!important;border-radius:50%!important;box-shadow:none!important;
+  background:url(assets/ui/dash.webp) center/contain no-repeat!important;color:#fff!important;overflow:visible}
+#attack>span{opacity:0}
+#attack small{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);white-space:nowrap;font-size:12px!important;font-weight:800;color:#ffe2b8;text-shadow:0 1px 2px #000,0 0 6px #000}
+#attack:active,#attack.pressed{background-image:url(assets/ui/dash-press.webp)!important}
+#attack.lungeCooling{background-image:url(assets/ui/dash-cool.webp)!important}
+#attack.ultimate{background-image:url(assets/ui/dash-over.webp)!important;animation:none!important;filter:drop-shadow(0 0 10px #5ff4ffaa)}
+/* 대기 링: 가운데 맞춤(style.css의 left/top 50% + translate)은 그대로 두고 크기만 그림 테두리에 맞춤 */
+#attack .lungeRing{width:calc(100% - 6px)!important}
+#attack.empty{filter:saturate(.5) brightness(.8)}
+
+/* 조이스틱 */
+#joystick{border:0!important;box-shadow:none!important;background:url(assets/ui/joy-base.webp) center/contain no-repeat!important}
+#stick{border:0!important;box-shadow:none!important;background:url(assets/ui/joy-knob.webp) center/88% no-repeat!important}
+
+/* 일시정지 · 소리 (글자 숨기고 그림만) */
+#pause,#sound{width:32px!important;height:32px!important;padding:0!important;border:0!important;box-shadow:none!important;font-size:0!important;color:transparent!important;
+  background:url(assets/ui/btn-pause.webp) center/contain no-repeat!important}
+#sound{background-image:url(assets/ui/btn-sound-on.webp)!important}
+#sound[aria-pressed="false"]{background-image:url(assets/ui/btn-sound-off.webp)!important}
+#sound svg,#pause svg{display:none}
+
+/* 체력 막대: 금속 틀 안에 채움 */
+.inCombat .health{height:15px!important;box-sizing:border-box;padding:4px 6px 4px 17px;border:0!important;border-radius:0!important;background:none!important;
+  border-image:url(assets/ui/bar-hp.webp) 40 60 40 200 fill/5px 6px 5px 17px stretch!important;overflow:visible!important}
+.inCombat #healthFill{height:100%!important;border-radius:2px}
+
+/* 기운 구슬 칸: 빈 홈 → 청록 결정 */
+#coreCells i{width:14px!important;height:14px!important;border:0!important;border-radius:0!important;transform:none!important;box-shadow:none!important;
+  background:url(assets/ui/core-empty.webp) center/contain no-repeat!important}
+#coreCells i.filled{background-image:url(assets/ui/core-full.webp)!important;filter:drop-shadow(0 0 4px #5ff4ff)}
+
+/* 방 진행 막대 / 보스 체력 막대 */
+#bossBar>div{border:0!important;box-shadow:none!important;background:none!important;height:16px!important;box-sizing:border-box;padding:4px 8px 4px 22px;
+  border-image:url(assets/ui/bar-room.webp) 40 60 40 200 fill/6px 8px 6px 22px stretch!important}
+#bossBar>div>i{height:100%!important;border-radius:2px}
+#bossBar:not(.horde)>div{height:22px!important;padding:6px 10px 6px 30px;border-image:url(assets/ui/bar-boss.webp) 60 70 60 250 fill/8px 10px 8px 30px stretch!important}
+
+/* 엽전 표시판 */
+#boltCount{border:0!important;box-shadow:none!important;background:none!important;border-image:url(assets/ui/plate-bolt.webp) 50 fill/8px stretch!important;padding:4px 10px 4px 6px!important}
+
+/* 안내 띠 */
+#notice{border:0!important;box-shadow:none!important;background:none!important;border-image:url(assets/ui/banner-info.webp) 60 110 60 110 fill/9px 16px stretch!important;padding:8px 22px!important}
+
+/* ───────── 경기 밖 화면 (기지 · 창) ───────── */
+
+/* 기지 바탕: 격납고 그림 위에 어두운 막을 덮어 글자가 잘 읽히게 */
+#modal.hub{background:linear-gradient(#0b121bb8,#0b121be6),url(assets/ui/base-bg.webp) center/cover!important}
+
+/* 위쪽 버튼: 친구에게 공유(share.js) · 설정 · 도움말 */
+#modal .deskTop #shareGame,#modal .deskTop #musicSettings,#modal .deskTop #learn{width:36px;height:36px;padding:0;border:0!important;box-shadow:none!important;font-size:0!important;color:transparent!important;
+  background:url(assets/ui/btn-gear.webp) center/contain no-repeat!important}
+#modal .deskTop #learn{background-image:url(assets/ui/btn-help.webp)!important}
+#modal .deskTop #shareGame{background-image:url(assets/ui/btn-share.webp)!important}
+#modal .deskTop #shareGame:active{transform:scale(.92)}
+
+/* 경험치 막대 */
+#modal .deskXP{height:12px!important;box-sizing:border-box;padding:3px 6px;border:0!important;background:none!important;border-image:url(assets/ui/bar-xp.webp) 20 40 fill/4px 6px stretch!important}
+#modal .deskXP i{height:100%!important}
+
+/* 방 10칸 지도 */
+.runMap li{border:0!important;box-shadow:none!important;background:url(assets/ui/room-normal.webp) center/100% 100% no-repeat!important;position:relative;aspect-ratio:1;
+  display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.runMap li.core{background-image:url(assets/ui/room-core.webp)!important}
+.runMap li.elite{background-image:url(assets/ui/room-elite.webp)!important}
+.runMap li.boss{background-image:url(assets/ui/room-boss.webp)!important}
+.runMap li.done{background-image:url(assets/ui/room-cleared.webp)!important}
+.runMap li b{position:absolute;top:2px;left:5px;font-size:12px!important;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000}
+.runMap li small{display:none!important;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000}
+/* 지금 도전할 방: 반짝이는 테두리 */
+.runMap li:first-child:not(.done)::after,.runMap li.done+li:not(.done)::after{content:'';position:absolute;inset:-3px;pointer-events:none;
+  background:url(assets/ui/room-current.webp) center/100% 100% no-repeat;animation:roomNow 1s ease-in-out infinite alternate}
+@keyframes roomNow{from{opacity:.55}to{opacity:1}}
+
+/* 최고 기록 배지 */
+.runBest::before{content:'';display:inline-block;width:22px;height:22px;margin-right:6px;vertical-align:-6px;background:url(assets/ui/badge-best.webp) center/contain no-repeat}
+
+/* 큰 출격 버튼 */
+#sortie.runStart{border:0!important;box-shadow:none!important;background:none!important;border-image:url(assets/ui/btn-sortie.webp) 70 90 70 90 fill/16px 22px stretch!important;color:#2a1606!important;text-shadow:0 1px 0 #ffd9a0}
+#sortie.runStart:active{border-image-source:url(assets/ui/btn-sortie-press.webp)!important}
+
+/* 아래 탭 3개: 바닥판 + 그림 아이콘 */
+.hubTabs button{border:0!important;box-shadow:none!important;background:none!important;border-image:url(assets/ui/tab-normal.webp) 60 fill/12px stretch!important}
+.hubTabs button.active{border-image-source:url(assets/ui/tab-active.webp)!important;color:#bff9ff!important}
+.hubTabs button svg{opacity:0;width:0!important;margin:0!important}
+.hubTabs button::before{content:'';flex:none;display:inline-block;width:26px;height:26px;margin-right:4px;vertical-align:middle;background:url(assets/ui/tab-match.webp) center/contain no-repeat}
+.hubTabs button[data-tab="workshop"]::before{background-image:url(assets/ui/tab-workshop.webp)}
+.hubTabs button[data-tab="challenges"]::before{background-image:url(assets/ui/tab-record.webp)}
+
+/* 수련장 작은 탭 6개: 이름 앞에 그림 아이콘 */
+.subTabs button::before{content:'';flex:none;display:block;width:24px;height:24px;margin:0 auto 1px;background:center/contain no-repeat}
+.subTabs button[data-work="robot"]::before{background-image:url(assets/ui/sub-robot.webp)}
+.subTabs button[data-work="upgrade"]::before{background-image:url(assets/ui/sub-upgrade.webp)}
+.subTabs button[data-work="special"]::before{background-image:url(assets/ui/sub-special.webp)}
+.subTabs button[data-work="paint"]::before{background-image:url(assets/ui/sub-paint.webp)}
+.subTabs button[data-work="devices"]::before{background-image:url(assets/ui/sub-device.webp)}
+.subTabs button[data-work="pet"]::before{background-image:url(assets/ui/sub-pet.webp)}
+
+/* 창(일시정지 · 이어하기 · 결과): 철판 창 틀 + 그림 버튼 */
+#modal:not(.hub){border:0!important;box-shadow:0 18px 40px #000a!important;background:none!important;
+  border-image:url(assets/ui/panel-big.webp) 70 70 70 70 fill/18px stretch!important}
+#modal:not(.hub) button:not(.secondary):not([data-tab]):not([data-work]){border:0!important;box-shadow:none!important;background:none!important;
+  border-image:url(assets/ui/btn-yellow.webp) 50 80 50 80 fill/12px 18px stretch!important;color:#2a1a04!important}
+#modal button.secondary:not(#musicSettings):not(#learn){border:0!important;box-shadow:none!important;background:none!important;
+  border-image:url(assets/ui/btn-navy.webp) 50 80 50 80 fill/12px 18px stretch!important;color:#e6eef5!important}
+#modal button:disabled{border-image-source:url(assets/ui/btn-locked.webp)!important;color:#8a96a3!important}
+
+@media (prefers-reduced-motion:reduce){.runMap li::after{animation:none!important}}
+
+/* 늘어나는 판 그림(border-image)은 테두리 모양이 있어야 그려진다: 투명 1px 테두리를 둔다 */
+.inCombat .health,#bossBar>div,#boltCount,#notice,#modal .deskXP,#sortie.runStart,.hubTabs button,#modal:not(.hub),
+#modal:not(.hub) button:not(.secondary):not([data-tab]):not([data-work]),#modal button.secondary:not(#musicSettings):not(#learn){border-style:solid!important;border-color:transparent!important;border-width:1px!important}
+
+/* 알림 띠 종류별 그림 (game.js noticeKind): 방 돌파 금색 · 보스 경고 줄무늬 · 쓰러짐 그을린 판 */
+#notice[data-kind="clear"]{border-image-source:url(assets/ui/banner-clear.webp)!important;color:#fff3c8!important;font-weight:900}
+#notice[data-kind="boss"]{border-image-source:url(assets/ui/banner-boss.webp)!important;color:#fff!important;font-weight:900;padding:12px 26px!important}
+#notice[data-kind="lose"]{border-image-source:url(assets/ui/banner-lose.webp)!important;color:#ffd9cc!important}
+#notice.show[data-kind="clear"],#notice.show[data-kind="boss"]{animation:bannerPop .32s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes bannerPop{from{transform:translateX(-50%) scale(.72)}to{transform:translateX(-50%) scale(1)}}
+
+/* 도전 결과 제목 띠: 성공 금색 / 실패 그을린 판 */
+#endBanner .winnerReveal.runWon b,#endBanner .winnerReveal.runLost b{display:inline-block;padding:10px 40px;border-style:solid;border-color:transparent;border-width:1px;
+  border-image:url(assets/ui/banner-clear.webp) 60 110 60 110 fill/14px 30px stretch}
+#endBanner .winnerReveal.runLost b{border-image-source:url(assets/ui/banner-lose.webp);color:#ffcbb8}
+@media (prefers-reduced-motion:reduce){#notice.show{animation:none!important}}
+/* 결과 띠가 뜨면 같은 말을 하는 위쪽 알림은 숨긴다 */
+#app.matchEnding #notice{visibility:hidden}
+
+/* ── 카드 계열 · 합체 · 다시 뽑기 (1단계 전략) ── */
+#app #perkPick .perkCard[data-rarity='fusion']{background-image:url(assets/cards/frame-fusion.webp);box-shadow:none;--beam:#ffd36aee;filter:drop-shadow(0 6px 0 #0a0f15) drop-shadow(0 0 16px #ffc43aee) saturate(1.2)}
+#app #perkPick.show .perkCard[data-rarity='fusion']{animation-name:cardFlip,fuseGlow;animation-duration:.6s,1s;animation-delay:calc(var(--i)*.12s),calc(var(--i)*.12s + .6s);animation-iteration-count:1,infinite;animation-direction:normal,alternate;animation-fill-mode:forwards,none}
+@keyframes fuseGlow{from{filter:drop-shadow(0 6px 0 #0a0f15) drop-shadow(0 0 10px #ffc43aaa)}to{filter:drop-shadow(0 6px 0 #0a0f15) drop-shadow(0 0 24px #ffe07aff)}}
+#app #perkPick .perkCard[data-rarity='fusion'] .perkRarity{background:linear-gradient(90deg,#ffb13a,#ffe27a);color:#3a2300}
+#app #perkPick .perkCard .fuseArt{display:block;background:none}
+#app #perkPick .perkCard .fuseArt i{position:absolute;top:12%;width:62%;aspect-ratio:1;background:center/contain no-repeat;filter:drop-shadow(0 2px 3px #000a)}
+#app #perkPick .perkCard .fuseArt i:first-child{left:-4%}
+#app #perkPick .perkCard .fuseArt i:last-child{right:-4%}
+#app #perkPick .perkCard .fuseArt::after{content:'+';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 22px/1 system-ui;color:#ffe27a;text-shadow:0 2px 0 #000,0 0 8px #ffb13a}
+#app #perkPick .perkCard .famChip{position:absolute;left:50%;bottom:-3%;transform:translateX(-50%);z-index:2;padding:2px 7px;border-radius:9px;background:#141a22f0;border:1.5px solid var(--fc,#ffd36a);color:var(--fc,#ffd36a);font:900 9.5px/1.15 system-ui;font-style:normal;white-space:nowrap;max-width:118%;overflow:hidden;text-overflow:ellipsis}
+#app #perkPick .perkCard .famChip.hit{background:var(--fc);color:#10161d;border-color:#fff;white-space:normal;text-align:center;width:112%;box-shadow:0 0 12px var(--fc)}
+#app #perkPick .perkCard .famChip.fuse{font-size:8px;letter-spacing:-.03em;max-width:104%;background:#3a2a08f0;border-color:#ffd36a;color:#ffe27a}
+#app #perkPick.show .perkCard.setHit .famChip{animation:famHit .7s ease-in-out infinite alternate;animation-delay:.7s}
+@keyframes famHit{to{transform:translateX(-50%) scale(1.08)}}
+#app #perkPick .perkCards{padding-bottom:16px}
+#app #perkPick .rerollBtn{margin-top:4px;display:flex;align-items:center;gap:8px;padding:9px 18px;border:0;border-radius:12px;background:linear-gradient(#ffd75a,#f0a92a);color:#2b1a00;font:900 14px system-ui;box-shadow:0 4px 0 #8a5a10,0 6px 10px #0006;cursor:pointer}
+#app #perkPick .rerollBtn small{padding:1px 6px;border-radius:7px;background:#2b1a0033;font-size:11px}
+#app #perkPick .rerollBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5a10}
+#app #perkPick .rerollBtn:disabled{filter:grayscale(1) brightness(.7);cursor:default}
+#app #perkPick.rerolled .perkCards{animation:rerollShake .35s ease-out}
+@keyframes rerollShake{0%{transform:scale(.96)}50%{transform:scale(1.02)}100%{transform:none}}
+#famPips{position:absolute;top:calc(var(--hud-inset) + 138px);left:12px;z-index:6;display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none}
+#app.matchEnding #famPips{visibility:hidden}
+#famPips .famPip{display:inline-flex;align-items:baseline;gap:1px;padding:2px 7px;border-radius:7px;background:#0c141cd8;border:1.5px solid var(--fc);color:var(--fc);font:900 11px/1.1 system-ui;opacity:.85;box-shadow:0 2px 0 #0008}
+#famPips .famPip small{font-size:8.5px;opacity:.7}
+#famPips .famPip.on{opacity:1;background:var(--fc);color:#10161d}
+#famPips .famPip.max{opacity:1;background:var(--fc);color:#10161d;box-shadow:0 0 10px var(--fc),0 2px 0 #0008}
+
+/* ── 합체 효과가 보이게: 재료 띠 · 머리 위 글자 · 각성 막대 번쩍 ── */
+#app #perkPick .perkCard .fuseHint{position:absolute;left:50%;top:53.5%;transform:translateX(-50%);z-index:2;padding:2px 7px;border-radius:8px;background:linear-gradient(#4a3510f2,#2a1d06f2);border:1.5px solid #ffc43a;color:#ffe27a;font:900 8.5px/1.15 system-ui;font-style:normal;white-space:nowrap;letter-spacing:-.02em;box-shadow:0 0 8px #ffb13a66}
+#app #perkPick .perkCard .fuseHint.ready{background:linear-gradient(#ffe27a,#ffb13a);color:#3a2300;border-color:#fff;box-shadow:0 0 14px #ffc43a}
+#app #perkPick.show .perkCard .fuseHint.ready{animation:famHitC .6s ease-in-out infinite alternate;animation-delay:.7s}
+@keyframes famHitC{to{transform:translateX(-50%) scale(1.1)}}
+#app .damageNumber.fuseCue{white-space:nowrap;width:max-content;z-index:31;pointer-events:none;font:900 20px/1 system-ui;letter-spacing:-.02em;padding:0;background:none;border:0;clip-path:none}
+#app .damageNumber.fuse-name{font-size:19px;padding:3px 11px 4px;color:#3a2300;background:linear-gradient(#ffe98a,#ffb13a);border:2px solid #fff6c8;border-radius:10px;box-shadow:0 3px 0 #7a4a00,0 0 16px #ffc43a;text-shadow:none;animation:fuseName 1.3s cubic-bezier(.2,.9,.3,1) forwards}
+#app .damageNumber.fuse-heal{color:#7dff8e;text-shadow:0 2px 0 #0b3a14,0 0 8px #3aff6a}
+#app .damageNumber.fuse-time{color:#8ffcff;text-shadow:0 2px 0 #08343a,0 0 8px #3af0ff}
+#app .damageNumber.fuse-bolt{color:#ffe14a;text-shadow:0 2px 0 #4a3000,0 0 10px #ffc21a}
+@keyframes fuseName{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}12%{opacity:1;transform:translate(-50%,-50%) scale(.85)}22%{transform:translate(-50%,-56%) scale(1.12)}32%{transform:translate(-50%,-60%) scale(1)}80%{opacity:1;transform:translate(-50%,-78%)}100%{opacity:0;transform:translate(-50%,-110%)}}
+#transform.fed{animation:fedFlash .45s ease-out}
+@keyframes fedFlash{0%{filter:brightness(2.2) drop-shadow(0 0 8px #3af0ff)}100%{filter:none}}
+#app #perkPick .perkCard[data-rarity='fusion'] .cardArt{left:13%;top:8.6%;width:74%;border-radius:50%}
+#app #perkPick .perkCard[data-rarity='fusion'] .cardText{top:60.5%}
+
+/* ── 각성 버튼 (기운 구슬 저장 → 원할 때 각성). 대시 버튼 위. 칸 = 저장한 기운 구슬, 3칸이면 금빛 '완전 각성' ── */
+.actions #overload{position:absolute;right:12px;bottom:134px;width:70px;height:70px;padding:0;border:0;border-radius:50%;background:url(assets/ui/core-full.webp) center/86% no-repeat,radial-gradient(circle,#0d2a33 55%,#5fe8ff55 70%,transparent 72%);box-shadow:none;filter:drop-shadow(0 4px 0 #061a20) drop-shadow(0 0 10px #5fe8ff88);touch-action:none;animation:ovIdle 1.1s ease-in-out infinite alternate}
+.actions #overload[hidden]{display:none}
+.actions #overload .ovCells{position:absolute;left:50%;top:-14px;transform:translateX(-50%);display:flex;gap:2px}
+.actions #overload .ovCells i{width:17px;height:17px;background:url(assets/ui/core-empty.webp) center/contain no-repeat}
+.actions #overload .ovCells i.on{background-image:url(assets/ui/core-full.webp);filter:drop-shadow(0 0 4px #5fe8ff)}
+.actions #overload .ovName{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);white-space:nowrap;padding:1px 6px;border-radius:7px;background:#06222bdd;color:#9ffcff;font:900 10px/1.2 system-ui}
+.actions #overload small{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);white-space:nowrap;font:800 12px system-ui;color:#bffcff;text-shadow:0 1px 2px #000,0 0 6px #000}
+.actions #overload[data-n="3"]{filter:drop-shadow(0 4px 0 #3a2300) drop-shadow(0 0 16px #ffc43a);animation:ovFull .5s ease-in-out infinite alternate}
+.actions #overload[data-n="3"] .ovName{background:linear-gradient(#ffe98a,#ffb13a);color:#3a2300}
+.actions #overload.busy{animation:none;filter:grayscale(.6) brightness(.7)}
+.actions #overload.gain .ovCells i.on:last-of-type{animation:ovGain .5s ease-out}
+.actions #overload:active{transform:scale(.92)}
+@keyframes ovIdle{to{filter:drop-shadow(0 4px 0 #061a20) drop-shadow(0 0 18px #5fe8ffcc)}}
+@keyframes ovFull{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes ovGain{0%{transform:scale(2.2)}100%{transform:scale(1)}}
+
+/* ── 보스 다음 기술 미리 보기: 머리 위 표지판. 막대가 줄어들면 곧 공격 ── */
+#bossNext{position:absolute;z-index:7;transform:translate(-50%,-100%);display:flex;align-items:center;gap:5px;padding:4px 9px 6px 5px;border-radius:12px;background:#140d12e8;border:2px solid var(--mc);box-shadow:0 3px 0 #0008,0 0 12px color-mix(in srgb,var(--mc) 60%,transparent);pointer-events:none;white-space:nowrap}
+#bossNext[hidden]{display:none}
+#bossNext .bnArt{width:30px;height:30px;border-radius:50%;background:center/contain no-repeat;background-color:color-mix(in srgb,var(--mc) 55%,#000);box-shadow:inset 0 0 0 2px #0006;flex:none}
+#bossNext span{display:flex;flex-direction:column;line-height:1.05}
+#bossNext small{font:800 9px system-ui;color:#ffffffaa}
+#bossNext b{font:900 14px system-ui;color:var(--mc);text-shadow:0 1px 0 #000}
+#bossNext em{position:absolute;left:8px;right:8px;bottom:2px;height:3px;border-radius:2px;background:#ffffff22;overflow:hidden}
+#bossNext em u{display:block;height:100%;width:calc(var(--left,1)*100%);background:var(--mc)}
+#bossNext.pop{animation:bnPop .35s cubic-bezier(.2,1.5,.4,1)}
+#bossNext.soon{animation:bnSoon .2s ease-in-out infinite alternate}
+#app.matchEnding #bossNext{visibility:hidden}
+@keyframes bnPop{from{transform:translate(-50%,-100%) scale(.4);opacity:0}to{transform:translate(-50%,-100%) scale(1);opacity:1}}
+@keyframes bnSoon{to{transform:translate(-50%,-100%) scale(1.1)}}
+
+/* ── 암시장 거래 창: 보라·빨강 수상한 빛, 받기(초록)·내놓기(빨강) 두 줄 ── */
+#app #perkPick[data-mode='deal']{background:radial-gradient(circle at 50% 45%,#3a145066,#0a0610dd 70%)}
+#app #perkPick[data-mode='deal'] h2{color:#e2b4ff;text-shadow:0 2px 0 #000,0 0 14px #b45cff}
+#app #perkPick .perkCard[data-rarity='deal']{background-image:url(assets/cards/frame-door.webp);box-shadow:none;--beam:#c58cffcc;filter:drop-shadow(0 6px 0 #0a0f15) drop-shadow(0 0 12px #b45cffaa) hue-rotate(-60deg)}
+#app #perkPick .perkCard[data-rarity='deal'] .cardArt,#app #perkPick .perkCard[data-rarity='deal'] .cardText,#app #perkPick .perkCard[data-rarity='deal'] .perkRarity{filter:hue-rotate(60deg)}
+#app #perkPick .perkCard[data-rarity='deal'] .perkRarity{background:#3a1450;color:#e2b4ff}
+#app #perkPick .perkCard .dealGive{color:#8dff9a!important;font-weight:800}
+#app #perkPick .perkCard .dealCost{color:#ff8a7a!important;font-weight:800}
+#app #perkPick .dealSkip{margin-top:6px;padding:8px 18px;border:2px solid #8a7a9a;border-radius:12px;background:#1a1420e6;color:#d8cce6;font:800 13px system-ui;cursor:pointer}
+#app #perkPick .dealSkip[hidden]{display:none}
+#app #perkPick .perkCard[data-rarity='deal'] .cardText{top:62%;gap:1px}
+#app #perkPick .perkCard[data-rarity='deal'] .cardText b{font-size:clamp(10px,2.9vw,13px)}
+#app #perkPick .perkCard[data-rarity='deal'] .cardText small{font-size:clamp(8.5px,2.4vw,10.5px);line-height:1.15}
+
+/* 방 사이 철문 · 지역 엘리베이터 (그림: assets/ui/gate-left.webp, gate-right.webp) */
+#roomGate{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+#roomGate .gL,#roomGate .gR{position:absolute;top:0;bottom:0;width:50.5%;transition:transform .34s cubic-bezier(.6,0,.9,.4)}
+#roomGate .gL{left:0;transform:translateX(-101%);background:url(assets/ui/gate-left.webp) right center/cover no-repeat,repeating-linear-gradient(135deg,#f2c230 0 22px,#1c1f24 22px 44px) right/28px 100% no-repeat,linear-gradient(90deg,#3a4552,#56636f 70%,#2d343e)}
+#roomGate .gR{right:0;transform:translateX(101%);background:url(assets/ui/gate-right.webp) left center/cover no-repeat,repeating-linear-gradient(45deg,#f2c230 0 22px,#1c1f24 22px 44px) left/28px 100% no-repeat,linear-gradient(270deg,#3a4552,#56636f 70%,#2d343e)}
+#roomGate.shut .gL,#roomGate.shut .gR{transform:none}
+#roomGate.open .gL{transform:translateX(-101%);transition:transform .42s cubic-bezier(.2,.8,.3,1) .05s}
+#roomGate.open .gR{transform:translateX(101%);transition:transform .42s cubic-bezier(.2,.8,.3,1) .05s}
+#roomGate .gLabel{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%) scale(.6);opacity:0;display:grid;justify-items:center;gap:6px;white-space:nowrap;transition:transform .25s .3s cubic-bezier(.3,1.6,.5,1),opacity .2s .3s}
+#roomGate.shut .gLabel{transform:translate(-50%,-50%) scale(1);opacity:1}
+#roomGate.open .gLabel{transition:opacity .12s;opacity:0}
+#roomGate .gLabel b{font:900 26px/1.1 system-ui;color:#fff;letter-spacing:.04em;padding:8px 20px;border-radius:12px;background:#1c1f24e6;box-shadow:0 0 0 3px #f2c230,0 8px 0 #0008;text-shadow:0 2px 0 #000}
+#roomGate .gLabel small{font:800 14px system-ui;color:#ffd23a;text-shadow:0 2px 0 #000}
+#roomGate .gLabel small:empty{display:none}
+#roomGate[data-mode=lift] .gLabel b{font-size:22px;box-shadow:0 0 0 3px #5fe8e0,0 8px 0 #0008}
+#roomGate[data-mode=lift].shut .gL,#roomGate[data-mode=lift].shut .gR{animation:liftDown .5s linear .3s infinite}
+@keyframes liftDown{from{background-position-y:0,0,0}to{background-position-y:0,62px,0}}
+
+/* 정전 규칙 */
+#blackout{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at var(--bx,50%) var(--by,50%),transparent 0 70px,#02040acc 150px,#02040af2 260px);animation:blackFlick 3.2s steps(1) infinite}
+@keyframes blackFlick{0%,100%{opacity:1}47%{opacity:.86}49%{opacity:1}}
+/* 주막 장터 */
+#perkPick[data-mode=shop] .perkCards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 8px;width:min(350px,94vw);margin:0 auto}
+#perkPick[data-mode=shop] .perkCard{width:auto!important;min-width:0;max-width:none}
+.shopCost{position:absolute;right:-6px;top:-10px;z-index:3;font:900 12px system-ui;color:#1c1f24;background:#ffd23a;border-radius:10px;padding:2px 9px;box-shadow:0 2px 0 #0007;white-space:nowrap;font-style:normal}
+.shopCard.poor{filter:grayscale(.85) brightness(.7)}
+.shopCard.sold{filter:grayscale(1) brightness(.45);pointer-events:none}
+.shopCard.sold .shopCost{background:#9aa3ad}
+.shopCard.bought{animation:shopBuy .4s cubic-bezier(.3,1.6,.5,1)}
+.shopCard.nope{animation:shopNope .3s}
+@keyframes shopBuy{0%{transform:scale(1.15)}100%{transform:none}}
+@keyframes shopNope{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+/* 갈림길 지도 (칸 그림: assets/ui/map-<종류>.webp) */
+#runMap{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse at 50% 30%,#1d2a38f2,#0b1118fa);padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);color:#fff;opacity:0;transition:opacity .25s}
+#runMap.show{opacity:1}#runMap.leave{opacity:0}
+#runMap header{display:grid!important;justify-items:center;text-align:center;margin-bottom:4px;position:relative;z-index:3;flex:none}#runMap header span{font:800 12px system-ui;color:#5fe8e0;letter-spacing:.06em}#runMap h2{margin:2px 0 0;font:900 22px system-ui;text-shadow:0 2px 0 #000}
+#runMap .mapScroll{flex:1;min-height:0;overflow-y:auto;width:100%;scrollbar-width:none;padding-top:22px}
+#runMap .mapBoard{position:relative;margin:0 auto}
+#runMap svg{position:absolute;left:0;top:0;width:100%!important;height:100%!important;overflow:visible}
+#runMap line{stroke:#3d5063;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 7}
+#runMap line.open{stroke:#ffd23a;stroke-dasharray:none;stroke-width:4;animation:lineGlow 1s ease-in-out infinite alternate}
+#runMap line.walked{stroke:#5fe8e0;stroke-dasharray:none;stroke-width:4}
+@keyframes lineGlow{to{stroke:#fff3b0}}
+.mapRegion{position:absolute;left:-10px;right:-10px;border-top:1px dashed #ffffff22;pointer-events:none}
+.mapRegion b{position:absolute;left:0;top:4px;font:800 10px system-ui;color:#ffffff55}
+.mapNode{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #0f161f;background:#5a6878 center/cover no-repeat;box-shadow:0 3px 0 #0008;padding:0;color:#fff;font:900 18px system-ui;display:grid;place-items:center;transition:transform .15s}
+.mapNode span{text-shadow:0 2px 0 #000;pointer-events:none}
+.mapNode.k-fight,.mapNode.k-bolt,.mapNode.k-risk,.mapNode.k-repair{color:transparent}
+.mapNode.k-fight span,.mapNode.k-bolt span,.mapNode.k-risk span,.mapNode.k-repair span{text-shadow:none}
+.mapNode.k-shop{background-color:#8a6be0}.mapNode.k-event{background-color:#d9a92a}.mapNode.k-hunt{background-color:#e8742a}.mapNode.k-elite{background-color:#d8503a;width:52px;height:52px;margin:-26px 0 0 -26px}.mapNode.k-boss{background-color:#b52c22;width:62px;height:62px;margin:-31px 0 0 -31px;font-size:26px}
+.mapNode.future{filter:saturate(.55) brightness(.75)}
+.mapNode.past{filter:grayscale(1) brightness(.4)}
+.mapNode.done{filter:none;border-color:#5fe8e0;box-shadow:0 0 0 3px #5fe8e055}
+.mapNode.choice{border-color:#ffd23a;animation:nodePulse .9s ease-in-out infinite alternate;z-index:2}
+.mapNode.choice.sel{transform:scale(1.22);box-shadow:0 0 0 4px #ffd23a,0 0 22px #ffd23aaa;animation:none}
+@keyframes nodePulse{to{box-shadow:0 0 0 5px #ffd23a66,0 0 16px #ffd23a88}}
+.mapNode em{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font:900 9.5px system-ui;font-style:normal;white-space:nowrap;background:#1c1f24;color:#ff8a5a;border:1.5px solid #ff8a5a;border-radius:7px;padding:0 5px;pointer-events:none}
+#runMap footer{width:min(360px,100%);display:grid;gap:8px;margin-top:8px}
+.mapInfo{background:#1c1f24e6;border:2px solid #3d5063;border-radius:12px;padding:8px 12px;display:grid;gap:2px;min-height:58px}
+.mapInfo b{font:900 16px system-ui;color:#ffd23a}.mapInfo small{font:600 12.5px/1.35 system-ui;color:#dfe7ee}.mapInfo em{font:800 12px system-ui;font-style:normal;color:#ff8a5a}.mapInfo em:empty{display:none}
+.mapGo{font:900 18px system-ui;color:#1c1f24;background:linear-gradient(#ffe27a,#f2b72a);border:none;border-radius:14px;padding:12px;box-shadow:0 4px 0 #9a6a10;cursor:pointer}
+.mapGo:active{transform:translateY(3px);box-shadow:0 1px 0 #9a6a10}
+
+/* 대시 과열 칸 (간편 조작): 칸 = 남은 대시, 빨강 = 과열 (다 식을 때까지 대시 못 함) */
+#app.simpleControls .actions #attack .ammo{top:-16px;gap:6px}
+#app.simpleControls .actions #attack .ammo b{width:22px;height:9px}
+#app.simpleControls .actions #attack .ammo b.on{background:linear-gradient(#bffcff,#3fd8e8);box-shadow:0 0 7px #5fe8ffaa}
+#app.simpleControls .actions #attack .ammo b::after{background:#5fe8ff66}
+#app.simpleControls .actions #attack.overheat .ammo b{background:#4a1a14}
+#app.simpleControls .actions #attack.overheat .ammo b::after{background:linear-gradient(90deg,#ff5a2a,#ffb43a)}
+#app.simpleControls .actions #attack.overheat{filter:saturate(.5) brightness(.8)}
+#app.simpleControls .actions #attack.overheat::after{content:'과열';position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:900 15px system-ui;color:#ff6a3a;text-shadow:0 2px 0 #000,0 0 8px #ff3a1a;pointer-events:none;animation:heatBlink .3s steps(1) infinite}
+@keyframes heatBlink{50%{opacity:.55}}
+/* 지도 칸·철문 GPT 그림 적용 (지시서 15) — 메달 그림에 테두리가 있어 CSS 테두리·글자는 숨김 */
+.mapNode{border:none!important;background-color:transparent!important;background-size:contain!important;border-radius:50%}
+.mapNode span{display:none}
+.mapNode.choice{box-shadow:0 0 0 3px #ffd23a,0 0 14px #ffd23a88}
+.mapNode.done{box-shadow:0 0 0 3px #5fe8e0}
+#roomGate .gL{background:url(assets/ui/gate-left.webp) right center/cover no-repeat,#2d343e}
+#roomGate .gR{background:url(assets/ui/gate-right.webp) left center/cover no-repeat,#2d343e}
+#roomGate[data-mode=lift].shut .gL,#roomGate[data-mode=lift].shut .gR{animation:liftShake .12s linear .3s infinite}
+@keyframes liftShake{50%{transform:translateY(2px)}}
+
+/* 지시서 13 그림: 암시장 상인 · 거래 카드 틀 · 각성 버튼 */
+#app #perkPick .dealMerchant{display:none}
+#app #perkPick[data-mode='deal'] .dealMerchant{display:block;width:118px;height:118px;margin:0 auto 4px;background:url(assets/ui/merchant.webp) center/contain no-repeat;filter:drop-shadow(0 4px 0 #0008) drop-shadow(0 0 14px #b45cff88);animation:merchantBob 1.6s ease-in-out infinite alternate}
+@keyframes merchantBob{to{transform:translateY(-4px) rotate(-2deg)}}
+#app #perkPick .perkCard[data-rarity='deal']{background-image:url(assets/cards/frame-deal.webp)!important;filter:drop-shadow(0 6px 0 #0a0f15) drop-shadow(0 0 12px #b45cffaa)!important}
+#app #perkPick .perkCard[data-rarity='deal'] .cardArt,#app #perkPick .perkCard[data-rarity='deal'] .cardText,#app #perkPick .perkCard[data-rarity='deal'] .perkRarity{filter:none!important}
+.actions #overload{background:url(assets/ui/overload-btn.webp) center/100% no-repeat!important}
+.actions #overload[data-n="3"]{background-image:url(assets/ui/overload-btn-full.webp)!important}
+
+/* 게임 시작·이어하기 때 첫 철문은 움직임 없이 이미 닫힌 채로 */
+#roomGate.noAnim .gL,#roomGate.noAnim .gR,#roomGate.noAnim .gLabel{transition:none!important}
+/* 챕터 고르기 (도전 탭) */
+.chapterPicker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%}
+.chapterPicker button{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0!important;width:auto!important;min-height:54px;padding:6px 2px!important;margin:0!important;border-radius:10px!important;border:2px solid #344b59!important;background:#17242e!important;background-image:none!important;color:#cfe3ea!important;box-shadow:none!important}
+.chapterPicker button b{font-size:18px;line-height:1;color:inherit}
+.chapterPicker button small{font-size:11px;line-height:1.1;color:inherit;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.chapterPicker button.active{border-color:#ffc43d!important;background:#3a2c0c!important;color:#ffe7a6!important;box-shadow:0 0 0 2px rgba(255,196,61,.3)!important}
+.chapterPicker button.cleared::after{content:'';position:absolute;top:4px;right:5px;width:8px;height:8px;border-radius:50%;background:#7fdc6a}
+.chapterPicker button.locked{opacity:.45}
+
+/* 경기 탭(챕터): 출격 버튼이 늘 보이게. 방 10칸은 한 줄로 작게, 출격 버튼은 스크롤해도 아래에 붙어 있음 */
+#modal .runDesk{gap:8px}
+#modal .runDesk .runMap{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+#modal .runDesk .runMap li{min-height:0;aspect-ratio:1;border-width:1px}
+#modal .runDesk .runMap li b{font-size:10px!important;top:1px;left:3px}
+#modal .runDesk .sectionIntro p{margin:2px 0 0}
+#modal .runDesk .runRules{margin:0}
+#modal .runDesk .runBest{margin:0}
+#modal .runDesk #sortie{position:sticky;bottom:0;z-index:3;margin:2px 0 4px}
+/* 보상 방 카드 → 대화 (rest-talk.js): 그 방 주인 카드가 뒤집히며 나타나 둥실 떠 있고, 누르면 아래 대화 창 */
+#app #restCard{position:absolute;left:50%;top:40%;z-index:30;width:min(40vw,168px);aspect-ratio:300/454;padding:0;border:0;background:url(assets/cards/frame-door.webp) center/100% 100% no-repeat;transform:translate(-50%,-50%) scale(.2) rotateY(180deg);opacity:0;cursor:pointer;filter:drop-shadow(0 8px 0 #0a0f15) drop-shadow(0 0 18px var(--rc,#ffc43a));--rc:#ffc43a;transition:transform .45s cubic-bezier(.2,1.6,.4,1),opacity .2s}
+#app #restCard[data-frame='deal']{background-image:url(assets/cards/frame-deal.webp);--rc:#b45cff}
+#app #restCard[data-frame='epic']{background-image:url(assets/cards/frame-epic.webp);--rc:#e27aff}
+#app #restCard.show{opacity:1;transform:translate(-50%,-50%) scale(1) rotateY(0);animation:rcFloat 1.6s ease-in-out .5s infinite alternate}
+#app #restCard.picked{opacity:0;transform:translate(-50%,-30%) scale(1.25);transition:transform .25s ease-in,opacity .25s}
+#app #restCard .rcArt{position:absolute;left:14%;top:7%;width:72%;aspect-ratio:1;border-radius:50%;background:center/82% no-repeat;filter:drop-shadow(0 3px 2px #000a);animation:rcBob 1.2s ease-in-out infinite alternate}
+#app #restCard .rcTag{position:absolute;left:50%;top:58.5%;transform:translateX(-50%);padding:2px 8px;border-radius:8px;background:var(--rc);color:#1a1020;font:900 10.5px/1.2 system-ui;white-space:nowrap}
+#app #restCard .rcWho{position:absolute;left:8%;right:8%;top:67%;color:#fff;font:900 15px/1.15 system-ui;text-align:center;text-shadow:0 2px 0 #000;letter-spacing:-.02em}
+#app #restCard small{position:absolute;left:50%;bottom:-17%;transform:translateX(-50%);padding:5px 11px;border-radius:12px;background:linear-gradient(#ffe27a,#f0a92a);color:#2b1a00;font:900 12px/1 system-ui;white-space:nowrap;box-shadow:0 3px 0 #8a5a10,0 0 14px #ffc43a99;animation:rcTap .9s ease-in-out infinite alternate}
+#app #restCard::after{content:'';position:absolute;inset:-6%;border-radius:12%;border:3px solid var(--rc);opacity:0;animation:rcRing 1.4s ease-out .6s infinite;pointer-events:none}
+@keyframes rcFloat{to{transform:translate(-50%,-54%) scale(1.03) rotate(-1.5deg)}}
+@keyframes rcBob{to{transform:translateY(-4%) scale(1.04)}}
+@keyframes rcTap{to{transform:translateX(-50%) scale(1.08)}}
+@keyframes rcRing{0%{opacity:.8;transform:scale(.95)}100%{opacity:0;transform:scale(1.18)}}
+#app #restTalk{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:10px;padding:0 12px calc(26px + env(safe-area-inset-bottom,0px));background:linear-gradient(#0000 35%,#05080ccc);opacity:0;transition:opacity .2s}
+#app #restTalk.show{opacity:1}
+#app #restTalk .rtBox{position:relative;width:min(94vw,440px);aspect-ratio:665/224;min-height:132px;background:url(assets/ui/panel-info.webp) center/100% 100% no-repeat;filter:drop-shadow(0 6px 0 #0a0f15);transform:translateY(40%);transition:transform .35s cubic-bezier(.2,1.5,.4,1)}
+#app #restTalk.show .rtBox{transform:none}
+#app #restTalk .rtFace{position:absolute;left:-2%;bottom:30%;width:38%;aspect-ratio:1;background:center/contain no-repeat;filter:drop-shadow(0 4px 0 #0008) drop-shadow(0 0 14px var(--rc,#ffc43a));transform:scale(.4);transition:transform .4s cubic-bezier(.2,1.8,.4,1) .1s}
+#app #restTalk.show .rtFace{transform:none;animation:rcBob 1.3s ease-in-out .5s infinite alternate}
+#app #restTalk[data-frame='deal'],#app #restTalk[data-frame='epic']{--rc:#b45cff}
+#app #restTalk .rtText{position:absolute;left:36%;right:6%;top:13%;bottom:12%;display:flex;flex-direction:column;gap:4px;min-width:0}
+#app #restTalk .rtWho{align-self:flex-start;padding:2px 9px;border-radius:8px;background:var(--rc,#ffc43a);color:#1a1020;font:900 12px/1.25 system-ui}
+#app #restTalk .rtLine{margin:0;flex:1;color:#fff;font:800 14.5px/1.4 system-ui;text-shadow:0 1px 0 #000;word-break:keep-all}
+#app #restTalk .rtGain{color:#ffe27a;font:900 12px/1.2 system-ui;opacity:0;transition:opacity .3s}
+#app #restTalk.done .rtGain{opacity:1}
+#app #restTalk .rtGo{width:min(76vw,330px);aspect-ratio:1004/164;border:0;background:url(assets/ui/btn-yellow.webp) center/100% 100% no-repeat;color:#2b1a00;font:900 17px/1 system-ui;cursor:pointer;filter:drop-shadow(0 4px 0 #0008) grayscale(.6) brightness(.8);transform:scale(.92);transition:filter .2s,transform .2s}
+#app #restTalk.done .rtGo{filter:drop-shadow(0 4px 0 #0008) drop-shadow(0 0 12px #ffc43a);transform:none;animation:rcTap2 .8s ease-in-out infinite alternate}
+#app #restTalk .rtGo:active{transform:translateY(3px) scale(.97)}
+@keyframes rcTap2{to{transform:scale(1.05)}}
+/* 전투력 · 강화 화면 (power.js · upgrade-ui.js) */
+#modal.hub .powerBoard{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px;padding:14px 18px;border-radius:14px;background:url(assets/ui/panel-info.webp) center/100% 100% no-repeat;min-height:96px;--pc:#7dffb0}
+#modal.hub .powerBoard[data-state='close']{--pc:#ffd36a}#modal.hub .powerBoard[data-state='low']{--pc:#ff7a6a}
+#modal.hub .powerBoard .pbIcon{grid-row:span 2;width:64px;height:64px;background:url(assets/ui/power-badge.webp) center/contain no-repeat;filter:drop-shadow(0 0 10px #ffc43a88);animation:rcBob 1.4s ease-in-out infinite alternate}
+#modal.hub .powerBoard small{display:block;color:#a9c4d4;font:800 12px/1 system-ui;letter-spacing:.08em}
+#modal.hub .powerBoard .pbValue{display:block;color:#fff;font:900 34px/1.05 system-ui;text-shadow:0 3px 0 #000,0 0 14px #4ef0ff88;letter-spacing:-.02em}
+#modal.hub .powerBoard p{margin:0;color:#cfe0ea;font:800 12.5px/1.3 system-ui}
+#modal.hub .powerBoard p b{color:#fff}
+#modal.hub .powerBoard p span{margin-left:6px;padding:1px 7px;border-radius:8px;background:var(--pc);color:#10161d;font-weight:900}
+#modal.hub .powerBoard.pbPop .pbValue{animation:pbPop .5s cubic-bezier(.2,1.8,.4,1)}
+#modal.hub .powerBoard .pbFloat{position:absolute;left:92px;top:2px;color:#7dffb0;font:900 20px/1 system-ui;text-shadow:0 2px 0 #000;animation:upFloat 1s ease-out forwards;pointer-events:none}
+@keyframes pbPop{0%{transform:scale(1)}40%{transform:scale(1.25);color:#7dffb0}100%{transform:scale(1)}}
+@keyframes upFloat{0%{opacity:0;transform:translateY(8px)}20%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+#modal.hub .upList{display:grid;gap:10px;margin-top:10px}
+#modal.hub .upRow{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:url(assets/ui/panel-info.webp) center/100% 100% no-repeat;filter:drop-shadow(0 4px 0 #0a0f15)}
+#modal.hub .upRow .upArt{width:64px;height:64px;background:transparent center/contain no-repeat;filter:drop-shadow(0 3px 0 #0a0f15)}
+#modal.hub .upRow.ready .upArt{filter:drop-shadow(0 3px 0 #0a0f15) drop-shadow(0 0 10px #ffc43acc);animation:rcBob 1.1s ease-in-out infinite alternate}
+#modal.hub .upInfo{min-width:0;display:flex;flex-direction:column;gap:3px}
+#modal.hub .upInfo>b{display:flex;justify-content:space-between;gap:6px;color:#fff;font:900 15px/1.2 system-ui}
+#modal.hub .upInfo>b span{color:#ffd36a;font-size:12px}
+#modal.hub .upStat{margin:0;color:#a9c4d4;font:800 12.5px/1.2 system-ui}
+#modal.hub .upStat em{font-style:normal;color:#fff;font-size:15px}
+#modal.hub .upStat i{font-style:normal;color:#ffc43a}
+#modal.hub .upStat strong{color:#7dffb0;font-size:17px;text-shadow:0 0 8px #7dffb066}
+#modal.hub .upBar{height:7px;border-radius:4px;background:#0b1117;box-shadow:inset 0 1px 0 #000}
+#modal.hub .upBar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ffb13a,#ffe27a);box-shadow:0 0 6px #ffc43a99;transition:width .4s cubic-bezier(.2,1.4,.4,1)}
+#modal.hub .upInfo small{color:#7dffb0;font:900 11px/1 system-ui}
+#modal.hub .upRow.max .upInfo small{color:#ffd36a}
+#modal.hub .upRow button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:86px;height:46px;padding:0 10px;border:0;border-radius:0;background:url(assets/ui/btn-yellow.webp) center/100% 100% no-repeat;color:#2b1a00;font:900 16px/1 system-ui;box-shadow:none;filter:drop-shadow(0 3px 0 #0008)}
+#modal.hub .upRow button .upBolt{width:20px;height:20px;background:url(assets/ui/map-bolt.webp) center/contain no-repeat}
+#modal.hub .upRow button[aria-disabled='true']{filter:grayscale(.85) brightness(.7) drop-shadow(0 3px 0 #0008)}
+#modal.hub .upRow button:active{transform:translateY(2px) scale(.96)}
+#modal.hub .upRow.upPop{animation:upPop .45s cubic-bezier(.2,1.6,.4,1)}
+#modal.hub .upRow.upPop .upArt{animation:upFlash .5s ease-out}
+@keyframes upPop{0%{transform:scale(1)}35%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes upFlash{0%{box-shadow:0 0 0 0 #ffe27a}50%{box-shadow:0 0 22px 6px #ffe27a}100%{box-shadow:0 0 12px #ffc43a33}}
+#modal.hub .upRow .upFloat{position:absolute;left:84px;top:4px;color:#7dffb0;font:900 15px/1 system-ui;text-shadow:0 2px 0 #000;animation:upFloat .9s ease-out forwards;pointer-events:none}
+#modal.hub .workPane[data-pane=upgrade] .loadoutStats,#modal.hub .workPane[data-pane=upgrade] .sectionIntro{display:none}
+#modal.hub .workPane[data-pane=upgrade] .robotGrowth{margin-top:12px}
+/* 도색 탭: 전투력·능력치 줄은 숨겨서 '수집한 도색'이 검객 바로 밑에 보이게 (11-24) */
+#modal.hub .workPane[data-pane=paint] .robotReadout{display:none}
+#modal.hub .workPane[data-pane=paint] .paintList{margin-top:8px}
+/* 검객 카드·목록: 전투력, 이럴 때 좋아요 */
+#modal.hub .robotReadout .rrPower{grid-column:1/-1;color:#a9c4d4}
+#modal.hub .robotReadout .rrPower b{color:#7dffb0;font-size:22px;text-shadow:0 0 8px #7dffb055}
+#modal.hub .frame .frameGood{display:block;margin-top:3px;color:#ffd36a;font:800 11px/1.3 system-ui;font-style:normal}
+/* 챕터 화면: 내 전투력 / 권장 (누르면 강화 화면) */
+#modal .runDesk .runPower{display:grid;grid-template-columns:auto 1fr 1fr auto;align-items:center;gap:8px;width:100%;margin:2px 0;padding:6px 10px;border:0;border-radius:10px;background:#0d151dcc;box-shadow:inset 0 0 0 1.5px var(--pc,#7dffb0);color:#cfe0ea;font:800 12px/1.2 system-ui;text-align:left;--pc:#7dffb0}
+#modal .runDesk .runPower[data-state='close']{--pc:#ffd36a}#modal .runDesk .runPower[data-state='low']{--pc:#ff7a6a}
+#modal .runDesk .runPower i{width:24px;height:24px;background:url(assets/ui/power-badge.webp) center/contain no-repeat}
+#modal .runDesk .runPower b{color:#fff;font-size:15px}
+#modal .runDesk .runPower span:nth-of-type(2) b{color:var(--pc)}
+#modal .runDesk .runPower small{color:var(--pc);font-weight:900}
+
+#modal.hub .upRow{padding:16px 16px 18px;min-height:104px}
+/* 도전(방 10개) 모드: 옛 4인 난투용 점수판(KO 점수)·충격 % 표시는 숨김 */
+#app.simpleControls #battleHud #scoreboard,#app.simpleControls #battleHud.compact #scoreboard,#app.simpleControls #battleHud #strain{display:none!important}
+/* 도전 결과 화면: 옛 난투용 KO 순위·별 획득 조건은 숨김 */
+#app.simpleControls #modal.results .resultRanks,#app.simpleControls #modal.results .starHelp{display:none!important}
+/* 도전 안내 말풍선 (run-coach.js): 버튼 위에 뜨고, 가리키는 버튼은 깜빡임 */
+#app #runCoach{position:absolute;z-index:60;width:min(78vw,300px);padding:12px 16px 12px;border-radius:14px;background:url(assets/ui/panel-info.webp) center/100% 100% no-repeat;filter:drop-shadow(0 6px 0 #0a0f15) drop-shadow(0 0 14px #ffc43a66);pointer-events:none;opacity:0;transform:translateY(8px) scale(.9);transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+#app #runCoach.show{opacity:1;transform:none;animation:coachBob 1.4s ease-in-out .4s infinite alternate}
+#app #runCoach .rcTitle{display:inline-block;padding:2px 9px;border-radius:8px;background:linear-gradient(#ffe27a,#f0a92a);color:#2b1a00;font:900 12px/1.3 system-ui}
+#app #runCoach .rcText{margin:6px 0 0;color:#fff;font:800 14px/1.4 system-ui;text-shadow:0 1px 0 #000;word-break:keep-all}
+#app #runCoach .rcOff{position:absolute;right:10px;top:9px;padding:2px 8px;border:0;border-radius:8px;background:#0008;color:#a9c4d4;font:800 10.5px/1.4 system-ui;pointer-events:auto;cursor:pointer}
+#app #runCoach .rcArrow{position:absolute;left:var(--ax,50%);bottom:-9px;width:18px;height:18px;margin-left:-9px;background:#ffc43a;clip-path:polygon(0 0,100% 0,50% 100%)}
+#app #runCoach.below .rcArrow{top:-9px;bottom:auto;clip-path:polygon(50% 0,100% 100%,0 100%)}
+@keyframes coachBob{to{transform:translateY(-4px)}}
+#app .coachTarget{animation:coachPulse 1s ease-in-out infinite!important;outline:3px solid #ffc43a!important;outline-offset:4px;border-radius:14px}
+@keyframes coachPulse{0%,100%{filter:drop-shadow(0 0 0 #ffc43a00)}50%{filter:drop-shadow(0 0 14px #ffc43a)}}
+
+/* ── 도전 모드 위 띠 (2026-11-23) ──
+   1줄: 긴 체력 막대(왼쪽 끝 검객 LV · 오른쪽 숫자) + 방 번호 + 소리·멈춤
+   2줄: 기운 구슬 목표 + 판 안 강화 아이콘. 방 막대·엽전·카드 계열은 띠 바로 아래(--hudB)에 붙음 */
+#app.simpleControls #battleHud.compact{top:max(4px,env(safe-area-inset-top));grid-template-columns:minmax(0,1fr) auto 30px 30px;gap:4px 6px;padding:4px 6px 3px}
+#app.simpleControls #battleHud.compact #playerHud{display:contents}
+#app.simpleControls #battleHud.compact .health{grid-column:1;grid-row:1;order:0;width:auto;min-width:0;height:24px!important;padding:6px 9px 6px 26px;
+  border-image:url(assets/ui/bar-hp.webp) 40 60 40 200 fill/7px 9px 7px 26px stretch!important}
+#app.simpleControls #battleHud.compact #healthFill{border-radius:3px}
+#app.simpleControls #battleHud.compact .healthline{grid-column:1;grid-row:1;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 12px 0 30px;pointer-events:none;min-width:0}
+#app.simpleControls #battleHud.compact #playerName{display:block!important;color:#fff;font:900 11px/1 system-ui;letter-spacing:.04em;text-shadow:0 1px 0 #000,0 0 3px #000}
+#app.simpleControls #battleHud.compact #life{display:block;color:#fff;font:800 11px/1 system-ui;opacity:1;font-variant-numeric:tabular-nums;text-shadow:0 1px 0 #000,0 0 3px #000}
+#app.simpleControls #battleHud.compact #clock{font-size:18px}
+#app.simpleControls #battleHud.compact #sound,#app.simpleControls #battleHud.compact #pause{width:30px;height:30px;min-height:30px}
+#app.simpleControls #battleHud.compact #core{grid-column:1/3;grid-row:2;justify-self:start;max-width:100%}
+#app.simpleControls #battleHud.compact #perkRow{grid-column:3/5;grid-row:2;justify-self:end;justify-content:flex-end;max-width:none;margin:0}
+#app.simpleControls #battleHud.compact #transform{grid-column:1/-1;grid-row:3}
+#app.simpleControls #battleHud.compact .resources{display:none!important}
+#app.simpleControls #bossBar{top:calc(var(--hudB,72px) - 2px)}
+#app.simpleControls #boltCount{top:calc(var(--hudB,72px) + 38px)}
+#app.simpleControls #famPips{top:calc(var(--hudB,72px) + 74px)}
+
+/* ── GPT 그림 19~23 (2026-11-23): 챕터 버튼·배너, 검객 능력치·형태, 기록·메달, 도색 견본 ── */
+.chapterPicker button{min-height:76px!important;padding:4px 2px 5px!important;background:#121c25!important}
+.chapterPicker button .chIcon{width:46px;height:46px;background:center/contain no-repeat;filter:drop-shadow(0 2px 0 #0a0f15);transition:transform .2s}
+.chapterPicker button.active .chIcon{transform:scale(1.12);animation:rcBob 1.2s ease-in-out infinite alternate}
+.chapterPicker button.locked .chIcon{filter:grayscale(.3) brightness(.85)}
+.chapterPicker button b{position:absolute;top:3px;left:6px;font-size:12px!important;text-shadow:0 1px 0 #000}
+.chapterPicker button.locked{opacity:.7}
+.sectionIntro.chapterBanner{position:relative;min-height:118px;margin:6px 0 4px;padding:12px 14px;border-radius:12px;overflow:hidden;display:flex;align-items:flex-end;
+  background:linear-gradient(180deg,#0b131b00 25%,#0b131bd9 78%),var(--ch-art) center/cover no-repeat;box-shadow:inset 0 0 0 2px #ffffff1a,0 4px 0 #0a0f15}
+.sectionIntro.chapterBanner h3{text-shadow:0 2px 3px #000}
+.sectionIntro.chapterBanner p,.sectionIntro.chapterBanner .sectionCode{color:#e6eef3;text-shadow:0 1px 2px #000}
+.robotReadout span{display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:center}
+.robotReadout span .ico{grid-row:span 2;width:30px;height:30px;background:center/contain no-repeat;filter:drop-shadow(0 2px 0 #0a0f15)}
+.robotReadout span.rrPower{display:block}
+.formPicker button{display:flex;align-items:center;justify-content:center;gap:6px}
+.formPicker button .ico{width:26px;height:26px;background:center/contain no-repeat;flex:none}
+.recordStats>div{display:flex;flex-direction:column;align-items:center}
+.recordStats .ico{width:38px;height:38px;margin-bottom:2px;background:center/contain no-repeat;filter:drop-shadow(0 2px 0 #0a0f15)}
+.medal .medalArt{flex:none;width:44px;height:44px;background:center/contain no-repeat;filter:drop-shadow(0 2px 0 #0a0f15)}
+.medal.earned .medalArt{animation:rcBob 1.4s ease-in-out infinite alternate}
+.paintList button{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px!important}
+.paintList .paintSw{width:30px;height:30px;background:center/contain no-repeat;flex:none}
+.paintList button.on{box-shadow:inset 0 0 0 2px #ffc43d}
+
+/* 칼바람 스위치 안내 표지 (room-cues.js) · 칼바람 베기 글자 */
+#sawAnchor{position:absolute;width:70px;height:44px;margin:-22px 0 0 -35px;pointer-events:none;z-index:4;border-radius:50%!important}
+#app .damageNumber.fuse-saw{font-size:24px;color:#ffe9a8;text-shadow:0 3px 0 #7a3a00,0 0 12px #ff9a2a;animation:fuseName 1.1s cubic-bezier(.2,.9,.3,1) forwards}
+
+/* 보스 공략 (boss-gimmicks.js): 카드의 '보스 유리' 표시 · 챕터 화면 공략 한 줄 */
+#perkPick .perkCard .bossChip{position:absolute;top:-9px;right:8px;z-index:3;padding:2px 8px;font-size:11px;font-style:normal;font-weight:800;color:#2a1400;background:linear-gradient(#ffd86a,#ff9a2a);border:2px solid #fff1c0;border-radius:9px;box-shadow:0 2px 0 #7a3a00,0 0 10px #ffb03a;animation:rcBob 1s ease-in-out infinite alternate}
+.runRules li.bossTip b{color:#ffc43d}
+
+/* 카드 조합: 양날 카드(보라 거래 틀) · 짝 보너스 띠 · 카드 고르기 위 '내 빌드' 줄 · 왼쪽 짝 표시 */
+#app #perkPick .perkCard[data-rarity='trade']{background-image:url(assets/cards/frame-deal.webp)!important;filter:drop-shadow(0 6px 0 #0a0f15) drop-shadow(0 0 12px #b45cffaa)!important}
+#app #perkPick .perkCard[data-rarity='trade'] .perkRarity{color:#e6b8ff!important}
+#app #perkPick .perkCard .pairHint{background:linear-gradient(#173a4af2,#0b2230f2);border-color:#5fe8ff;color:#bff6ff}
+#app #perkPick .perkCard .pairHint.ready{background:linear-gradient(#bff6ff,#5fe8ff);color:#06303a;border-color:#fff;box-shadow:0 0 14px #5fe8ff}
+#perkPick .buildLine{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;margin:6px auto 0;max-width:360px}
+#perkPick:not([data-mode='perk']) .buildLine{display:none}
+#perkPick .buildLine .blHead{font:900 10px system-ui;letter-spacing:.08em;color:#9fb2c2}
+#perkPick .buildLine .bl{padding:2px 7px;border-radius:8px;background:#0c141cd8;border:1.5px solid var(--fc,#5fe8ff);color:var(--fc,#5fe8ff);font:900 11px/1.15 system-ui}
+#perkPick .buildLine .bl small{font-size:8.5px;opacity:.7}
+#perkPick .buildLine .bl.on{background:var(--fc);color:#10161d}
+#perkPick .buildLine .bl.fav{box-shadow:0 0 10px #ffc43d;border-color:#ffc43d}
+#perkPick .buildLine .bl.pair{border-color:#5fe8ff;color:#bff6ff;background:#0b2230e0}
+#perkPick .buildLine .blFav{font:800 10px system-ui;color:#ffc43d}
+#famPips .famPip.pair{opacity:1;border-color:#5fe8ff;color:#bff6ff;background:#0b2230e0;box-shadow:0 0 8px #5fe8ff88}
+/* 양날 카드 이득·손해 줄: 틀 아래 보라 불빛 위에서도 읽히게 어두운 띠 */
+#app #perkPick .perkCard[data-rarity='trade'] .cardText small{display:block;margin:1px auto 0;padding:0 4px;width:fit-content;max-width:100%;border-radius:5px;background:#120a18e6;line-height:1.25}
+
+/* 경험치 정산 화면 (xp-settle.js · 지시서 24 그림): 막대가 차오르고, 레벨 칸을 넘기면 배너·햇살·불꽃 */
+#xpSettle{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:radial-gradient(circle at 50% 36%,#16283a,#05090e 72%);opacity:0;transition:opacity .25s,background .4s;cursor:pointer;overflow:hidden}
+#xpSettle.on{opacity:1}
+#xpSettle.out{opacity:0;transition:opacity .3s}
+#xpSettle.leveled{background:radial-gradient(circle at 50% 36%,#3a2806,#05090e 70%)}
+#xpSettle .xsStage{position:relative;width:min(92vw,380px);display:flex;flex-direction:column;align-items:center;padding-top:190px}
+#xpSettle .xsRobot{position:absolute;left:50%;top:-6px;width:200px;height:200px;margin-left:-100px;object-fit:contain;filter:drop-shadow(0 8px 0 #0008);animation:luRobotIn .5s cubic-bezier(.2,1.6,.4,1) both}
+#xpSettle.leveled .xsRobot{filter:drop-shadow(0 0 18px #ffcf4a) drop-shadow(0 8px 0 #0008);animation:luSway 1.6s ease-in-out infinite alternate}
+#xpSettle .luRays{position:absolute;left:50%;top:-110px;width:420px;height:420px;margin-left:-210px;background:url(assets/ui/levelup-rays.webp) center/contain no-repeat;opacity:0;transform:scale(.3);mix-blend-mode:screen;pointer-events:none}
+#xpSettle .luRays2{width:300px;height:300px;margin-left:-150px;top:-50px;filter:hue-rotate(-18deg)}
+#xpSettle.leveled .luRays{animation:luRaysIn .6s cubic-bezier(.2,1.4,.4,1) forwards,luSpin 9s linear infinite}
+#xpSettle.leveled .luRays2{animation:luRaysIn .6s .1s cubic-bezier(.2,1.4,.4,1) forwards,luSpin 14s linear infinite reverse}
+#xpSettle .luSpark{position:absolute;left:50%;top:96px;width:7px;height:7px;margin:-3px;border-radius:50%;background:#fff3c0;box-shadow:0 0 8px #ffc43d;opacity:0}
+#xpSettle.lv .luSpark{animation:luSpark .8s var(--t) ease-out forwards}
+#xpSettle .xsBanner{position:absolute;z-index:3;left:0;right:0;top:118px;aspect-ratio:1024/341;background:url(assets/ui/levelup-banner.webp) center/contain no-repeat;display:grid;place-items:center;opacity:0;transform:translateY(-90px) scale(1.4);pointer-events:none}
+#xpSettle.leveled .xsBanner{opacity:1;transform:none}
+#xpSettle.lv .xsBanner{animation:luSlam .45s cubic-bezier(.3,1.5,.5,1) both}
+#xpSettle .xsBanner b{font:900 clamp(26px,8.5vw,34px)/1 system-ui;letter-spacing:.04em;color:#ffe9a6;text-shadow:0 3px 0 #7a3a00,0 0 14px #ffb13a;margin-top:2%}
+#xpSettle.leveled .xsStage{padding-top:300px}
+#xpSettle .xsStage{transition:padding-top .35s cubic-bezier(.3,1.4,.5,1)}
+#xpSettle .xsHead{z-index:2;display:flex;align-items:baseline;gap:8px;font:800 14px system-ui;color:#bff6ff;text-shadow:0 2px 0 #000}
+#xpSettle .xsLv{font:900 26px system-ui;color:#ffe27a;text-shadow:0 3px 0 #7a3a00,0 0 14px #ffb13a}
+#xpSettle.lv .xsLv{animation:luNum .5s cubic-bezier(.2,1.8,.4,1) both}
+#xpSettle .xsBar{z-index:2;width:92%;height:22px;margin-top:6px;box-sizing:border-box;padding:6px 10px;border-image:url(assets/ui/bar-xp.webp) 20 40 fill/7px 10px stretch}
+#xpSettle .xsBar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#3fd2ff,#bff6ff);box-shadow:0 0 8px #5fe8ffaa;transition:width 1s cubic-bezier(.3,.8,.3,1)}
+#xpSettle.leveled .xsBar i{background:linear-gradient(90deg,#ffb13a,#ffe27a);box-shadow:0 0 10px #ffc43d}
+#xpSettle .xsLeft{z-index:2;margin-top:4px;font:800 13px system-ui;color:#c7d3dd;text-shadow:0 2px 0 #000}
+#xpSettle .xsLeft b{color:#ffe27a}
+#xpSettle .xsLines{z-index:2;list-style:none;margin:10px 0 0;padding:0;width:80%;display:grid;gap:3px}
+#xpSettle .xsLines li{display:flex;justify-content:space-between;padding:3px 10px;border-radius:8px;background:#0b2230d9;border:1.5px solid #2f6f80;font:800 13px system-ui;color:#c7d3dd;opacity:0;transform:translateX(-14px);transition:opacity .2s,transform .25s cubic-bezier(.3,1.5,.5,1)}
+#xpSettle .xsLines li.in{opacity:1;transform:none}
+#xpSettle .xsLines li b{color:#bff6ff}
+#xpSettle .xsTotal{z-index:2;margin-top:8px;font:900 16px system-ui;color:#fff;text-shadow:0 2px 0 #000;opacity:0;transform:scale(1.4);transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+#xpSettle.total .xsTotal{opacity:1;transform:none}
+#xpSettle .xsTotal b{color:#5fe8ff;font-size:22px}
+#xpSettle .xsNote{z-index:2;margin:6px 0 0;font:700 12px system-ui;color:#ffb39a}
+#xpSettle .xsAcct{z-index:2;margin:6px 0 0;font:800 13px system-ui;color:#c7d3dd;opacity:0}
+#xpSettle .xsAcct b{color:#ffe27a}
+#xpSettle.end .xsAcct{opacity:1;animation:luUp .3s both}
+#xpSettle .xsTap{z-index:2;margin-top:12px;font:800 12px system-ui;color:#9fb2c2;opacity:0}
+#xpSettle.end .xsTap{opacity:1;animation:xsTapBlink 1.2s ease-in-out infinite alternate}
+@keyframes xsTapBlink{from{opacity:.45}to{opacity:1}}
+@keyframes luRaysIn{to{opacity:1;transform:scale(1)}}
+@keyframes luSpin{from{rotate:0deg}to{rotate:360deg}}
+@keyframes luRobotIn{from{opacity:0;transform:translateY(40px) scale(.4)}to{opacity:1;transform:none}}
+@keyframes luSway{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-6px) rotate(4deg)}}
+@keyframes luSlam{from{opacity:0;transform:translateY(-90px) scale(1.4)}to{opacity:1;transform:none}}
+@keyframes luUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes luNum{0%{transform:scale(2.2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes luSpark{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1.4)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1*var(--d))) scale(.3)}}
+
+/* 결과 화면 검객 경험치 막대: 0에서 차오름 + 남은 양 */
+#modal .robotXpBar{margin-top:6px}
+#modal .robotXpBar .deskXP{height:14px!important;overflow:hidden}
+#modal .robotXpBar .deskXP i{display:block;width:var(--w);animation:rxpFill .9s .3s cubic-bezier(.2,.9,.3,1) backwards}
+#modal .robotXpBar small{display:block;margin-top:3px;font:800 12px system-ui;color:#bff6ff}
+#modal .robotXpBar small b{color:#ffe27a}
+@keyframes rxpFill{from{width:0}}
+/* 결과 화면 맨 위 검객 경험치 칸 (상세 보기 밖으로 꺼냄) */
+#modal .resultBody>.robotReward{margin:0 0 10px;padding:10px 12px;border:2px solid #5fe8ff;border-radius:10px;background:linear-gradient(#0f2c3cf0,#0a1c28f0);box-shadow:0 0 12px #5fe8ff44}
+#modal .resultBody>.robotReward>b{display:block;font:900 16px system-ui;color:#ffe27a}
+#modal .resultBody>.robotReward>p{margin:2px 0 0;font:700 12px system-ui;color:#c7d3dd}
+
+/* 광고 (ads-fake.js · ad-placements.js). 버튼은 노랑 버튼 그림(btn-yellow), 「광고」 표시는 꼭 보이게(토스 광고 정책) */
+#app .adBtn,#app #modal button.adBtn,#perkPick .rerollBtn.adBtn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 22px 0 50px!important;box-sizing:border-box;border:0!important;border-radius:0;background:none!important;border-image:url(assets/ui/ad-btn.webp) 40 70 40 168 fill/12px 20px 12px 48px stretch!important;color:#2b1a00!important;font:900 15px/1.1 system-ui;filter:drop-shadow(0 4px 0 #0008);cursor:pointer}
+#app .adBtn:disabled{filter:grayscale(.7) brightness(.8)}
+#app .adBtn:active{transform:translateY(2px)}
+#app .adMark{flex:none;padding:2px 5px;border-radius:5px;background:#2b1a00;color:#ffe27a;font:900 10px/1 system-ui;font-style:normal;letter-spacing:.04em}
+#app .adBtn b{color:#6a2c00}
+#app .adBtn.done,#app #modal button.adBtn.done{border-image:none!important;filter:none;color:#bff6ff!important}
+#app .adBtn.done b{color:#ffe27a}
+#modal .adDouble{width:100%;margin:6px 0 0}
+#app .adChest{width:100%;margin:14px 0 8px;gap:8px;min-height:54px;overflow:visible}
+#app .adChestIco{flex:none;width:58px;height:58px;margin:-14px -4px -8px 0;background:url(assets/ui/ad-chest.webp) center/contain no-repeat;filter:drop-shadow(0 3px 0 #0007);animation:adChestBob 1.4s ease-in-out infinite alternate}
+#app .adChest.done .adChestIco{animation:adChestPop .5s cubic-bezier(.2,1.8,.4,1)}
+@keyframes adChestBob{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(5deg) translateY(-3px)}}
+@keyframes adChestPop{0%{transform:scale(1.6)}100%{transform:scale(1)}}
+#modal .adReviveIco{width:120px;height:120px;margin:-8px 0 -6px;background:url(assets/ui/ad-revive.webp) center/contain no-repeat;filter:drop-shadow(0 0 14px #5cff6a66);animation:adRevBob 1.2s ease-in-out infinite alternate}
+@keyframes adRevBob{from{transform:translateY(0) scale(1)}to{transform:translateY(-5px) scale(1.04)}}
+#app .adChest span{flex:1;min-width:0;text-align:left;white-space:nowrap;font-size:14px}
+#app .adChest b{white-space:nowrap}
+#overlay:has(.adRevive){z-index:50}
+#modal .adRevive{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+#modal .adRevive h2{color:#ff8a6a}
+#modal .adRevive p b{color:#ffe27a}
+#modal .adRevive small{color:#9fb2c2}
+#modal .adRevive .adBtn{width:min(80vw,300px);min-height:54px;font-size:17px;margin-top:6px}
+#modal .adRevive .secondary{width:min(80vw,300px)}
+#modal .adRevive .adFail{min-height:1.2em;margin:0;font:700 12px system-ui;color:#ffb39a}
+/* 가짜 광고 화면 (토스 앱 밖 시험용) */
+#fakeAd{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:#0b0f14;color:#fff;font-family:system-ui}
+#fakeAd .faLabel{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));padding:3px 7px;border-radius:5px;background:#ffe27a;color:#2b1a00;font:900 12px/1 system-ui}
+#fakeAd .faClose{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));width:40px;height:40px;border-radius:50%;border:2px solid #fff6;background:#0008;color:#fff;font:900 18px system-ui}
+#fakeAd .faBody{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(80vw,320px);text-align:center}
+#fakeAd .faBody b{font:900 26px system-ui;color:#9fb2c2}
+#fakeAd .faBody p{margin:0;font:700 14px system-ui;color:#c7d3dd}
+#fakeAd .faBar{width:100%;height:6px;border-radius:3px;background:#ffffff22;overflow:hidden}
+#fakeAd .faBar i{display:block;height:100%;width:0;background:#ffe27a;animation:faFill linear forwards}
+#fakeAd .faTime{font:900 18px system-ui;color:#ffe27a}
+#fakeAd.earned .faTime{color:#7dffb0}
+@keyframes faFill{to{width:100%}}
+/* 플레이 시작을 눌렀는데 기지 그림이 아직 받아지는 중: 버튼이 숨 쉬듯 깜빡 */
+#modal .launchActions button.loadingArt{animation:artWait .8s ease-in-out infinite alternate;cursor:progress}
+@keyframes artWait{from{filter:brightness(1)}to{filter:brightness(.7)}}
+/* 펫 효과 글자 (싸움 중, 펫 색) */
+#app .damageNumber.petCue{--pet:#74d9cc;white-space:nowrap;width:max-content;z-index:30;pointer-events:none;font:900 17px/1 system-ui;color:var(--pet);text-shadow:0 2px 2px #000,1px 0 #000,-1px 0 #000,0 0 10px var(--pet);background:none;border:0;clip-path:none;transform:translate(-50%,0);animation:petCueRise 1.4s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes petCueRise{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}15%{opacity:1;transform:translate(-50%,-6px) scale(1.12)}30%{transform:translate(-50%,-10px) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px) scale(.96)}}
+/* 펫 도감: 잠긴 펫 모으기 진행 */
+.petCard .growthMeter.petGoal i{background:#ffd264}
+.petCard .petGoalText{display:flex;align-items:center;gap:4px;opacity:.85}
+.petCard .petGoalText .lockMark svg{width:13px;height:13px}
+
+/* 그물 묶임: 노란 글자(늘 보임) + 조이스틱이 좌우로 흔들리며 '흔들어서 풀기'를 알려 줌 */
+#app .damageNumber.netCue{white-space:nowrap;width:max-content;z-index:31;pointer-events:none;font:900 18px/1 system-ui;color:#ffe066;text-shadow:0 2px 2px #000,1px 0 #000,-1px 0 #000,0 0 12px #ffcc33;background:none;border:0;clip-path:none;transform:translate(-50%,0);animation:petCueRise 1.5s cubic-bezier(.2,.9,.3,1) forwards}
+#app .damageNumber.netCue.net-netFree,#app .damageNumber.netCue.net-netBreakout{color:#fff6b0;font-size:20px}
+#joystick.netShake{animation:netShake .32s ease-in-out infinite;filter:drop-shadow(0 0 6px #ffd84a) drop-shadow(0 0 14px #ffb800) brightness(1.15)}
+@keyframes netShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px) rotate(-4deg)}75%{transform:translateX(7px) rotate(4deg)}}
+
+/* ── 합체 도감 (fusion-dex-ui.js). 그림: GPT 지시서 30 (dex-tab·dex-locked·dex-banner·dex-bar) */
+.subTabs button[data-work="dex"]::before{background-image:url(assets/ui/dex-tab.webp)}
+#modal.hub .dexAll{display:block;margin:2px 0 8px;opacity:.9;text-align:center;color:#ffe27a;font-weight:800}
+#modal.hub .dexMiles{display:flex;justify-content:space-around;max-width:420px;margin:2px auto 0}
+#modal.hub .dexMiles span{display:flex;flex-direction:column;align-items:center;opacity:.55}
+#modal.hub .dexMiles b{font:900 13px/1.1 system-ui;color:#eef4f7;text-shadow:0 1px 0 #000}
+#modal.hub .dexMiles small{font:700 10.5px/1.2 system-ui;color:#bfe9ff}
+#modal.hub .dexMiles .got{opacity:1}#modal.hub .dexMiles .got b{color:#ffd36a;text-shadow:0 0 6px #ffc43a99,0 1px 0 #000}
+#modal.hub .dexMiles .ready{opacity:1;animation:dexDone .8s ease-in-out infinite alternate}
+#modal.hub .dexInfo{position:relative;margin:0 auto 10px;max-width:440px;padding:16px 22px 24px;background:url(assets/ui/panel-info.webp) center/100% 100% no-repeat;filter:drop-shadow(0 5px 0 #0a0f15);text-align:center}
+#modal.hub .dexInfo b{display:block;font:900 15px/1.2 system-ui;color:#ffe27a;text-shadow:0 1px 0 #000}
+#modal.hub .dexInfo p{margin:4px 0 2px;font:700 12.5px/1.4 system-ui;color:#eef4f7;text-shadow:0 1px 0 #000}
+#modal.hub .dexInfo small{display:block;font:700 11px/1.3 system-ui;color:#bfe9ff;opacity:.95}
+#modal.hub .dexInfo .dexMats{font-size:15px}
+#modal.hub .dexInfo .dexMats em{font-style:normal;color:#ffd36a}
+#modal.hub .dexInfo.picked{animation:dexInfoIn .28s cubic-bezier(.2,1.5,.4,1)}
+@keyframes dexInfoIn{from{transform:scale(.92);opacity:.4}to{transform:none;opacity:1}}
+#modal.hub .dexCard.sel{transform:translateY(-4px) scale(1.04);filter:drop-shadow(0 0 10px #ffc43a) drop-shadow(0 5px 0 #0a0f15)}
+#modal .dexLine{margin:8px auto 4px;max-width:420px;text-align:center}
+#modal .dexLine small{display:block;margin-top:2px;font:800 12px/1.35 system-ui;color:#ffe27a;text-shadow:0 1px 0 #000}
+#modal .dexLine.new .dexMeter{animation:dexDone 1s ease-in-out 3 alternate}
+#modal .dexLine.new small{font-size:14px;color:#fff3b0}
+@media (prefers-reduced-motion:reduce){#modal.hub .dexInfo.picked,#modal .dexLine.new .dexMeter{animation:none}}
+#modal.hub .dexGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;padding-bottom:12px}
+#modal.hub .dexCard{position:relative;aspect-ratio:300/455;min-height:0;padding:0;border:0;border-radius:0;background:url(assets/cards/frame-fusion.webp) center/100% 100% no-repeat;filter:drop-shadow(0 5px 0 #0a0f15) drop-shadow(0 0 10px #ffc43a88);color:#fff;font:inherit;cursor:pointer;animation:dexIn .45s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i)*.04s)}
+@keyframes dexIn{from{opacity:0;transform:translateY(16px) scale(.9)}}
+#modal.hub .dexCard:active{transform:scale(.96)}
+#modal.hub .dexCard .cardArt{position:absolute;left:14%;top:11.5%;width:72%;aspect-ratio:1;border-radius:50%;background:center/contain no-repeat}
+#modal.hub .dexCard .fuseArt{background:none}
+#modal.hub .dexCard .fuseArt i{position:absolute;top:12%;width:62%;aspect-ratio:1;background:center/contain no-repeat;filter:drop-shadow(0 2px 3px #000a)}
+#modal.hub .dexCard .fuseArt i:first-child{left:-4%}
+#modal.hub .dexCard .fuseArt i:last-child{right:-4%}
+#modal.hub .dexCard .cardText{position:absolute;left:9%;right:9%;top:63%;bottom:8.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;text-align:center}
+#modal.hub .dexCard .cardText b{font:900 clamp(10px,2.9vw,13px)/1.1 system-ui;text-shadow:0 1px 0 #000}
+#modal.hub .dexCard .cardText small{font-size:clamp(7.5px,2.15vw,9.5px);line-height:1.12;opacity:.92;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#modal.hub .dexCard .dexRecipe{position:absolute;left:50%;top:1.5%;transform:translateX(-50%);padding:1px 6px;border-radius:8px;background:#3a2a08f0;color:#ffe27a;font:800 8px/1.3 system-ui;font-style:normal;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis}
+#modal.hub .dexCard.locked{background-image:url(assets/ui/dex-locked.webp);filter:drop-shadow(0 5px 0 #0a0f15)}
+#modal.hub .dexCard.locked .cardText{top:auto;bottom:-3%;left:4%;right:4%}
+#modal.hub .dexCard.locked .cardText b{display:none}
+#modal.hub .dexCard.locked .cardText small{padding:2px 6px;border-radius:8px;background:#141a22f0;border:1.5px solid #ffc43a;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset;display:block}
+#modal.hub .dexCard.locked .cardText b{letter-spacing:.2em;color:#cfd6de}
+#modal.hub .dexCard.locked .cardText small{color:#ffe27a;opacity:1;font-weight:800}
+.unlockReveal.dexReveal{border-color:#ffc43a!important;box-shadow:0 0 18px #ffc43a66}
+.unlockReveal.dexReveal b{color:#ffe27a}
+@media (prefers-reduced-motion:reduce){#modal.hub .dexCard,#modal.hub .dexMeter.done{animation:none}}
+#modal .dexMeter{position:relative;width:min(100%,420px);aspect-ratio:600/158;margin:4px auto 0;background:url(assets/ui/dex-bar.webp) center/100% 100% no-repeat}
+#modal .dexMeter i{position:absolute;left:6.6%;top:30%;height:38%;width:calc(67.4% * var(--p));border-radius:6px;background:linear-gradient(#ffe68a,#ffb13a 60%,#e08a1a);box-shadow:0 0 10px #ffc43a99;transition:width .6s cubic-bezier(.2,1.4,.4,1)}
+#modal .dexMeter b{position:absolute;left:6.6%;width:67.4%;top:30%;height:38%;display:grid;place-items:center;font:900 13px/1 system-ui;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000}
+#modal.hub .dexMeter.done{filter:drop-shadow(0 0 10px #ffc43a);animation:dexDone 1.2s ease-in-out infinite alternate}
+@keyframes dexDone{to{filter:drop-shadow(0 0 18px #ffe27a)}}
+.unlockReveal.dexReveal>b{display:block;padding:14px 20px;margin:-4px auto 4px;max-width:300px;aspect-ratio:360/189;background:url(assets/ui/dex-banner.webp) center/contain no-repeat;display:grid;place-items:center;padding-top:22%;font-size:15px;color:#ffe27a;text-shadow:0 2px 0 #000}
+
+/* ── 강화 연출 (upgrade-fx.js). 누르는 걸 막지 않음(pointer-events:none) */
+#upFx{position:fixed;inset:0;z-index:60;pointer-events:none;display:none;overflow:hidden}
+#upFx.on{display:block;background:radial-gradient(circle at 50% 46%,#000c 0,#000a 38%,#0005 75%);animation:ufDim .2s ease-out}
+@keyframes ufDim{from{background-color:transparent;opacity:.4}}
+#upFx.out{opacity:0;transition:opacity .25s}
+#upFx>i,#upFx .ufCore,#upFx .ufText{position:absolute;left:50%;top:42%}
+#upFx .ufFlash{left:0;top:0;inset:0;background:radial-gradient(circle at 50% 42%,#fff 0,#fff6c8aa 18%,transparent 60%);opacity:0}
+#upFx.hit .ufFlash{animation:ufFlash .45s ease-out forwards}
+#upFx .ufRays{width:440px;height:440px;margin:-220px 0 0 -220px;background:url(assets/ui/levelup-rays.webp) center/contain no-repeat;mix-blend-mode:screen;opacity:0;transform:scale(.2)}
+#upFx .ufRays2{width:300px;height:300px;margin:-150px 0 0 -150px;filter:hue-rotate(-20deg)}
+#upFx.hit .ufRays{animation:ufRays .5s cubic-bezier(.2,1.5,.4,1) forwards,luSpin 6s linear infinite}
+#upFx.hit .ufRays2{animation:ufRays .5s .06s cubic-bezier(.2,1.5,.4,1) forwards,luSpin 9s linear infinite reverse}
+#upFx .ufRing{width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:6px solid #ffe27a;box-shadow:0 0 18px #ffb13a,inset 0 0 12px #ffb13a;opacity:0}
+#upFx .ufRing2{border-color:#7dffe0;box-shadow:0 0 14px #3af0ff}
+#upFx.hit .ufRing{animation:ufRing .55s cubic-bezier(.1,.8,.3,1) forwards}
+#upFx.hit .ufRing2{animation-delay:.09s}
+#upFx .ufCore{width:130px;height:130px;margin:-65px 0 0 -65px}
+#upFx .ufArt{position:absolute;inset:0;background:center/contain no-repeat;filter:drop-shadow(0 6px 0 #000a);opacity:0;transform:scale(.3)}
+#upFx.charge .ufArt{animation:ufArtIn .26s cubic-bezier(.2,1.6,.4,1) forwards,ufShakeArt .07s linear infinite;filter:drop-shadow(0 0 10px #ffd36a) drop-shadow(0 6px 0 #000a) brightness(1.25)}
+#upFx.hit .ufArt{opacity:1;animation:ufArtHit .9s cubic-bezier(.2,1.8,.4,1) forwards;filter:drop-shadow(0 0 22px #ffcf4a) drop-shadow(0 6px 0 #000a)}
+#upFx .ufIn{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff3c0;box-shadow:0 0 10px #ffc43d;opacity:0}
+#upFx.charge .ufIn{animation:ufIn .26s var(--d) ease-in forwards}
+#upFx .ufSpark{width:9px;height:9px;margin:-4px;border-radius:2px;background:#ffe27a;box-shadow:0 0 10px #ffb13a;opacity:0;transform:rotate(var(--a))}
+#upFx .ufSpark:nth-of-type(3n){background:#7dffe0;box-shadow:0 0 10px #3af0ff}
+#upFx.hit .ufSpark{animation:ufSpark .6s var(--t) cubic-bezier(.1,.8,.3,1) forwards}
+#upFx .ufText{width:min(92vw,360px);margin-left:calc(min(92vw,360px)/-2);margin-top:78px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;opacity:0}
+#upFx.hit .ufText{animation:ufText .4s cubic-bezier(.3,1.6,.5,1) forwards}
+#upFx .ufTitle{font:900 17px/1.1 system-ui;color:#fff;text-shadow:0 2px 0 #000,0 0 10px #000}
+#upFx .ufLv{font:900 clamp(30px,10vw,42px)/1 system-ui;letter-spacing:.02em;color:#ffe9a6;text-shadow:0 3px 0 #7a3a00,0 0 16px #ffb13a,0 0 2px #000}
+#upFx .ufStat{font:900 18px/1.1 system-ui;color:#7dffb0;text-shadow:0 2px 0 #000,0 0 10px #1a8a4a}
+#upFx .ufCombo{position:absolute;left:50%;top:calc(42% - 112px);transform:translateX(-50%);font:900 italic 20px/1 system-ui;color:#ffd23a;text-shadow:0 2px 0 #7a3a00,0 0 10px #ff8a2e;white-space:nowrap;opacity:0}
+#upFx.combo.hit .ufCombo{animation:ufCombo .35s cubic-bezier(.3,1.8,.5,1) forwards}
+#upFx.big .ufLv{font-size:clamp(36px,12vw,50px);color:#fff3b0}
+#upFx.big .ufRays{width:600px;height:600px;margin:-300px 0 0 -300px}
+#upFx.big .ufTitle{color:#ffe27a}
+.ufShake{animation:ufShakeBox .32s cubic-bezier(.3,.7,.4,1)}
+@keyframes ufFlash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+@keyframes ufRays{to{opacity:.95;transform:scale(1)}}
+@keyframes ufRing{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(5.5)}}
+@keyframes ufArtIn{to{opacity:1;transform:scale(.85)}}
+@keyframes ufShakeArt{0%{translate:-2px 1px}50%{translate:2px -1px}100%{translate:-1px -2px}}
+@keyframes ufArtHit{0%{transform:scale(1.45)}100%{transform:scale(1)}}
+@keyframes ufIn{0%{opacity:0;transform:rotate(var(--a)) translateY(-120px)}30%{opacity:1}100%{opacity:.9;transform:rotate(var(--a)) translateY(0)}}
+@keyframes ufSpark{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1.3)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(.4)}}
+@keyframes ufText{0%{opacity:0;transform:translateY(-40px) scale(1.5)}100%{opacity:1;transform:none}}
+@keyframes ufCombo{0%{opacity:0;transform:translateX(-50%) scale(2)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes ufShakeBox{0%{translate:0 0}20%{translate:-7px 4px}40%{translate:6px -4px}60%{translate:-4px 2px}80%{translate:2px -1px}100%{translate:0 0}}
+@media (prefers-reduced-motion:reduce){#upFx *{animation-duration:.01s!important}.ufShake{animation:none}}
+
+/* 스킬 배지 번쩍임 (fam-flash-ui.js, 11-24): 스킬이 일하면 짧게 반짝 · 세트 3·5가 켜지면 크게 */
+#famPips .famPip{transform-origin:left center}
+#famPips .famPip.proc{animation:famProc .34s ease-out}
+#famPips .famPip.big{animation:famBig .9s cubic-bezier(.2,1.6,.4,1)}
+@keyframes famProc{0%{transform:scale(1.22);filter:brightness(1.9);box-shadow:0 0 14px var(--fc),0 2px 0 #0008}100%{transform:scale(1);filter:none}}
+@keyframes famBig{0%{transform:scale(.8)}22%{transform:scale(1.55);filter:brightness(2.2);box-shadow:0 0 26px var(--fc),0 0 6px #fff}55%{transform:scale(1.15);filter:brightness(1.4)}100%{transform:scale(1);filter:none}}
+@media (prefers-reduced-motion:reduce){#famPips .famPip.proc,#famPips .famPip.big{animation:none}}
+
+/* 이번 판 스킬 활약 (일시정지·결과 화면) */
+.famReport{margin:8px 0 10px;padding:8px 10px;border-radius:10px;background:#0c141ccc;box-shadow:inset 0 0 0 1px #ffffff1a;text-align:left}
+.famReport .frHead{display:block;font:900 12px system-ui;color:#ffd866;margin-bottom:5px;letter-spacing:.02em}
+.famReport .frRow{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:7px;margin:3px 0;font:800 11px system-ui;color:#dfe8ee}
+.famReport .frName{color:var(--fc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.famReport .frBar{display:block;height:8px;border-radius:4px;background:#ffffff14;position:relative;overflow:hidden}
+.famReport .frBar::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--fc);border-radius:4px;animation:frGrow .6s ease-out both}
+.famReport .frRow:nth-child(3) .frBar::after{animation-delay:.08s}.famReport .frRow:nth-child(4) .frBar::after{animation-delay:.16s}.famReport .frRow:nth-child(5) .frBar::after{animation-delay:.24s}.famReport .frRow:nth-child(6) .frBar::after{animation-delay:.32s}
+.famReport .frNum{font-variant-numeric:tabular-nums;color:#cfd8e0;white-space:nowrap}
+.famReport .frRow.best .frName::after{content:" ★";color:#ffd866}
+@keyframes frGrow{from{width:0}}
+/* 이야기 화면(story-ui.js): 컷 그림 + 아래 대화 창 */
+#app #storyView{position:absolute;inset:0;z-index:200;background:#05080c;overflow:hidden;opacity:0;transition:opacity .32s;cursor:pointer;user-select:none;-webkit-user-select:none}
+#app #storyView.show{opacity:1}
+#app #storyView.shake{animation:stShake .5s cubic-bezier(.36,.07,.19,.97)}
+#storyView .stArt{position:absolute;inset:0}
+#storyView .stArt img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;opacity:0;transition:opacity .55s}
+#storyView .stArt img.show{opacity:1}
+#storyView .stArt img.kb{animation:stKen 9s ease-out forwards}
+#storyView .stArt::after{content:"";position:absolute;inset:0;background:linear-gradient(#05080c99,#0000 18%,#0000 52%,#05080cee 88%)}
+#storyView .stFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#storyView .stFlash.on{animation:stFlash .55s ease-out}
+#storyView .stGlow{position:absolute;inset:0;box-shadow:inset 0 0 90px 20px #5ff0ff;opacity:0;pointer-events:none}
+#storyView .stGlow.on{animation:stGlow 1.4s ease-out}
+#storyView .stPage{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));color:#fffc;font:900 13px/1 system-ui;text-shadow:0 2px 0 #000;letter-spacing:.08em}
+#app #storyView .stSkip{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));width:118px;aspect-ratio:1004/164;min-height:0;padding:0;border:0;background:url(assets/ui/btn-navy.webp) center/100% 100% no-repeat;color:#fff;font:900 13px/1 system-ui;filter:drop-shadow(0 3px 0 #0008);cursor:pointer}
+#app #storyView .stSkip:active{transform:translateY(2px) scale(.96)}
+#storyView .stBox{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:min(94vw,460px);aspect-ratio:665/224;min-height:128px;transform:translateX(-50%);background:url(assets/ui/panel-info.webp) center/100% 100% no-repeat;filter:drop-shadow(0 6px 0 #0a0f15)}
+#storyView .stBox.pop{animation:stPop .28s cubic-bezier(.2,1.6,.4,1)}
+#storyView .stFace{position:absolute;left:-1%;bottom:34%;width:34%;aspect-ratio:1;background:url(assets/ui/mechanic.webp) center/contain no-repeat;filter:drop-shadow(0 4px 0 #0008) drop-shadow(0 0 12px #ffc43a);animation:rcBob 1.3s ease-in-out infinite alternate}
+#storyView .stText{position:absolute;left:33%;right:6%;top:13%;bottom:16%;display:flex;flex-direction:column;gap:5px;min-width:0}
+#storyView .stWho{align-self:flex-start;padding:2px 9px;border-radius:8px;background:#ffc43a;color:#1a1020;font:900 12px/1.25 system-ui}
+#storyView .stLine{margin:0;flex:1;color:#fff;font:800 15px/1.45 system-ui;text-shadow:0 1px 0 #000;word-break:keep-all}
+#storyView[data-who=nar] .stFace,#storyView[data-who=nar] .stWho{display:none}
+#storyView[data-who=nar] .stText{left:8%;right:8%;justify-content:center;text-align:center}
+#storyView[data-who=nar] .stLine{flex:0;color:#d8ecff;font-style:italic}
+#storyView .stNext{position:absolute;right:7%;bottom:9%;color:#ffd866;font:900 11px/1 system-ui;opacity:0;text-shadow:0 1px 0 #000}
+#storyView.done .stNext{opacity:1;animation:stBlink .9s ease-in-out infinite alternate}
+/* 챕터 처음: 보스 한마디 */
+#app #bossIntro{position:absolute;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));background:radial-gradient(#3a0d1acc,#05080cf2 70%);opacity:0;transition:opacity .25s;cursor:pointer}
+#app #bossIntro.show{opacity:1}
+#app #bossIntro.out{opacity:0}
+#bossIntro .biArt{width:min(92vw,460px);aspect-ratio:768/512;background:center/cover no-repeat;border-radius:14px;filter:drop-shadow(0 8px 0 #0009) drop-shadow(0 0 26px #ff3a5a88);transform:scale(1.6) rotate(-4deg);opacity:0}
+#bossIntro.show .biArt{animation:biSlam .45s cubic-bezier(.2,1.5,.4,1) forwards,stShake .45s .4s}
+#bossIntro .biTag{margin-top:-30px;padding:5px 26px;background:url(assets/ui/banner-boss.webp) center/100% 100% no-repeat;color:#fff;font:900 13px/1 system-ui;letter-spacing:.3em;text-shadow:0 2px 0 #000;opacity:0}
+#bossIntro .biWho{color:#ff6a7f;font:900 28px/1.1 system-ui;text-shadow:0 3px 0 #000,0 0 16px #ff3a5a;opacity:0}
+#bossIntro .biLine{margin:0;max-width:420px;color:#fff;font:800 16px/1.45 system-ui;text-align:center;word-break:keep-all;text-shadow:0 2px 0 #000;opacity:0}
+#bossIntro.show .biTag{animation:biUp .3s .35s forwards}
+#bossIntro.show .biWho{animation:biUp .3s .45s forwards}
+#bossIntro.show .biLine{animation:biUp .35s .65s forwards}
+/* 기록 탭: 이야기 다시 보기 */
+.storyReplay{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 10px}
+#app .storyReplay .secondary{width:min(44vw,190px)}
+@keyframes stKen{from{transform:scale(1.08)}to{transform:scale(1)}}
+@keyframes stFlash{from{opacity:.85}to{opacity:0}}
+@keyframes stGlow{30%{opacity:.8}to{opacity:0}}
+@keyframes stPop{from{transform:translateX(-50%) translateY(14px) scale(.96)}}
+@keyframes stBlink{to{opacity:.35}}
+@keyframes stShake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,3px)}40%,60%{transform:translate(7px,-3px)}}
+@keyframes biSlam{to{transform:none;opacity:1}}
+@keyframes biUp{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+/* 보스 카드: 싸움터 그림 아래에서 보스 얼굴이 쑥 튀어 올라 쾅 멈추고 눈이 번쩍 */
+#bossIntro .biArt{position:relative;margin-top:min(18vw,86px)}
+#bossIntro .biFace{position:absolute;left:50%;bottom:-2%;width:84%;aspect-ratio:1;background:center bottom/contain no-repeat;transform:translate(-50%,45%) scale(.7);opacity:0;filter:drop-shadow(0 0 18px var(--bg,#ff3a5a)) drop-shadow(0 8px 0 #0009)}
+#bossIntro.show .biFace{animation:biRise .5s .28s cubic-bezier(.2,1.6,.4,1) forwards,biBreath 1.6s 1s ease-in-out infinite alternate}
+#bossIntro .biEyes{position:absolute;left:50%;top:-12%;width:60%;height:34%;transform:translateX(-50%);background:radial-gradient(closest-side,var(--bg,#ff3a5a),#0000);mix-blend-mode:screen;opacity:0;pointer-events:none}
+#bossIntro.show .biEyes{animation:biEyes .6s .72s ease-out}
+#bossIntro .biWho{color:var(--bg,#ff6a7f);text-shadow:0 3px 0 #000,0 0 16px var(--bg,#ff3a5a)}
+@keyframes biRise{to{transform:translate(-50%,0) scale(1);opacity:1}}
+@keyframes biBreath{from{transform:translate(-50%,0) scale(1)}to{transform:translate(-50%,-1.5%) scale(1.02)}}
+@keyframes biEyes{25%{opacity:.9}to{opacity:0}}
+/* 새 버전 알림(update-ui.js, 안드로이드 앱 전용): 약초꾼 + 정보 패널 + 노랑/남색 버튼 그림 */
+#app #updatePrompt{position:absolute;inset:0;z-index:230;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));background:radial-gradient(#1b3a33cc,#05080cf0 72%);opacity:0;transition:opacity .22s}
+#app #updatePrompt.show{opacity:1}
+#app #updatePrompt .upBox{position:relative;width:min(94vw,440px);aspect-ratio:665/224;min-height:136px;background:url(assets/ui/panel-info.webp) center/100% 100% no-repeat;filter:drop-shadow(0 6px 0 #0a0f15) drop-shadow(0 0 18px #74d9cc55);transform:translateY(60%) scale(.8);transition:transform .42s cubic-bezier(.2,1.6,.4,1)}
+#app #updatePrompt.show .upBox{transform:none}
+#app #updatePrompt.leave .upBox{transform:translateY(30%) scale(.9);transition-duration:.22s}
+#app #updatePrompt .upFace{position:absolute;left:-3%;bottom:28%;width:40%;aspect-ratio:1;background:url(assets/ui/mechanic.webp) center/contain no-repeat;filter:drop-shadow(0 4px 0 #0008) drop-shadow(0 0 14px #ffc43a);transform:translateY(40%) scale(.3);transition:transform .45s cubic-bezier(.2,1.9,.4,1) .12s}
+#app #updatePrompt.show .upFace{transform:none;animation:rcBob 1.2s ease-in-out .6s infinite alternate}
+#app #updatePrompt .upSpark{position:absolute;left:4%;top:-26%;width:28%;aspect-ratio:1;background:url(assets/ui/levelup-rays.webp) center/contain no-repeat;opacity:0;pointer-events:none;mix-blend-mode:screen}
+#app #updatePrompt.show .upSpark{animation:upSpark 2.4s linear .3s infinite}
+#app #updatePrompt .upText{position:absolute;left:37%;right:6%;top:12%;bottom:11%;display:flex;flex-direction:column;gap:3px;min-width:0}
+#app #updatePrompt .upWho{align-self:flex-start;padding:2px 9px;border-radius:8px;background:#ffc43a;color:#1a1020;font:900 12px/1.25 system-ui}
+#app #updatePrompt h2{margin:0;color:#ffe27a;font:900 18px/1.2 system-ui;text-shadow:0 2px 0 #000;word-break:keep-all}
+#app #updatePrompt p{margin:0;color:#fff;font:800 13.5px/1.4 system-ui;text-shadow:0 1px 0 #000;word-break:keep-all}
+#app #updatePrompt button{width:min(76vw,330px);aspect-ratio:1004/164;min-height:0;padding:0;border:0;cursor:pointer;opacity:0;transform:translateY(16px) scale(.9);transition:opacity .25s .3s,transform .35s cubic-bezier(.2,1.6,.4,1) .3s}
+#app #updatePrompt .upGo{background:url(assets/ui/btn-yellow.webp) center/100% 100% no-repeat;color:#2b1a00;font:900 18px/1 system-ui;filter:drop-shadow(0 4px 0 #0008) drop-shadow(0 0 12px #ffc43a)}
+#app #updatePrompt .upLater{width:min(52vw,220px);background:url(assets/ui/btn-navy.webp) center/100% 100% no-repeat;color:#e6eef5;font:900 14px/1 system-ui;filter:drop-shadow(0 3px 0 #0008);transition-delay:.42s}
+#app #updatePrompt.show button{opacity:1;transform:none}
+#app #updatePrompt.show .upGo{animation:rcTap2 .8s ease-in-out 1s infinite alternate}
+#app #updatePrompt button:active{transform:translateY(3px) scale(.96)!important;animation:none!important}
+@keyframes upSpark{0%{opacity:0;transform:rotate(0) scale(.6)}20%{opacity:.9}60%{opacity:0;transform:rotate(90deg) scale(1.1)}100%{opacity:0}}
+
+/* ── 강화 별 단계 (탕탕특공대처럼 한눈에): 채운 별 = 올린 단계, 반짝 별 = 이번에 오를 단계, 빈 별 = 남은 단계.
+   계열 띠·짝 띠·보스 유리 띠·왼쪽 계열 숫자는 뺐음 (세트 보너스는 켜지는 순간 글자로만 알려 줌) */
+#app #perkPick .perkCard .stars{position:absolute;left:50%;top:53%;transform:translateX(-50%);z-index:3;display:flex;gap:1px;padding:1px 6px 2px;border-radius:10px;background:#0b1118e6;box-shadow:0 2px 0 #0008,inset 0 0 0 1.5px #ffd36a55;pointer-events:none}
+#app #perkPick .perkCard .stars .st{display:inline-block;width:auto;height:auto;border-radius:0;background:none;font:900 15px/1 system-ui;font-style:normal;color:#3a434d;-webkit-text-stroke:1px #10161d;text-shadow:0 1px 0 #000}
+#app #perkPick .perkCard .stars .st.on{color:#ffd23a;text-shadow:0 0 6px #ffb13a,0 1px 0 #7a4a00}
+#app #perkPick .perkCard .stars .st.new{color:#fff6c2;text-shadow:0 0 10px #ffd23a,0 0 4px #fff}
+#app #perkPick.show .perkCard .stars .st.new{animation:starNew .55s ease-in-out .6s infinite alternate}
+#app #perkPick .perkCard .stars.full{box-shadow:0 2px 0 #0008,inset 0 0 0 1.5px #ffd36a,0 0 12px #ffb13a99}
+@keyframes starNew{0%{transform:scale(.82);opacity:.55}100%{transform:scale(1.28);opacity:1}}
+#app #perkPick .perkCard .cardText{top:64%}
+#app #perkPick .perkCard.maxPick .perkRarity{visibility:hidden}
+#app #perkPick .perkCard .fuseHint{top:auto;bottom:-4%}
+#app #perkPick .perkCard .maxTag{position:absolute;top:-10px;right:6px;z-index:4;padding:2px 8px;border-radius:9px;font:900 11px/1.2 system-ui;font-style:normal;color:#2a1400;background:linear-gradient(#fff3b0,#ffb13a);border:2px solid #fff;box-shadow:0 0 12px #ffc43a,0 2px 0 #0008;pointer-events:none}
+#app #perkPick.show .perkCard .maxTag{animation:famHitC .6s ease-in-out .7s infinite alternate}
+#perkPick .buildLine{gap:5px;max-width:370px}
+#perkPick .buildLine .myCard{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:1px}
+#perkPick .buildLine .myCard>i{display:block;width:34px;height:34px;border-radius:9px;background:#0c141c center/150% no-repeat;box-shadow:inset 0 0 0 2px #c9a56a,0 2px 0 #0008}
+#perkPick .buildLine .myCard[data-rarity='rare']>i{box-shadow:inset 0 0 0 2px #4aa8ff,0 2px 0 #0008}
+#perkPick .buildLine .myCard[data-rarity='epic']>i,#perkPick .buildLine .myCard[data-rarity='trade']>i{box-shadow:inset 0 0 0 2px #c77dff,0 2px 0 #0008}
+#perkPick .buildLine .myCard[data-rarity='fusion']>i{box-shadow:inset 0 0 0 2px #ffc43a,0 0 8px #ffc43a,0 2px 0 #0008}
+#perkPick .buildLine .stars{display:flex;gap:0}
+#perkPick .buildLine .st,#perkRow .st{display:inline-block;width:auto;height:auto;border-radius:0;background:none;font:900 9px/1 system-ui;font-style:normal;color:#3a434d;-webkit-text-stroke:.5px #000}
+#perkPick .buildLine .st.on,#perkRow .st.on{color:#ffd23a;text-shadow:0 0 4px #ffb13a}
+#perkRow span{position:relative}
+#perkRow .stars{display:inline-flex;flex-direction:row!important;gap:0;margin-left:2px;padding:0!important;background:none!important;box-shadow:none!important}
+#perkRow .pa{display:block;width:18px;height:18px;border-radius:5px;background:#0c141c center/150% no-repeat}
+#app #battleHud.compact #perkRow>span{flex-direction:column;padding:2px 2px 1px}
+#app #battleHud.compact #perkRow .stars{margin:0;font-size:7px}
+#app #battleHud.compact #perkRow .st{font-size:7px}
+
+/* 도전 중 고른 강화: 왼쪽 엽전 아래(예전 계열 배지 자리)에 카드 그림 + 별. 많아지면 옆으로 한 줄 더 */
+#runCards{position:absolute;top:calc(var(--hud-inset) + 138px);left:12px;z-index:6;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:3px 4px;max-height:min(46vh,330px);pointer-events:none}
+#app.simpleControls #runCards{top:calc(var(--hudB,72px) + 74px)}
+#app.matchEnding #runCards{visibility:hidden}
+#runCards .rc{display:flex;flex-direction:column;align-items:center;gap:0}
+#runCards .rc>i{display:block;width:26px;height:26px;border-radius:7px;background:#0c141c center/150% no-repeat;box-shadow:inset 0 0 0 1.5px #c9a56a,0 2px 0 #0008}
+#runCards .rc[data-rarity='rare']>i{box-shadow:inset 0 0 0 1.5px #4aa8ff,0 2px 0 #0008}
+#runCards .rc[data-rarity='epic']>i,#runCards .rc[data-rarity='trade']>i{box-shadow:inset 0 0 0 1.5px #c77dff,0 2px 0 #0008}
+#runCards .rc[data-rarity='fusion']>i{box-shadow:inset 0 0 0 1.5px #ffc43a,0 0 6px #ffc43a,0 2px 0 #0008}
+#runCards .stars{display:flex;margin-top:-3px}
+#runCards .st{display:inline-block;font:900 8px/1 system-ui;font-style:normal;color:#3a434d;-webkit-text-stroke:.5px #000}
+#runCards .st.on{color:#ffd23a;text-shadow:0 0 4px #ffb13a}
+
+/* 쉼터 치료 장면: 약초꾼 얼굴 + '치료 중…' + 차오르는 초록 막대 → '치료 완료!' 번쩍 */
+#repairShow{position:absolute;left:50%;top:30%;z-index:30;width:min(78vw,300px);padding:14px 16px 12px 84px;transform:translate(-50%,-50%) scale(.7);opacity:0;background:url(assets/ui/panel-info.webp) center/100% 100% no-repeat;filter:drop-shadow(0 6px 0 #0009);transition:transform .28s cubic-bezier(.2,1.6,.4,1),opacity .2s;pointer-events:none}
+#repairShow.show{transform:translate(-50%,-50%) scale(1);opacity:1}
+#repairShow .rsFace{position:absolute;left:-8px;top:50%;width:92px;height:92px;transform:translateY(-55%);background:url(assets/ui/mechanic.webp) center/contain no-repeat;animation:rsNod .4s ease-in-out infinite alternate}
+#repairShow .rsTitle{display:block;font:900 17px/1.2 system-ui;color:#fff;text-shadow:0 2px 0 #000}
+#repairShow .rsBar{position:relative;height:16px;margin:6px 0 5px;border-radius:9px;background:#0b1118;box-shadow:inset 0 0 0 2px #2a3a48;overflow:hidden}
+#repairShow .rsBar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:9px;background:linear-gradient(#b6ffb0,#38d86a 60%,#1f9e4a);box-shadow:0 0 10px #5dff8a}
+#repairShow .rsGain{font:800 12px/1.2 system-ui;color:#9dffb0}
+#repairShow.done .rsTitle{color:#7dff8a;animation:rsDone .5s ease-out}
+#repairShow.done .rsFace{animation:rsHop .45s ease-out}
+@keyframes rsNod{0%{transform:translateY(-55%) rotate(-4deg)}100%{transform:translateY(-58%) rotate(4deg)}}
+@keyframes rsHop{0%{transform:translateY(-55%)}40%{transform:translateY(-80%) scale(1.08)}100%{transform:translateY(-55%)}}
+@keyframes rsDone{0%{transform:scale(1.5);opacity:.4}100%{transform:none;opacity:1}}
+
+/* 방 클리어 장면: 금색 띠가 위에서 쾅 내려오고 뒤에서 빛살이 돎 → 살짝 커지며 사라짐 (room-clear-ui.js) */
+#roomClearShow{position:absolute;left:50%;top:34%;z-index:29;width:min(84vw,340px);padding:20px 10px 16px;text-align:center;transform:translate(-50%,-50%);pointer-events:none}
+#roomClearShow .rcsRays{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);background:url(assets/ui/levelup-rays.webp) center/contain no-repeat;opacity:0;z-index:-1}
+#roomClearShow .rcsTitle{display:block;padding:16px 10px 18px;background:url(assets/ui/banner-clear.webp) center/100% 100% no-repeat;font:900 clamp(22px,7vw,30px)/1.1 system-ui;color:#fff6c8;text-shadow:0 3px 0 #6a3a00,0 0 14px #ffb13a;opacity:0;transform:translateY(-60px) scale(1.4)}
+#roomClearShow .rcsSub{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:10px;background:#0b1118d8;font:800 13px/1.3 system-ui;color:#ffe9a8;opacity:0}
+#roomClearShow.show .rcsTitle{animation:rcsDrop .42s cubic-bezier(.2,1.5,.4,1) forwards}
+#roomClearShow.show .rcsRays{animation:rcsRays 1.6s ease-out forwards}
+#roomClearShow.show .rcsSub{animation:rcsSub .3s ease-out .45s forwards}
+#roomClearShow.out{transition:opacity .25s,transform .25s;opacity:0;transform:translate(-50%,-50%) scale(1.15)}
+@keyframes rcsDrop{0%{opacity:0;transform:translateY(-60px) scale(1.4)}60%{opacity:1;transform:translateY(4px) scale(.96)}100%{opacity:1;transform:none}}
+@keyframes rcsRays{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.5)}25%{opacity:.85}100%{opacity:.35;transform:translate(-50%,-50%) rotate(70deg) scale(1)}}
+@keyframes rcsSub{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+
+/* 도전 끝 화면의 최고 기록 줄: 큰 글자·넓은 자간 대신 보통 크기 (보상 숫자가 먼저 보이게) */
+#modal .rewardBox>span.plain{font-size:15px!important;letter-spacing:0!important;line-height:1.4!important;color:#ffd98a!important}
+
+/* 새 적 소개 (foe-intro.js): 화면을 어둡게 하고 그 검객 자리만 동그랗게 밝힘 + 노란 고리 + 설명 카드 */
+#foeIntro{position:absolute;inset:0;z-index:58;--fx:50%;--fy:50%;background:radial-gradient(circle at var(--fx) var(--fy),transparent 0 62px,#05090ecc 96px);opacity:0;transition:opacity .2s}
+#foeIntro.show{opacity:1}
+#foeIntro .fiRing{position:absolute;left:var(--fx);top:var(--fy);width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:4px solid #ffd34a;box-shadow:0 0 18px #ffb52e,inset 0 0 14px #ffb52e88;animation:fiRing 1s ease-in-out infinite}
+#foeIntro[data-tone=net] .fiRing{border-color:#fff06a}
+#foeIntro .fiCard{position:absolute;left:50%;top:22%;width:min(88vw,340px);padding:14px 22px 24px;text-align:center;background:url(assets/ui/panel-info.webp) center/100% 100% no-repeat;filter:drop-shadow(0 6px 0 #0a0f15) drop-shadow(0 0 16px #ffc43a66);transform:translateX(-50%) translateY(-14px) scale(.9);opacity:0;transition:opacity .2s,transform .32s cubic-bezier(.2,1.6,.4,1)}
+#foeIntro.low .fiCard{top:auto;bottom:30%}
+#foeIntro.show .fiCard{opacity:1;transform:translateX(-50%)}
+#foeIntro .fiTag{display:inline-block;padding:2px 10px;border-radius:8px;background:linear-gradient(#ffe27a,#f0a92a);color:#2b1a00;font:900 12px/1.3 system-ui}
+#foeIntro .fiName{display:block;margin:6px 0 4px;font:900 22px/1.2 system-ui;color:#fff3c4;text-shadow:0 2px 0 #5a3300}
+#foeIntro .fiL1{margin:0;font:800 15px/1.4 system-ui;color:#ffe08a}
+#foeIntro .fiL2{margin:3px 0 0;font:700 13px/1.4 system-ui;color:#d9eef0}
+#foeIntro .fiGo{display:block;margin-top:8px;font:700 11px/1 system-ui;color:#9fb8c0;animation:fiBlink 1.2s ease-in-out infinite}
+@keyframes fiRing{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes fiBlink{0%,100%{opacity:.45}50%{opacity:1}}
+/* 보따리 좀비 머리 위 기운 구슬 그림 (통통 튐) */
+.foeCoreTag{position:absolute;left:0;top:0;z-index:7;width:30px;height:30px;pointer-events:none;filter:drop-shadow(0 0 6px #ffcc3a)}
+.foeCoreTag::after{content:'';position:absolute;inset:0;background:url(assets/ui/coin-icon.webp) center/contain no-repeat;animation:fiBob .8s ease-in-out infinite}
+@keyframes fiBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* 진화 단계 목록 (수련장 → 검객) */
+.evoTrack{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.evoStep{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#0f1a24;border:1px solid #2a3c4c}
+.evoStep .framePortrait{width:56px;height:56px;object-fit:contain;flex:none}
+.evoStep div{min-width:0;display:flex;flex-direction:column;gap:2px}
+.evoStep b{font:900 15px/1.2 system-ui;color:#e8f2f6}
+.evoStep small{font:600 12px/1.35 system-ui;color:#a9c3cc}
+.evoStep .evoLv{font:800 11px/1.2 system-ui;color:#7fd8e8}
+.evoStep.now{border-color:#ffc24a;background:#2a2210;box-shadow:0 0 14px #ffb13a55}
+.evoStep.now .evoLv{color:#ffd56a}
+.evoStep.done{opacity:.8}
+.evoStep.done .evoLv::before{content:'✓ ';color:#7fe08a}
+.evoStep.locked .framePortrait{filter:brightness(.25) saturate(0)}
+.evoStep.locked b{color:#8fa3ae}
+.evoReveal{border-color:#ffc24a!important;box-shadow:0 0 16px #ffb13a66}
+
+/* 도전 결과는 깔끔하게: 제목 · 받은 엽전 · (광고 2배) · '싸움터로'만. 새 펫·레벨 업 같은 소식 카드와 검객 경험치 칸은 숨김
+   (경험치는 앞의 정산 화면, 진화는 진화 장면, 새 소식은 수련장 탭의 점으로 알려 줌) — 정보가 많아 헷갈린다는 의견 */
+#modal.runSimple .growthNews,#modal.runSimple .robotReward,#modal.runSimple .growthDetails,#modal.runSimple .resultRanks,#modal.runSimple .strategyReview,#modal.runSimple .starHelp,#modal.runSimple .nextPreview,#modal.runSimple .rewardBox small,#modal.runSimple #toHub,#modal.runSimple #resultHint,#modal.runSimple .petWelcome,#modal.runSimple .petGrowth,#modal.runSimple .unlockReveal{display:none!important}
+#modal.runSimple .resultActions{justify-content:center}
+#modal.runSimple #again{width:100%}
+
+/* 쓰러짐 → 결과 사이를 부드럽게: 띠가 서서히 사라지고 결과 창은 살짝 아래에서 올라옴. 아직 못 누르는 버튼은 흐리게 */
+#endBanner.leaving{transition:opacity .45s,transform .45s;opacity:0!important;transform:scale(.96)}
+#modal.results.runSimple{animation:rsIn .38s cubic-bezier(.2,1.2,.4,1)}
+@keyframes rsIn{0%{opacity:0;transform:translateY(24px) scale(.96)}100%{opacity:1;transform:none}}
+#modal.runSimple .resultActions button:disabled{opacity:.45;filter:saturate(.4)}
+#modal.runSimple .resultActions button:not(:disabled){animation:rsReady .3s ease-out}
+@keyframes rsReady{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:none}}
+
+/* 첫 판 연습 방: 주변은 어둡게, 지금 누를 곳(--fx,--fy)과 내 검객(--px,--py)만 밝게. 터치는 그대로 아래로 통과 */
+:is(#firstLesson,#hubGuide){position:absolute;inset:0;z-index:57;pointer-events:none;--fx:50%;--fy:50%;--fr:64px;--px:50%;--py:60%;--pr:120px;opacity:0;transition:opacity .25s}
+:is(#firstLesson,#hubGuide) .flShade{position:absolute;inset:0;background:#04080d99;transition:background .3s;
+  -webkit-mask:radial-gradient(circle at var(--fx) var(--fy),transparent 0 var(--fr),#000 calc(var(--fr) + 26px)),radial-gradient(circle at var(--px) var(--py),transparent 0 var(--pr),#000 calc(var(--pr) + 50px));-webkit-mask-composite:source-in;
+  mask:radial-gradient(circle at var(--fx) var(--fy),transparent 0 var(--fr),#000 calc(var(--fr) + 26px)),radial-gradient(circle at var(--px) var(--py),transparent 0 var(--pr),#000 calc(var(--pr) + 50px));mask-composite:intersect}
+:is(#firstLesson,#hubGuide)[data-step=move]{--pr:54px}
+:is(#firstLesson,#hubGuide)[data-step=move] .flShade{background:#04080dd4}
+:is(#firstLesson,#hubGuide).light .flShade{background:#04080d66}
+:is(#firstLesson,#hubGuide):not([data-step=move]) .flCard{top:12.5%;width:min(84vw,320px);padding:10px 18px 16px}
+:is(#firstLesson,#hubGuide):not([data-step=move]).low .flCard{top:auto;bottom:30%}
+:is(#firstLesson,#hubGuide).show{opacity:1}
+:is(#firstLesson,#hubGuide) .flRing{position:absolute;left:var(--fx);top:var(--fy);width:calc(var(--fr)*2);height:calc(var(--fr)*2);transform:translate(-50%,-50%);border-radius:50%;border:4px solid #ffd34a;box-shadow:0 0 20px #ffb52e,inset 0 0 14px #ffb52e88;animation:flRing 1s ease-in-out infinite}
+:is(#firstLesson,#hubGuide) .flCard{position:absolute;left:50%;top:20%;width:min(88vw,340px);padding:14px 22px 22px;text-align:center;background:url(assets/ui/panel-info.webp) center/100% 100% no-repeat;filter:drop-shadow(0 6px 0 #0a0f15) drop-shadow(0 0 16px #ffc43a66);transform:translateX(-50%) translateY(-14px) scale(.9);opacity:0;transition:opacity .2s,transform .34s cubic-bezier(.2,1.6,.4,1)}
+:is(#firstLesson,#hubGuide).low .flCard{top:auto;bottom:34%}
+:is(#firstLesson,#hubGuide).show .flCard{opacity:1;transform:translateX(-50%)}
+:is(#firstLesson,#hubGuide) .flTag{display:inline-block;padding:2px 10px;border-radius:8px;background:linear-gradient(#9ff3ff,#33bfd6);color:#05232b;font:900 12px/1.3 system-ui}
+:is(#firstLesson,#hubGuide) .flName{display:block;margin:6px 0 4px;font:900 22px/1.2 system-ui;color:#fff3c4;text-shadow:0 2px 0 #5a3300}
+:is(#firstLesson,#hubGuide) .flL1{margin:0;font:800 15px/1.4 system-ui;color:#ffe08a}
+:is(#firstLesson,#hubGuide) .flL2{margin:3px 0 0;font:700 13px/1.4 system-ui;color:#d9eef0}
+:is(#firstLesson,#hubGuide) .flDots{display:flex;justify-content:center;gap:6px;margin-top:9px}
+:is(#firstLesson,#hubGuide) .flDots i{width:9px;height:9px;border-radius:50%;background:#2c3f4c}
+:is(#firstLesson,#hubGuide) .flDots i.done{background:#7fe08a}
+:is(#firstLesson,#hubGuide) .flDots i.now{background:#ffd34a;box-shadow:0 0 8px #ffc43a;transform:scale(1.25)}
+:is(#firstLesson,#hubGood) .flGood{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(0);font:900 34px/1 system-ui;color:#ffe36a;text-shadow:0 3px 0 #6a3a00,0 0 18px #ffb52e;opacity:0}
+:is(#firstLesson,#hubGood) .flGood.pop{animation:flGood .9s cubic-bezier(.2,1.6,.4,1) forwards}
+#hubGood{position:absolute;inset:0;z-index:62;pointer-events:none}
+#firstLesson .flL2:empty,#hubGuide .flL2:empty,#foeIntro .fiL2:empty{display:none}
+#hubGuide{z-index:58;--px:-900px;--py:-900px}   /* 홈 안내(hub-guide.js): 싸움 연습과 같은 모양, 검객 자리 구멍은 없음 */
+@keyframes flRing{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.1)}}
+@keyframes flGood{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
+
+/* 출격 검객 고르기 (싸움터 화면) */
+.sortiePick{margin:8px 0;text-align:center}
+.sortiePick .spRow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.sortiePick button{position:relative;width:48px;height:48px;padding:0;border-radius:12px;background:url(assets/ui/btn-locked.webp) center/100% 100%;border:0;box-shadow:none}
+.sortiePick button img{width:100%;height:100%;object-fit:contain}
+.sortiePick button.on{outline:3px solid #ffd34a;box-shadow:0 0 12px #ffb52e;transform:scale(1.08);animation:spPop .3s ease-out}
+.sortiePick button.locked img{filter:brightness(.2) saturate(0)}
+.sortiePick button small{position:absolute;left:0;right:0;bottom:2px;font:900 11px/1 system-ui;color:#ffe08a;text-shadow:0 1px 2px #000}
+.sortiePick p{margin:6px 0 0;font:700 12px/1.4 system-ui;color:#cfe3ea}
+.sortiePick p b{color:#fff3c4}
+.sortiePick p em,.evoStep b em{font-style:normal;font-size:11px;color:#7fd8e8;margin-left:4px}
+@keyframes spPop{0%{transform:scale(.9)}100%{transform:scale(1.08)}}
+button.evoStep{width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.formStats{display:flex;gap:8px;flex-wrap:wrap;margin-top:3px}
+.formStats>i{font:700 11px/1.4 system-ui;font-style:normal;color:#cfe3ea;display:inline-flex;align-items:center;gap:3px}
+.formStats .ico{width:14px;height:14px;background:center/contain no-repeat;display:inline-block}
+
+/* 고르기 칸·수련장 검객 목록은 일반 버튼(주황 넓은 버튼) 모양을 쓰지 않음 */
+#modal .sortiePick button{flex:none;width:52px!important;height:52px!important;min-height:0!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:12px;background:url(assets/ui/btn-locked.webp) center/100% 100%!important;box-shadow:none;color:inherit;display:block}
+#modal .sortiePick button.on{outline:3px solid #ffd34a;box-shadow:0 0 12px #ffb52e}
+#modal .sortiePick button::before,#modal .sortiePick button::after,#modal button.evoStep::before,#modal button.evoStep::after{display:none!important}
+#modal button.evoStep{display:flex!important;align-items:center;gap:10px;width:100%!important;min-height:0!important;margin:0!important;padding:8px 10px!important;border-radius:10px;background:#0f1a24!important;border:1px solid #2a3c4c!important;box-shadow:none;color:#e8f2f6!important;font:inherit!important;text-align:left;transform:none}
+#modal button.evoStep.now{border-color:#ffc24a!important;background:#2a2210!important;box-shadow:0 0 14px #ffb13a55}
+#modal button.evoStep.done .evoLv::before{content:''}
+#modal button.evoStep.done .evoLv{color:#7fe08a}
+#modal button.evoStep small{display:block;font:600 12px/1.35 system-ui;color:#a9c3cc}
+#modal button.evoStep b{font:900 15px/1.2 system-ui;color:#e8f2f6}
+#modal button.evoStep{justify-content:flex-start!important}#modal button.evoStep>div{flex:1;min-width:0}
+
+/* 홈: 검객 4대 고르기 + 능력치 미리 보기 */
+.homePick{margin:4px 0 10px}
+.homePick h3{margin:0 0 6px;font:900 16px/1.2 system-ui;color:#fff3c4;text-align:center}
+.homePick .hpRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#modal .homePick .hpRow button{display:flex!important;flex-direction:column;align-items:center;gap:1px;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:4px 2px 6px!important;border-radius:12px;background:#0f1a24!important;border:2px solid #2a3c4c!important;box-shadow:none;color:#e8f2f6!important;font:inherit!important;transform:none}
+#modal .homePick .hpRow button::before,#modal .homePick .hpRow button::after{display:none!important}
+.homePick .hpRow img{width:100%;aspect-ratio:1;object-fit:contain;max-width:100%}
+.homePick .hpRow b{font:900 13px/1.2 system-ui}
+.homePick .hpRow small{font:700 10px/1.2 system-ui;color:#8fb3be;white-space:nowrap}
+#modal .homePick .hpRow button.on{border-color:#ffc24a!important;background:#2a2210!important;box-shadow:0 0 14px #ffb13a66}
+#modal .homePick .hpRow button.on small{color:#ffd56a}
+#modal .homePick .hpRow button.picked{animation:hpPop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes hpPop{0%{transform:scale(.9)}100%{transform:none}}
+.homePick .hpInfo{margin-top:8px;padding:10px 12px;border-radius:12px;background:#101c27;border:1px solid #ffc24a66;animation:hpIn .3s ease-out}
+@keyframes hpIn{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+.homePick .hpInfo .hpHead{display:flex;align-items:baseline;gap:6px}
+.homePick .hpInfo .hpHead b{font:900 18px/1.2 system-ui;color:#fff3c4}
+.homePick .hpInfo .hpHead em{font-style:normal;font:800 12px/1 system-ui;color:#7fd8e8}
+.homePick .hpInfo .hpHead span{margin-left:auto;font:900 13px/1 system-ui;color:#ffd56a}
+.homePick .hpShort{margin:4px 0 0;font:800 13px/1.35 system-ui;color:#ffe08a}
+.homePick .hpPerk{margin:2px 0 6px;font:700 12px/1.35 system-ui;color:#cfe3ea}
+.homePick .hpStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+.homePick .hpStats span{display:flex;align-items:center;gap:4px;font:700 12px/1.3 system-ui;color:#a9c3cc}
+.homePick .hpStats b{margin-left:auto;color:#fff}
+.homePick .hpStats .ico{width:16px;height:16px;background:center/contain no-repeat;display:inline-block}
+.homePick .hpXp{margin:8px 0 3px;height:7px;border-radius:4px;background:#22323e;overflow:hidden}
+.homePick .hpXp i{display:block;height:100%;background:linear-gradient(90deg,#3fd8e8,#bffcff)}
+.homePick small{font:600 11px/1.3 system-ui;color:#8fb3be}
+
+.homePick .hpRow small.hpLv{color:#ffd56a;font-weight:900}
+/* 검객 칸 낮게: 그림 높이 줄이고, 레벨은 그림 모서리 배지로, 이름·성격은 두 줄만 */
+#modal .homePick .hpRow button{position:relative;padding:2px 2px 4px!important;gap:0;line-height:1.15!important}
+.homePick .hpRow img{aspect-ratio:auto;height:58px;width:100%}
+.homePick .hpRow b{font-size:12px;line-height:1.15;margin:0}
+.homePick .hpRow small{font-size:10px;line-height:1.15;margin:0}
+.homePick .hpRow small.hpLv{position:absolute;top:3px;right:4px;padding:1px 4px;border-radius:6px;background:#0a121acc;font-size:10px}
+.homePick .hpRow img{width:62px!important;height:62px!important;max-width:100%;object-fit:contain;margin:0 auto}
+#modal .homePick .hpRow button small,#modal .homePick .hpRow button b{margin:0!important;padding:0!important;display:block}
+#modal .homePick .hpRow button small.hpLv{position:absolute;top:2px;right:3px;padding:0 3px!important;font-size:9px;line-height:1.4!important;opacity:.95}
+
+/* 숙련 보너스 (robot-mastery.js): 검객 카드의 단계 3칸(기운 구슬 그림) + 다음 보너스, 아래 '모든 검객' 보너스 모음 판 */
+.evoStep .mastLine{display:flex;align-items:center;gap:6px;font:800 11.5px/1.3 system-ui;color:#ffd56a}
+.mastPips{display:inline-flex;gap:2px;flex:none}
+.mastPips i{width:15px;height:15px;background:url(assets/ui/core-empty.webp) center/contain no-repeat}
+.mastPips i.on{background-image:url(assets/ui/core-full.webp);filter:drop-shadow(0 0 4px #ffcf5a)}
+.mastBox{display:flex;flex-direction:column;gap:3px;padding:30px 34px 32px;margin:2px 0 10px;background:url(assets/ui/panel-info.webp) center/100% 100% no-repeat;filter:drop-shadow(0 4px 0 #0a0f15)}
+#modal .mastBox b{font:900 14px/1.2 system-ui;color:#ffd56a}
+#modal .mastBox small{font:600 11.5px/1.35 system-ui;color:#a9c3cc}
+#modal .mastBox p{display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0 0;font:800 12.5px/1.3 system-ui;color:#e8f2f6}
+.mastBox p span{white-space:nowrap}
+/* 잠긴 검객 (벡터·바스티온: 챕터 보스를 깨면 열림) — 출격 칸·수련장 카드 모두 실루엣 */
+.homePick .hpRow button.locked img{filter:brightness(.22) saturate(0)}
+.homePick .hpRow button.locked b{color:#7f93a0}
+.evoStep.locked .evoLv{color:#ffb35a!important}
+.evoStep.locked .evoLv::before{content:none!important}
+/* 결과 화면에서 막 넘어온 직후: 출격 버튼 잠깐 쉬었다가 '톡' 튀어나옴 (연달아 누른 손가락이 바로 출격하지 않게, game.js HUB_CALM) */
+#sortie.calm{opacity:.55;transform:scale(.96);filter:saturate(.6);pointer-events:none}
+#sortie{transition:opacity .18s,transform .25s cubic-bezier(.2,1.8,.4,1),filter .18s}
+/* 카드 상성 (card-synergy-ui.js): 계열 묶음 · 세트 진행 글자 · 번쩍임 · 떠오르는 피해 글자 */
+#runCards{gap:5px 8px}
+#runCards .rcGroup{position:relative;display:flex;align-items:stretch;gap:3px;--fc:#8b98a5}
+#runCards .rcBar{flex:none;width:3px;border-radius:2px;background:var(--fc);opacity:.35}
+#runCards .rcGroup[data-lit='3'] .rcBar{opacity:1;box-shadow:0 0 5px var(--fc)}
+#runCards .rcGroup[data-lit='5'] .rcBar{opacity:1;width:4px;box-shadow:0 0 9px var(--fc),0 0 3px #fff}
+#runCards .rcGroup[data-lit='3'] .rc>i,#runCards .rcGroup[data-lit='5'] .rc>i{box-shadow:inset 0 0 0 1.5px var(--fc),0 0 6px var(--fc),0 2px 0 #0008}
+#runCards .rcList{display:flex;flex-direction:column;gap:3px}
+#runCards .rcTag{align-self:flex-start;margin-top:5px;font:900 10px/1.1 system-ui;font-style:normal;color:var(--fc);white-space:nowrap;-webkit-text-stroke:2.4px #0c141c;paint-order:stroke fill;letter-spacing:-.02em}
+#runCards .rcTag b{margin:0 1px;color:#fff;-webkit-text-stroke:2.4px #0c141c;paint-order:stroke fill;font-weight:900;text-shadow:0 0 6px var(--fc),0 0 2px var(--fc)}
+#runCards .rcTag i{font-style:normal;color:#c9d3dc;-webkit-text-stroke:2.4px #0c141c;paint-order:stroke fill}
+#runCards .rcPair{display:block;margin-top:1px;font:900 9px/1.1 system-ui;font-style:normal;color:#ffe27a;white-space:nowrap;-webkit-text-stroke:2.4px #2a1d06;paint-order:stroke fill}
+#runCards .rc.fuseReady>i{animation:rcFuse .7s ease-in-out infinite alternate}
+@keyframes rcFuse{from{box-shadow:inset 0 0 0 1.5px #ffc43a,0 0 3px #ffc43a,0 2px 0 #0008}to{box-shadow:inset 0 0 0 2px #fff4c0,0 0 12px #ffc43a,0 2px 0 #0008}}
+#runCards .rcGroup.proc .rc>i{animation:rcProc .32s ease-out}
+#runCards .rcGroup.proc .rcBar{animation:rcBarProc .32s ease-out}
+@keyframes rcProc{0%{transform:scale(1.22);filter:brightness(1.8)}100%{transform:none;filter:none}}
+@keyframes rcBarProc{0%{opacity:1;box-shadow:0 0 12px var(--fc),0 0 4px #fff}100%{}}
+#runCards .rcGroup.big .rc>i{animation:rcBig .9s cubic-bezier(.2,1.6,.4,1)}
+#runCards .rcPair.big,#runCards .rcPair.proc{animation:rcBig .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rcBig{0%{transform:scale(1.5);filter:brightness(2.2)}60%{transform:scale(.95)}100%{transform:none;filter:none}}
+#runCards .rcPop{position:absolute;left:44px;z-index:1;transform:translateY(-50%);font:900 12px/1 system-ui;font-style:normal;color:#fff;white-space:nowrap;-webkit-text-stroke:3px #0c141c;paint-order:stroke fill;pointer-events:none;animation:rcPop .9s ease-out forwards}
+#runCards .rcPop.big{font-size:15px;color:#ffe27a;animation:rcPopBig 1.3s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes rcPop{0%{opacity:0;transform:translate(-6px,-50%) scale(.7)}15%{opacity:1;transform:translate(0,-50%) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translate(10px,-110%)}}
+@keyframes rcPopBig{0%{opacity:0;transform:translate(-8px,-50%) scale(.5)}18%{opacity:1;transform:translate(0,-50%) scale(1.25)}35%{transform:translate(0,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(6px,-90%)}}
+@media (prefers-reduced-motion:reduce){#runCards .rc.fuseReady>i,#runCards .rcGroup.proc .rc>i,#runCards .rcGroup.big .rc>i,#runCards .rcPop{animation:none}}
+/* 카드 고르기: 고르면 켜지는 세트·짝 */
+#app #perkPick .perkCard .setHint{position:absolute;left:50%;bottom:-4%;transform:translateX(-50%);z-index:2;padding:2px 7px;border-radius:8px;background:#0c141cf0;border:1.5px solid var(--fc,#5fe8ff);color:var(--fc,#bff6ff);font:900 8.5px/1.15 system-ui;font-style:normal;white-space:nowrap;letter-spacing:-.02em;box-shadow:0 0 8px color-mix(in srgb,var(--fc,#5fe8ff) 45%,transparent)}
+#app #perkPick .perkCard .setHint.pair{border-color:#5fe8ff;color:#bff6ff}
+#app #perkPick .perkCard .setHint.soft{opacity:.75;box-shadow:none;border-width:1px}
+#app #perkPick.show .perkCard .setHint:not(.soft){animation:famHitC .6s ease-in-out infinite alternate;animation-delay:.7s}
+/* 일시정지: 내 카드 상성 */
+#modal .synSheet{margin:8px 0 6px;padding:8px 10px;border-radius:10px;background:#0c141cd0;text-align:left;display:flex;flex-direction:column;gap:5px;max-height:38vh;overflow:auto}
+#modal .synHead{font:900 13px system-ui;color:#ffe27a}
+#modal .synHelp{font-size:10px;color:#9fb0bf;line-height:1.3}
+#modal .synRow{display:flex;flex-direction:column;gap:1px;padding-left:7px;border-left:3px solid var(--fc,#8b98a5)}
+#modal .synRow.pair{--fc:#5fe8ff}
+#modal .synRow.fuse{--fc:#ffc43a}
+#modal .synName{font:900 11.5px system-ui;color:var(--fc)}
+#modal .synStep{font-size:10.5px;color:#8a97a3;line-height:1.3}
+#modal .synStep.on{color:#eef4f8;font-weight:800}
+#modal .synStep i{font-style:normal;color:#8a97a3}
+#modal .synStep i.got{color:#ffe27a;font-weight:800}
+
+/* 조선 검객 표지 제목: 그림 위쪽 빈 하늘에 글자만 얹음 (단순하게: 한지색 글자 + 짙은 남색 외곽선) */
+#modal.launch .launchArt{position:relative}
+.launchTitle{position:absolute;left:0;right:0;top:6%;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;text-align:center}
+.launchTitle b{font:900 clamp(40px,11vw,84px)/1 system-ui,'Malgun Gothic',sans-serif;letter-spacing:.04em;color:#F3EBD8;-webkit-text-stroke:3px #12152A;paint-order:stroke fill;text-shadow:0 5px 0 #12152A,0 0 24px rgba(73,211,255,.55)}
+.launchTitle em{font:900 clamp(26px,7.4vw,52px)/1 system-ui,'Malgun Gothic',sans-serif;font-style:normal;letter-spacing:.06em;color:#ff5a4a;-webkit-text-stroke:3px #12152A;paint-order:stroke fill;text-shadow:0 4px 0 #12152A}   /* 2026-11-29 제목 「조선 검객 vs 좀비」 */
+.launchTitle small{font:800 clamp(17px,4.6vw,26px)/1.2 system-ui,'Malgun Gothic',sans-serif!important;color:#FFC93C;-webkit-text-stroke:1.5px #12152A;paint-order:stroke fill;text-shadow:0 3px 0 #12152A}
+@media(min-aspect-ratio:4/3){.launchTitle{top:5%}.launchTitle b{font-size:clamp(40px,6vw,80px)}}
+/* 2026-11-29 GPT 제목 로고 (요청 32) — 글씨 대신 그림 */
+#modal.launch .launchArt .launchLogo{background:none;object-fit:contain;display:block;width:auto;height:auto;max-width:min(86vw,560px);max-height:26vh;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+@media(min-aspect-ratio:4/3){#modal.launch .launchArt .launchLogo{max-width:min(44vw,520px);max-height:30vh}}
+
+/* ── 조선 검객 대기 화면 (궁수의 전설·탕탕특공대처럼): 캐릭터 한 명을 가운데 크게. 고르는 칸 없음 ── */
+.homePick h3,.homePick .hpRow,.hpInfo .hpShort,.hpInfo .hpPerk,.hpInfo .hpHead em,.hpInfo>small{display:none!important}
+.homePick::before{content:'';display:block;height:min(28vh,230px);margin:0 auto;
+  background:var(--heroArt,url(assets/chars/hero-show.webp)) center 85%/contain no-repeat,radial-gradient(ellipse 34% 9% at 50% 92%,rgba(18,21,42,.55) 0 99%,transparent 100%)}
+.hpInfo{background:#1E2440!important;border:3px solid #12152A!important;border-radius:18px!important;box-shadow:0 5px 0 #12152A!important;border-image:none!important}
+.hpInfo .hpHead b{font-size:0!important}
+.hpInfo .hpHead b::after{content:'조선 검객';font-size:20px;font-weight:900;color:#F3EBD8}
+.hpInfo .hpStats span{background:#2B3358;border-radius:10px;padding:4px 8px}
+/* 캐릭터는 왼쪽, 능력치는 오른쪽 (세로를 덜 차지해서 아래 칸이 위로 올라옴) */
+.homePick{display:grid!important;grid-template-columns:minmax(0,42%) minmax(0,1fr);align-items:center;gap:10px}
+.homePick::before{height:min(22vh,190px)!important;width:100%;background-position:center 90%,center!important}
+.homePick .hpInfo{margin-top:0!important}
+.homePick .hpStats{grid-template-columns:minmax(0,1fr)!important;gap:4px!important}
+@media(min-width:700px){.homePick .hpStats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* ===== 단순 카드 (조선 검객) : 납작·단색 ===== */
+#app #perkPick .perkCard,#app #perkPick .perkCard[data-rarity]{filter:drop-shadow(0 4px 0 #12152A)!important;box-shadow:none!important}
+#app #perkPick.show .perkCard[data-rarity='fusion']{animation-name:cardFlip!important;animation-iteration-count:1!important}
+#app #perkPick .perkCard .cardArt,#app #perkPick .perkCard[data-rarity='fusion'] .cardArt{left:18%!important;top:9%!important;width:64%!important;border-radius:50%;filter:none!important}
+#app #perkPick .perkCard .perkRarity,#app #perkPick .perkCard[data-rarity] .perkRarity{background:#12152A!important;color:#F3EBD8!important;border:none!important;box-shadow:none!important;text-shadow:none!important}
+#app #perkPick .perkCard .stars{background:#12152A!important;box-shadow:none!important}
+#app #perkPick .perkCard .stars .st{color:#3a4266!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+#app #perkPick .perkCard .stars .st.on{color:#FFC93C!important;text-shadow:none!important}
+#app #perkPick .perkCard .famChip,#app #perkPick .perkCard .famChip.hit,#app #perkPick .perkCard .famChip.fuse,#app #perkPick .perkCard .fuseHint,#app #perkPick .perkCard .fuseHint.ready,#app #perkPick .perkCard .pairHint,#app #perkPick .perkCard .pairHint.ready,#app #perkPick .perkCard .bossChip{background:#12152A!important;color:#FFC93C!important;border:2px solid #FFC93C!important;box-shadow:none!important;text-shadow:none!important;animation:none!important}
+#app #perkPick .perkCard .fuseHint.ready,#app #perkPick .perkCard .famChip.hit,#app #perkPick .perkCard .pairHint.ready{background:#FFC93C!important;color:#12152A!important}
+#app #perkPick .perkCard .cardText b{color:#fff!important;text-shadow:none!important}
+#app #perkPick .perkCard .cardText small{color:#c9cfe6!important;text-shadow:none!important;background:none!important}
+
+/* 출발 전 장터: 작은 다시 뽑기 칸 + 아래 큰 출발 버튼 (납작·단색·외곽선) */
+#app #perkPick .shopReroll{margin-top:8px;padding:6px 14px;border:2px solid #12152a;border-radius:10px;background:#f2e6c8;color:#2b1a00;font:800 13px system-ui;cursor:pointer}
+#app #perkPick .shopReroll small{margin-left:6px;padding:1px 6px;border-radius:6px;background:#12152a;color:#ffd75a;font-size:11px}
+#app #perkPick .shopReroll.poor{opacity:.45}
+#app #perkPick .shopReroll[hidden]{display:none}
+#app #perkPick .dealSkip.startGo{display:block;width:min(340px,86%);margin:12px auto 0;padding:16px 0;border:3px solid #12152a;border-radius:14px;background:#ffcf3a;color:#12152a;font:900 22px system-ui;letter-spacing:.04em}
+#app #perkPick .dealSkip.startGo[hidden]{display:none}
+
+/* ───────── 간편 조작: 공격 = 4타 연속 베기, 회피 = 대시 베기 (hero-combo.js) ───────── */
+#app.simpleControls #attack{background-image:url(assets/ui/slash.webp)!important}
+#app.simpleControls #attack:active,#app.simpleControls #attack.pressed{background-image:url(assets/ui/slash-press.webp)!important}
+#app.simpleControls #attack .ammo,#app.simpleControls #attack .lungeRing{display:none!important}
+#app.simpleControls .actions #dodge{left:-30px;bottom:44px;width:72px;height:72px;border:0;border-radius:50%;box-shadow:none;overflow:visible;
+  background:url(assets/ui/dash.webp) center/contain no-repeat;color:#fff}
+#app.simpleControls .actions #dodge svg{display:none}
+#app.simpleControls .actions #dodge.pressed,#app.simpleControls .actions #dodge:active{background-image:url(assets/ui/dash-press.webp)}
+#app.simpleControls .actions #dodge.lungeCooling{background-image:url(assets/ui/dash-cool.webp)}
+#app.simpleControls .actions #dodge.cooling{opacity:1;filter:none}
+#app.simpleControls .actions #dodge small{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:800;color:#bff6ff;text-shadow:0 1px 2px #000,0 0 6px #000}
+#app.simpleControls .actions #dodge .ammo{position:absolute;top:-14px;left:50%;transform:translateX(-50%);display:flex;gap:5px;pointer-events:none}
+#app.simpleControls .actions #dodge .ammo b{position:relative;width:18px;height:8px;border-radius:4px;background:#27323c;box-shadow:inset 0 0 0 1px #0009;overflow:hidden}
+#app.simpleControls .actions #dodge .ammo b::after{content:'';position:absolute;inset:0;width:calc(var(--fill,0)*100%);background:#5fe8ff66}
+#app.simpleControls .actions #dodge .ammo b.on{background:#5fe8ff}
+#app.simpleControls .actions #dodge .ammo b.on::after{display:none}
+#app.simpleControls .actions #dodge.overheat .ammo b{background:#4a1a14}
+#app.simpleControls .actions #dodge.overheat .ammo b::after{background:#ff7a2a}
+#app.simpleControls .actions #dodge.overheat{filter:saturate(.5) brightness(.8)}
+#app.simpleControls .actions #dodge.overheat::after{content:'과열';position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:900 13px system-ui;color:#ff6a3a;text-shadow:0 2px 0 #000;pointer-events:none}
+#app.simpleControls .actions #dodge .lungeRing{position:absolute;left:50%;top:50%;width:calc(100% - 4px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;
+  background:conic-gradient(#7ff3ff calc((1 - var(--lunge,0)) * 360deg),#0b131bb3 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
+#app.simpleControls .actions #dodge.lungeCooling .lungeRing{opacity:1}
+#app.simpleControls .actions #dodge.lungeReady .lungeRing{opacity:1;--lunge:0;animation:lungeReady .4s ease-out}
+#app.simpleControls .actions #dodge.denied{animation:attackDenied .28s}
+/* 연속 베기 글자 (2연격 · 3연격 · 회오리 베기!) */
+.damageNumber.funCue{white-space:nowrap}
+
+/* 도포 꾸미기 (도색 탭) */
+.outfitPanel{margin-top:12px;padding:12px;background:#161B33;border:3px solid #12152A;border-radius:18px}.outfitPanel h3{margin:0 0 4px}.outfitPanel>small{display:block;opacity:.8;margin-bottom:10px}
+.outfitGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.outfitGrid .outfitCard{min-height:0!important;height:auto!important;font:inherit!important;text-transform:none!important;letter-spacing:0!important}.outfitCard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;background:#1E2440!important;border:3px solid #12152A!important;border-radius:14px!important;box-shadow:0 4px 0 #12152A!important;color:#edf2f5!important;text-align:center}
+.outfitCard img{width:64px;height:64px;border-radius:12px;border:3px solid #12152A}
+.outfitCard b{font-size:15px}.outfitCard small{font-size:12px;opacity:.8;line-height:1.3}
+.outfitCard em{font-style:normal;font-weight:700;font-size:13px;margin-top:2px;padding:3px 10px;border-radius:99px;background:#2E3760}
+.outfitCard.on{background:#2B3A2E!important;border-color:#F2C14E!important}.outfitCard.on em{background:#F2C14E;color:#12152A}
+.outfitCard.locked img{filter:saturate(.5) brightness(.7)}.outfitCard.locked em{background:#4A3A18;color:#FFD86B}
+
+/* 일필휘지 붓 버튼 + 획 긋기 화면 */
+#inkBtn{position:absolute;left:auto;right:22px;top:-58px;bottom:auto;width:60px;height:60px;border-radius:50%;padding:0;display:grid;place-items:center;color:#cfd6ff;
+  background:conic-gradient(#3fd0ff var(--ink,0%),#1E2440 0)!important;border:3px solid #12152A!important;box-shadow:0 4px 0 #12152A!important}
+#inkBtn[hidden]{display:none}
+#inkBtn svg{width:26px;height:26px;background:#1E2440;border-radius:50%;padding:7px;box-sizing:content-box}
+#inkBtn small{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;color:#edf2f5;text-shadow:0 1px 0 #12152A}
+#inkBtn.ready{color:#12152A;animation:inkPulse 1s ease-in-out infinite}
+#inkBtn.ready svg{background:#F2C14E}
+#inkBtn.busy{opacity:.5}
+#inkBtn.denied{animation:inkNo .3s}
+@keyframes inkPulse{50%{transform:scale(1.1);box-shadow:0 4px 0 #12152A,0 0 18px #F2C14E!important}}
+@keyframes inkNo{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#inkPad{position:absolute;inset:0;z-index:60;touch-action:none;cursor:crosshair;background:rgba(10,12,24,.28)}
+#inkPad[hidden]{display:none}
+#inkPad canvas{position:absolute;inset:0;width:100%;height:100%}
+#inkPad .inkHint{position:absolute;top:16%;left:50%;transform:translateX(-50%);text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 0 #12152A}
+#inkPad .inkHint b{display:block;font-size:30px;letter-spacing:6px}
+#inkPad .inkHint span{font-size:15px;font-weight:700}
+#inkPad.drawing .inkHint{opacity:.25}
+
+/* 체력 20% 이하: 체력 줄 빨갛게 깜빡임 + 「위험」 표시 + 화면 가장자리 붉은 테 */
+#playerHud.lowHp #healthFill{background:#ff3b3b!important;animation:lowHpBar .5s steps(2,jump-none) infinite}
+#playerHud.lowHp .health{animation:lowHpShake .5s ease-in-out infinite}
+#playerHud.lowHp #life{color:#ff6a5a!important;font-weight:900}
+#playerHud.lowHp .healthline b::after{content:'위험!';margin-left:6px;padding:1px 6px;border:2px solid #12152A;border-radius:4px;background:#ff3b3b;color:#fff;font-size:11px;font-weight:900;animation:lowHpBar .5s steps(2,jump-none) infinite}
+#app.lowHp::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 0 4px #ff3b3b,inset 0 0 70px #ff3b3b88;animation:lowHpEdge 1s ease-in-out infinite}
+@keyframes lowHpBar{0%{filter:none}100%{filter:brightness(1.8)}}
+@keyframes lowHpShake{0%,100%{transform:none}50%{transform:scale(1.04)}}
+@keyframes lowHpEdge{0%,100%{opacity:.25}50%{opacity:.9}}
+@media(prefers-reduced-motion:reduce){#playerHud.lowHp #healthFill,#playerHud.lowHp .health,#app.lowHp::after{animation:none}}
+
+/* ── 장비 (gear.js): 검객 그림 양옆 6칸 + 보따리 ── 납작·단색·외곽선 */
+.gearStage{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;gap:6px;min-width:0}
+.gearCol{display:flex;flex-direction:column;gap:8px}
+#modal .gearSlot,#modal .gearItem{margin:0!important;padding:0!important;min-height:0!important;width:100%!important;background:#1b2836!important;border:2px solid #12152A!important;border-radius:10px!important;box-shadow:0 3px 0 #0b1320!important;display:flex!important;flex-direction:column;align-items:center;gap:2px;color:#cfdce6!important}
+#modal .gearSlot{padding:4px 0 3px!important}
+#modal .gearSlot img{width:44px;height:44px;display:block}
+#modal .gearSlot small{margin:0!important;font-size:11px!important;font-weight:800;line-height:1.1!important;color:inherit!important}
+#modal .gearSlot.empty{opacity:.75}
+#modal .gearSlot.sel,#modal .gearItem.sel{outline:3px solid #ffe27a!important;outline-offset:1px}
+.gearSlot.g0 small{color:#c9d1d8!important}.gearSlot.g1 small{color:#7fe08a!important}.gearSlot.g2 small{color:#79b8ff!important}.gearSlot.g3 small{color:#cf9bff!important}.gearSlot.g4 small{color:#ffd36a!important}
+.gearPanel{border:2px solid #12152A;border-radius:12px;background:#152230;padding:12px;margin:0 0 16px}
+.gearHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.gearHead h3{margin:0;font-size:17px}.gearHead h3 small{display:inline!important;font-size:12px!important;color:#8fa5b3!important;margin:0 0 0 6px!important}
+#modal .gearHead button{width:auto;margin:0;min-height:38px;padding:6px 14px;border-radius:9px;border:2px solid #12152A;background:#2a3846;color:#8fa5b3;font-size:14px;font-weight:800;box-shadow:0 3px 0 #0b1320}
+#modal .gearHead button.ready{background:#ffc94a;color:#1b2731}
+.gearDetail{display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid #12152A;border-radius:10px;background:#1b2836;margin-bottom:10px;min-height:58px}
+.gearDetail.hint{font-size:13px;color:#8fa5b3;line-height:1.5}
+.gearDetail img{width:44px;height:44px;flex-shrink:0}
+.gearDetail>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gearDetail b{font-size:16px;color:#f2f6f8}.gearDetail span{font-size:13px;color:#b8cad6}.gearDetail em{font-style:normal;color:#8fa5b3}
+.gearDetail.g1 b{color:#7fe08a}.gearDetail.g2 b{color:#79b8ff}.gearDetail.g3 b{color:#cf9bff}.gearDetail.g4 b{color:#ffd36a}
+#modal .gearDetail button{width:auto;margin:0;min-height:40px;padding:6px 16px;border-radius:9px;border:2px solid #12152A;background:#ffc94a;color:#1b2731;font-weight:900;box-shadow:0 3px 0 #0b1320}
+.gearBag{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+#modal .gearItem{aspect-ratio:1;padding:3px!important}
+#modal .gearItem img{width:100%;height:100%;display:block}
+.gearEmpty{grid-column:1/-1;margin:6px 0!important;font-size:13px!important;color:#8fa5b3!important;text-align:center}
+.gearGot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}
+.gearGot span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.gearGot img{width:44px;height:44px}.gearGot small{margin:0!important;font-size:11px!important;font-weight:800}
+.gearGot .g1 small{color:#7fe08a!important}.gearGot .g2 small{color:#79b8ff!important}.gearGot .g3 small{color:#cf9bff!important}.gearGot .g4 small{color:#ffd36a!important}
+@media(max-width:600px){.gearStage{grid-template-columns:54px minmax(0,1fr) 54px}#modal .gearSlot img{width:38px;height:38px}}
+/* 장비 2차: 보따리를 그림 바로 아래(기본 형태·각성 버튼 자리), 더 좋은 장비 빨간 점, 칸 고르기 창 */
+.robotShowcase .gearPanel{grid-column:1/-1;margin:10px 0 4px}
+#modal .gearSlot{position:relative}
+#modal .gearSlot.better::after{content:'';position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#ff3b3b;border:2px solid #12152A}
+.gearPop{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:16px;background:#050a12b0}
+.gearPop article{width:420px;max-width:100%;max-height:80dvh;overflow-y:auto;background:#152230;border:3px solid #12152A;border-radius:14px;padding:14px;box-shadow:0 6px 0 #0b1320;color:#e8f0f4}
+.gearPop header{position:static!important;inset:auto!important;pointer-events:auto!important;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.gearPop header b{font-size:18px}
+.gearPop .gpClose{width:38px;height:38px;border-radius:9px;border:2px solid #12152A;background:#2a3846;color:#e8f0f4;font-size:16px;font-weight:900}
+.gearPop h4{margin:12px 0 8px;font-size:14px;color:#8fa5b3}
+.gpList{display:flex;flex-direction:column;gap:6px}
+.gpRow{display:flex;align-items:center;gap:10px;padding:7px 9px;border:2px solid #12152A;border-radius:10px;background:#1b2836}
+.gpRow.now{background:#1f3340}
+.gpRow.none,.gpEmpty{font-size:13px;color:#8fa5b3;justify-content:center;text-align:center;margin:0}
+.gpRow img{width:44px;height:44px;flex-shrink:0}
+.gpRow>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gpRow b{font-size:15px}.gpRow span{font-size:12px;color:#b8cad6}
+.gpRow.g1 b{color:#7fe08a}.gpRow.g2 b{color:#79b8ff}.gpRow.g3 b{color:#cf9bff}.gpRow.g4 b{color:#ffd36a}
+.gpUp{font-style:normal;color:#ff6a5a;font-size:12px}
+.gpRow button{flex-shrink:0;min-height:40px;padding:6px 14px;border-radius:9px;border:2px solid #12152A;background:#ffc94a;color:#1b2731;font-weight:900;box-shadow:0 3px 0 #0b1320}
+.gpRow.now button{background:#2a3846;color:#e8f0f4}
+@media(max-width:600px){.robotShowcase .gearStage{grid-column:1/-1;margin-top:8px}.robotShowcase .gearStage .robotTurntable{max-height:230px}}
+@media(max-width:600px){.robotShowcase:has(.gearStage) .robotIdentity{grid-column:1/-1}}
+/* 고르기 창이 휴대폰에서 오른쪽으로 잘리던 것: 칸 너비를 화면 안으로 고정 */
+.gearPop{grid-template-columns:minmax(0,1fr)!important;justify-items:center}
+.gearPop article{width:min(420px,100%)!important;box-sizing:border-box;min-width:0}
+.gearPop .gpRow>div{min-width:0}.gearPop .gpRow b,.gearPop .gpRow span{overflow-wrap:anywhere}
+.gearPop .gpEmpty{padding:6px 4px;line-height:1.5;white-space:normal}
+
+/* 피해 숫자·전투 글자: 굵은 검은 외곽선 (브롤스타즈처럼). paint-order로 외곽선을 글자 뒤에 깔아 글자가 얇아지지 않게 */
+#app .damageNumber{font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif!important;font-weight:900!important;letter-spacing:.5px;
+  text-shadow:3px 0 0 #12152A,-3px 0 0 #12152A,0 3px 0 #12152A,0 -3px 0 #12152A,2px 2px 0 #12152A,-2px 2px 0 #12152A,2px -2px 0 #12152A,-2px -2px 0 #12152A,0 5px 0 #12152A!important}   /* 외곽선: 여러 방향 그림자 (어느 휴대폰 브라우저에서나 보임) */
+#app .damageNumber.damage-normal{font-size:24px}
+#app .damageNumber.damage-big{font-size:34px;color:#fff3c4}
+#app .damageNumber.damage-crit{background:none!important;border:0!important;clip-path:none!important;padding:0!important;font-size:36px;color:#ffe14a}
+#app .damageNumber.damage-warning{color:#ff625b}
+#app .damageNumber.damage-weak{color:#ffdc57}
+/* 일필휘지(붓)와 각성이 같은 자리(공격 버튼 위)에 겹치던 것 → 붓은 그대로, 각성을 붓 바로 왼쪽 옆으로 (가운데 말고 오른쪽 위에 둘이 나란히) */
+.actions #overload{right:90px!important;bottom:150px!important}
+
+/* ── 보물 상자 열기 (결과 화면) ── 상자마다 --d 만큼 늦게: 흔들림 0.7초 → 빛 터짐 → 장비 */
+.chestReveal{cursor:pointer}
+.chestRow{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:10px 0}
+.chestCard{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:92px}
+.chestBox{position:relative;width:84px;height:74px}
+.chestBox img{width:100%;height:100%;object-fit:contain;animation:chestShake .35s ease-in-out var(--d) both,chestGone .25s ease-in calc(var(--d) + .35s) forwards}   /* 2026-11-29 사용자: 상자 열리는 게 너무 느림 → 흔들기 .7→.35초, 상자끼리 간격 1.1→.3초 (game.js chestReveal) */
+.chestBurst{position:absolute;left:50%;top:50%;width:20px;height:20px;border-radius:50%;background:var(--glow);transform:translate(-50%,-50%) scale(0);opacity:0;animation:chestBurst .55s ease-out calc(var(--d) + .35s) forwards;pointer-events:none}
+.chestCard>small{margin:0!important;font-size:12px!important;font-weight:800;color:#e8f0f4!important}
+.chestItems{display:flex;gap:4px;min-height:58px}
+.chestItems span{display:flex;flex-direction:column;align-items:center;gap:1px;opacity:0;transform:scale(.3);animation:chestItem .4s cubic-bezier(.2,1.6,.4,1) calc(var(--d) + .45s) forwards}
+.chestItems span:nth-child(2){animation-delay:calc(var(--d) + .52s)}.chestItems span:nth-child(3){animation-delay:calc(var(--d) + .59s)}
+.chestItems img{width:40px;height:40px}
+.chestItems em{font-style:normal;font-size:10px;font-weight:900}
+.chestItems .g0 em{color:#c9d1d8}.chestItems .g1 em{color:#7fe08a}.chestItems .g2 em{color:#79b8ff}.chestItems .g3 em{color:#cf9bff}.chestItems .g4 em{color:#ffd36a}
+.chestReveal.skip .chestBox img,.chestReveal.skip .chestBurst,.chestReveal.skip .chestItems span{animation-delay:0s!important;animation-duration:.01s!important}
+@keyframes chestShake{0%{transform:scale(.6);opacity:0}15%{transform:scale(1);opacity:1}30%{transform:rotate(-8deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-10deg) scale(1.05)}75%{transform:rotate(10deg) scale(1.1)}100%{transform:scale(1.15)}}
+@keyframes chestGone{to{transform:scale(.9);opacity:.3;filter:grayscale(.6)}}
+@keyframes chestBurst{0%{transform:translate(-50%,-50%) scale(0);opacity:1}100%{transform:translate(-50%,-50%) scale(6);opacity:0}}
+@keyframes chestItem{to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.chestBox img,.chestBurst,.chestItems span{animation-duration:.01s!important;animation-delay:0s!important}}
+/* 간단 결과 화면(runSimple)은 해금 알림을 숨기지만 보물 상자 열기는 보여 줌 */
+#modal.runSimple .unlockReveal.chestReveal{display:block!important;margin:10px 0;padding:10px;border:2px solid #12152A;border-radius:12px;background:#152230;text-align:center}
+.chestReveal>b{display:block;font-size:17px;color:#ffd36a}
+.chestReveal>small{display:block;margin:4px 0 0!important;font-size:11px!important;color:#8fa5b3!important}
+/* 경험치 화면(#xpSettle)이 떠 있는 동안엔 상자 열기를 멈춰 둠 → 닫히면 그때부터 열림 */
+body:has(#xpSettle) .chestReveal *{animation-play-state:paused!important}
+/* 열린 상자 그림이 있으면: 닫힌 상자가 사라지면서 열린 상자가 나타남 */
+.chestBox img.chestOpen{position:absolute;inset:0;opacity:0;animation:chestOpenIn .3s ease-out calc(var(--d) + .35s) forwards!important}
+.chestBox:has(.chestOpen) img:first-child{animation:chestShake .35s ease-in-out var(--d) both,chestHide .2s ease-in calc(var(--d) + .35s) forwards}
+@keyframes chestOpenIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1.1)}}
+@keyframes chestHide{to{opacity:0}}
+/* 각성 없앰 (2026-11-28): 기운 구슬 칸·각성 버튼·각성 줄 숨김 (run.js AWAKEN_ON) */
+#battleHud #core,#playerHud #core,#controls #overload,#playerHud #transform{display:none!important}
+/* 자동 베기 (2026-11-28): 베기 버튼 없앰 → 그 자리(오른쪽 아래 큰 버튼)에 회피(대시 베기). 붓(일필휘지)은 원래 자리 그대로 */
+#app.simpleControls .actions #attack{display:none!important}
+#app.simpleControls .actions #dodge{left:auto!important;right:0!important;bottom:14px!important;width:92px!important;height:92px!important}
+#app.simpleControls .actions #dodge small{font-size:12px!important;bottom:-17px!important}
+/* 일필휘지 먹물 줄 (남은 길이) + 시간 줄 (2026-11-28) */
+#inkPad .inkMeter{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:10px}
+#inkPad .inkMeter em{font:900 14px system-ui;font-style:normal;color:#fff}
+#inkPad .inkMeter i{display:block;width:180px;height:14px;border-radius:7px;background:#2a2f45;box-shadow:0 0 0 3px #12152A;overflow:hidden}
+#inkPad .inkMeter b{display:block;height:100%;width:100%;background:#7fe6ff;transition:width .06s linear}
+#inkPad.inkLow .inkMeter b{background:#ff6a4a}
+#inkPad .inkTime{width:180px;height:5px;margin:6px auto 0;border-radius:3px;background:#12152A99;overflow:hidden}
+#inkPad .inkTime i{display:block;height:100%;width:100%;background:#fff;transform-origin:left}
+@keyframes inkTime{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+#inkPad.drawing .inkHint{opacity:1!important}
+#inkPad.drawing .inkHint b,#inkPad.drawing .inkHint span{opacity:.25}
+/* 홈(토벌) 화면: 리벳 아레나처럼 한 화면에 고정 (2026-11-28)
+   순서: 검객 카드 → 토벌 떠나기 → 챕터 5칸 → 챕터 그림(방 10개·보스·공략 한 줄) → 방 10칸 → 무료 상자 → 전투력 · 아래 탭 고정
+   스크롤 대신 고정. 아주 작은 화면에서만 넘칠 때 스크롤 */
+#modal.hub .deskBody.sortieBody{overflow-y:auto;overflow-x:hidden}
+#modal .runDesk{gap:8px!important}
+#modal .runDesk>.homePick{order:1}
+#modal .runDesk>#sortie{order:2;position:static!important;margin:0!important;min-height:64px}
+#modal .runDesk>.chapterPicker{order:3}
+#modal .runDesk>.chapterBanner{order:4;min-height:0!important}
+#modal .runDesk>.runMap{order:5}
+#modal .runDesk>.adBtn{order:6}
+#modal .runDesk>.runPower{order:7}
+#modal .runDesk>.runRules,#modal .runDesk>.runBest{display:none!important}
+#modal .runDesk .chapterBanner .chDesc{display:none}
+#modal .runDesk .chapterBanner .chLine{margin:3px 0 0!important;font-size:13px;line-height:1.35;color:#e8eef5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modal .runDesk .chapterBanner .chLine b{color:#ffd36a}
+#modal .runDesk .chapterBanner .sectionCode{display:none}
+#modal .runDesk .chapterBanner{padding-top:10px!important;padding-bottom:10px!important}
+#sortie.runStart{align-items:center!important;text-align:center}
+#sortie.runStart b{font-size:24px}
+#modal .runDesk>#sortie{min-height:56px!important;padding-top:6px!important;padding-bottom:6px!important}
+#modal .runDesk>#sortie b{font-size:22px;line-height:1.1}
+#modal .runDesk>#sortie small{margin-top:0!important}
+#modal .runDesk>.chapterPicker button{min-height:0!important;height:auto!important;padding-top:4px!important;padding-bottom:4px!important}
+#modal .runDesk>.chapterPicker .chIcon{width:36px!important;height:36px!important}
+#modal .runDesk{gap:7px!important}
+#modal .runDesk .adChest>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:420px){#modal .runDesk .adChest>span{font-size:12px;letter-spacing:-.3px}#modal .runDesk .adChest>b{flex:none}}
+#modal .runDesk>.runMap li{aspect-ratio:auto!important;height:min(46px,calc((100vw - 70px) / 10))}
+/* 가로 화면(컴퓨터·태블릿): 세로가 짧으니 능력치는 한 줄, 무료 상자·전투력은 나란히 */
+@media(min-aspect-ratio:1/1){
+ #modal .runDesk{flex-direction:row!important;flex-wrap:wrap!important;align-content:flex-start}
+ #modal .runDesk>*{flex:0 0 100%;max-width:100%}
+ #modal .runDesk>.adBtn,#modal .runDesk>.runPower{flex:1 1 calc(50% - 4px)!important;max-width:calc(50% - 4px);margin:0!important}
+ #modal .runDesk .homePick .hpStats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #modal .runDesk>.homePick{min-height:0!important;height:136px;max-height:136px}
+}
+
+/* v105 방 사이 문: 철문·줄무늬(리벳) 대신 나무 대문 + 나무 현판. 덜 튀게 — 천천히 닫히고 부드럽게 열림, 글씨는 살짝 떠오르기만 */
+#roomGate .gL{background:url(assets/ui/gate-left.webp) right center/cover no-repeat,#3a281a;box-shadow:6px 0 18px #0007}
+#roomGate .gR{background:url(assets/ui/gate-right.webp) left center/cover no-repeat,#3a281a;box-shadow:-6px 0 18px #0007}
+#roomGate .gL,#roomGate .gR{transition:transform .46s cubic-bezier(.5,0,.6,1)}
+#roomGate.open .gL,#roomGate.open .gR{transition:transform .55s cubic-bezier(.3,0,.25,1) .05s}
+#roomGate[data-mode=lift].shut .gL,#roomGate[data-mode=lift].shut .gR{animation:none}
+#roomGate .gLabel{top:30%;transform:translate(-50%,-50%) translateY(6px);transition:transform .3s .38s ease-out,opacity .3s .38s ease-out;gap:4px}
+#roomGate.shut .gLabel{transform:translate(-50%,-50%)}
+#roomGate .gLabel b,#roomGate[data-mode=lift] .gLabel b{font:900 24px/1.1 system-ui;color:#fff3d6;letter-spacing:.06em;padding:16px 36px;border-radius:0;background:url(assets/ui/gate-plate.webp) center/100% 100% no-repeat;box-shadow:none;text-shadow:0 2px 0 #12152A;filter:drop-shadow(0 6px 0 #0006)}
+#roomGate .gLabel small{color:#f3d9a4;font:800 14px system-ui;padding:3px 12px;border-radius:8px;background:#12152Acc}
+
+/* 붓 획 모양 시험 (관통·결계·꺾임 폭발) */
+#inkPad .inkHint .inkShapes{display:block;margin-top:6px;font-size:13px;font-weight:800;color:#ffe9b0}
+#inkPad .inkHint .inkClose{display:none;margin-top:6px;font-size:18px;font-weight:900;color:#F2C14E}
+#inkPad.closeNear .inkHint{opacity:1}
+#inkPad.closeNear .inkHint .inkClose{display:block}
+#app .inkShapeTag{position:absolute;z-index:32;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;pointer-events:none;animation:inkTagIn 1.5s ease-out forwards;white-space:nowrap}
+#app .inkShapeTag b{font:900 28px/1 system-ui;color:#fff;-webkit-text-stroke:2px #12152A;paint-order:stroke;text-shadow:0 3px 0 #12152A}
+#app .inkShapeTag span{font:900 15px system-ui;color:#12152A;background:#fff3d6;border:3px solid #12152A;border-radius:10px;padding:2px 10px}
+#app .inkShapeTag.ink-line b{color:#9fe6ff}
+#app .inkShapeTag.ink-ring b{color:#F2C14E}
+#app .inkShapeTag.ink-zig b{color:#ff8a5a}
+#app .inkShapeTag.graded span{background:#F2C14E}
+@keyframes inkTagIn{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%)}}
+
+/* 지시서 17 그림: 붓 버튼(바깥 고리 = 먹 기운이 차는 정도) · 먹물 방울 · 조이스틱 */
+#inkBtn{width:64px!important;height:64px!important;background:url(assets/ui/ink-btn.webp) center/84% no-repeat,conic-gradient(#F2C14E var(--ink,0%),#2a2f45 0)!important;border:3px solid #12152A!important}
+#inkBtn svg{display:none}
+#inkBtn.ready{background:url(assets/ui/ink-btn-ready.webp) center/84% no-repeat,#F2C14E!important}
+#inkPad .inkMeter em{display:flex;align-items:center;gap:3px}
+#inkPad .inkMeter em::before{content:'';width:20px;height:20px;background:url(assets/ui/ink-drop.webp) center/contain no-repeat}
+#inkPad .inkMeter b{background:#12152A;box-shadow:inset 0 3px 0 #3a3f5a}
+#inkPad .inkMeter i{background:#f3e4c4}
+#inkPad .inkMeter em{white-space:nowrap;flex:none}
+
+/* v109 획 모양 안내: 붓 그리기 화면 맨 아래 4칸 (납작·단색·외곽선) */
+#inkPad .inkGuide{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:8px;pointer-events:none;transition:opacity .2s}
+#inkPad .inkGuide>div{width:80px;padding:6px 4px 7px;border-radius:12px;background:#f6ead0;box-shadow:0 0 0 3px #12152A,0 4px 0 #12152A;text-align:center;color:#12152A;animation:inkGuideIn .32s cubic-bezier(.2,1.6,.4,1) both}
+#inkPad .inkGuide i{display:block;width:60px;height:60px;margin:0 auto 2px;border-radius:8px;background:#fffaf0;box-shadow:inset 0 0 0 2px #12152A33}
+#inkPad .inkGuide i svg,#inkPad .inkGuide i img{width:100%;height:100%;display:block}
+#inkPad .inkGuide svg .s{fill:none;stroke:#12152A;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+#inkPad .inkGuide svg .e{fill:none;stroke:#e0463a;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+#inkPad .inkGuide svg .e.d{stroke-dasharray:4 4}
+#inkPad .inkGuide svg .f{fill:#e0463a}
+#inkPad .inkGuide svg .b{fill:#F2C14E;stroke:#12152A;stroke-width:2.5}
+#inkPad .inkGuide b{display:block;font:900 14px system-ui;white-space:nowrap}
+#inkPad .inkGuide small{display:block;font:800 11px system-ui;color:#6b5a3c}
+#inkPad .inkGuide em{display:block;font:800 11px system-ui;font-style:normal;color:#b0352a;white-space:nowrap}
+#inkPad .inkGuide .g-line b{color:#1d6fb8}#inkPad .inkGuide .g-ring b{color:#7a3fc0}#inkPad .inkGuide .g-zig b{color:#c8402f}
+#inkPad.drawing .inkGuide{opacity:.4}
+@keyframes inkGuideIn{from{transform:translateY(24px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:360px){#inkPad .inkGuide>div{width:72px}#inkPad .inkGuide i{width:52px;height:52px}}
+#inkPad .inkHint .inkShapes{display:none}/* 아래 예시 칸(.inkGuide)이 대신함 */
+/* v110 홈 프로필 칸 줄이기 (세로 화면): 캐릭터 작게, 능력치 2×2 → 아래 지도 고르기가 위로 올라옴 */
+@media(max-aspect-ratio:1/1){
+ #modal .runDesk>.homePick{grid-template-columns:minmax(0,34%) minmax(0,1fr)!important;gap:8px!important;margin:0!important;min-height:0!important}
+ #modal .runDesk>.homePick::before{height:118px!important}
+ #modal .runDesk .homePick .hpInfo{padding:7px 9px!important;border-radius:14px!important}
+ #modal .runDesk .homePick .hpInfo .hpHead b::after{font-size:17px}
+ #modal .runDesk .homePick .hpStats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;margin-top:4px}
+ #modal .runDesk .homePick .hpStats span{padding:3px 6px!important;font-size:11px;gap:3px}
+ #modal .runDesk .homePick .hpStats .ico{width:14px;height:14px}
+ #modal .runDesk .homePick .hpXp{margin:6px 0 0!important;height:6px}
+}
+#inkPad .inkGuide i:has(img){background:none;box-shadow:none;width:64px;height:64px}/* GPT 그림은 한지 카드째 그려져 옴 */
+/* v112 점괘판 (fortune-ui.js): 정예 방 보상. 납작·단색·외곽선. GPT 19 그림이 오면 .art 로 틀·방울 그림을 씀 */
+#app #fortuneBox{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:#0a0c18c4;opacity:0;transition:opacity .2s;touch-action:none;user-select:none;-webkit-user-select:none}
+#app #fortuneBox.show{opacity:1}
+#app #fortuneBox[hidden]{display:none}
+#app .fPanel{--c:64px;position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(94vw,370px);box-sizing:border-box;padding:14px 12px 14px;background:#1E2440;border:3px solid #12152A;border-radius:20px;box-shadow:0 6px 0 #12152A;transform:scale(.8);transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+#app #fortuneBox.show .fPanel{transform:none}
+#app .fHead{display:flex;flex-direction:column;align-items:center;gap:3px}
+#app .fHead b{font:900 28px/1 system-ui;letter-spacing:4px;color:#F2C14E;-webkit-text-stroke:5px #12152A;paint-order:stroke fill}
+#app .fPulls{font:800 13px/1 system-ui;color:#F3EBD8}
+#app .fBody{display:flex;align-items:center;gap:6px}
+#app .fFrame{position:relative;padding:9px;border-radius:16px;background:#7a4a26;border:3px solid #12152A;box-shadow:inset 0 5px 0 #c8402f,inset 0 -5px 0 #2f8f5b,0 4px 0 #12152A}
+#app .fReels{position:relative;display:flex;gap:6px}
+#app .fReel{position:relative;width:calc(var(--c)*1.1);height:calc(var(--c)*3);overflow:hidden;border-radius:10px;background:#f6ead0;box-shadow:inset 0 0 0 3px #12152A}
+#app .fReel::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#12152A99,#0000 28% 72%,#12152A99)}
+#app .fReel.thunk{animation:fThunk .22s ease-out}
+@keyframes fThunk{30%{transform:translateY(5px)}}
+#app .fStrip{will-change:transform}
+#app .fSym{display:grid;place-items:center;height:var(--c)}
+#app .fSym img{width:calc(var(--c)*.8);height:calc(var(--c)*.8);object-fit:contain;pointer-events:none}
+#app .fSym.hit img{animation:fHit .45s ease-in-out infinite alternate}
+@keyframes fHit{from{transform:scale(1)}to{transform:scale(1.16)}}
+#app .fLine{position:absolute;left:-3px;right:-3px;top:50%;height:calc(var(--c) + 2px);transform:translateY(-50%);border-radius:10px;pointer-events:none;box-shadow:0 0 0 3px #e0463a}
+#app #fortuneBox.win .fLine{box-shadow:0 0 0 4px #F2C14E}
+#app #fortuneBox.jackpot .fLine{animation:fLine .16s steps(2) infinite}
+@keyframes fLine{50%{box-shadow:0 0 0 5px #fff}}
+#app #fortuneBox.jackpot .fPanel{animation:fGold .5s ease-out}
+@keyframes fGold{0%{background:#F2C14E}100%{background:#1E2440}}
+/* 방울 줄: 누르면 아래로 당겨졌다 올라옴 */
+#app .fBell{position:relative;width:34px;height:calc(var(--c)*3 + 24px);cursor:pointer}
+#app .fRope{position:absolute;left:50%;top:0;width:6px;height:62%;margin-left:-3px;background:#c8402f;border:2px solid #12152A;border-radius:3px}
+#app .fBall{position:absolute;left:50%;top:60%;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:#F2C14E;border:3px solid #12152A;box-shadow:inset 0 -6px 0 #c9952b}
+#app .fBall::after{content:'';position:absolute;left:50%;bottom:4px;width:12px;height:3px;margin-left:-6px;background:#12152A;border-radius:2px}
+#app .fBell.pulled{animation:fPull .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fPull{35%{transform:translateY(22px)}}
+/* 점괘틀 GPT 그림(19번): 그림의 창 구멍 3개(318×618, 사이 62 · 왼오 116 · 위 277 · 아래 144, 원본 px)에 칸이 딱 맞게 — 칸 높이 3c 기준 (2026-11-29) */#app #fortuneBox.art .fPanel{--c:50px}#app #fortuneBox.art .fFrame{background:var(--fFrame) center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;padding:calc(var(--c)*1.345) calc(var(--c)*.563) calc(var(--c)*.699)}#app #fortuneBox.art .fReels{gap:calc(var(--c)*.301)}#app #fortuneBox.art .fReel{width:calc(var(--c)*1.544);border-radius:calc(var(--c)*.12);box-shadow:none}#app #fortuneBox.art .fLine{left:-2px;right:-2px}
+#app #fortuneBox.art .fRope,#app #fortuneBox.art .fBall{display:none}
+#app #fortuneBox.art .fBell{width:calc(var(--c)*.95);background:var(--fBellArt) center top/contain no-repeat}
+#app .fResult{min-height:44px;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:0;transform:scale(.6)}
+#app .fResult.show{opacity:1;transform:none;transition:transform .3s cubic-bezier(.2,1.6,.4,1),opacity .15s}
+#app .fResult b{font:900 24px/1 system-ui;color:#fff;-webkit-text-stroke:5px #12152A;paint-order:stroke fill}
+#app .fResult.t3 b{font-size:32px;color:#F2C14E}
+#app .fResult.t2 b{color:#ffe36a}#app .fResult.t0 b{color:#c9d3dc}
+#app .fResult small{font:800 13px/1.25 system-ui;color:#F3EBD8;text-align:center}
+#app .fGo{width:min(76vw,280px);aspect-ratio:1004/164;border:0;background:url(assets/ui/btn-yellow.webp) center/100% 100% no-repeat;color:#2b1a00;font:900 20px/1 system-ui;cursor:pointer}
+#app .fGo.pull,#app .fGo.stop{animation:fGo .5s ease-in-out infinite alternate}
+@keyframes fGo{to{transform:scale(1.05)}}
+#app .fGo.wait{filter:grayscale(.7) brightness(.8)}
+#app .fGo:active{transform:translateY(2px) scale(.98)}
+#app .fHelp{font:700 12px/1 system-ui;color:#c9d3dc}
+#app #fortuneBox.win .fHelp,#app #fortuneBox.miss .fHelp{visibility:hidden}
+@media (max-width:360px){#app .fPanel{--c:56px}}
+@media (max-width:360px){#app #fortuneBox.art .fPanel{--c:44px}}
+/* v115 획 안내판: 게임 화면을 덜 가리게 맨 아래로 (버튼 위에 겹쳐도 됨 — 획 긋는 동안엔 버튼을 안 씀), 조금 작게 */
+#inkPad .inkGuide{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;gap:6px}
+#inkPad .inkGuide>div{width:74px;padding:4px 3px 5px}
+#inkPad .inkGuide i,#inkPad .inkGuide i:has(img){width:52px!important;height:52px!important}
+#inkPad .inkGuide b{font-size:13px}
+#inkPad .inkGuide small,#inkPad .inkGuide em{font-size:10px}
+/* v115 먹 기운 모아 쓰기: 1단 금 → 2단 하늘 → 3단 빨강. 바깥 고리는 다음 단까지 차오름 */
+#inkBtn[data-lv="1"]{background:url(assets/ui/ink-btn-ready.webp) center/84% no-repeat,conic-gradient(#5fd3ff var(--ink,0%),#F2C14E 0)!important}
+#inkBtn[data-lv="2"]{background:url(assets/ui/ink-btn-ready.webp) center/84% no-repeat,conic-gradient(#ff5a48 var(--ink,0%),#5fd3ff 0)!important}
+#inkBtn[data-lv="3"]{background:url(assets/ui/ink-btn-ready.webp) center/84% no-repeat,#ff5a48!important}
+#inkBtn[data-lv="2"]::after,#inkBtn[data-lv="3"]::after{position:absolute;top:-8px;right:-10px;padding:1px 6px;border-radius:9px;border:2px solid #12152A;font:900 12px/1.3 system-ui;color:#12152A}
+#inkBtn[data-lv="2"]::after{content:'2단';background:#5fd3ff}
+#inkBtn[data-lv="3"]::after{content:'3단';background:#ff5a48;color:#fff}
+#inkBtn.lvUp{animation:inkLvUp .45s cubic-bezier(.2,1.6,.4,1)!important}
+@keyframes inkLvUp{40%{transform:scale(1.3)}}
+#inkPad[data-lv="2"] .inkHint>b::after{content:' · 2단';color:#5fd3ff}
+#inkPad[data-lv="3"] .inkHint>b::after{content:' · 3단';color:#ff5a48}
+.inkShapeTag.lv2 b{color:#5fd3ff!important}
+.inkShapeTag.lv3 b{color:#ff5a48!important;font-size:34px!important}
+#inkPad[data-lv="2"] .inkHint>b::after,#inkPad[data-lv="3"] .inkHint>b::after{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;border:2px solid #12152A;background:#1E2440;font-size:18px;letter-spacing:0;vertical-align:middle}
+#inkPad[data-lv="2"] .inkHint>b::after{content:"2단"}#inkPad[data-lv="3"] .inkHint>b::after{content:"3단"}
+/* v121: 카드 이름 글자(칼바람 돌진! 등)가 검게 뭉개지던 것 — 전체 피해 숫자용 굵은 검은 외곽선(3px)이 노란 판 위 진한 글자에도 덮여서. 판 글자는 외곽선 없이, 판 없는 한글 글자는 얇은 외곽선 */
+#app .damageNumber.fuseCue{text-shadow:2px 0 0 #12152A,-2px 0 0 #12152A,0 2px 0 #12152A,0 -2px 0 #12152A,0 3px 0 #12152A!important;letter-spacing:0}
+#app .damageNumber.fuse-name{text-shadow:none!important;color:#3a2300;font-size:18px}
+#app .damageNumber.fuse-saw{color:#ffe9a8}
+/* v122: 가진 카드 목록은 언제나 왼쪽 한 줄 세로 (두 번째 줄로 넘어가지 않게). 높이는 조이스틱 위까지, 카드가 많으면 칸을 조금 작게 */
+#app #runCards{flex-wrap:nowrap!important;max-height:calc(100% - var(--hudB,72px) - 74px - 230px)!important;gap:4px!important;overflow:hidden}
+#app #runCards .rcList{gap:2px!important}
+#app #runCards .rc>i{width:24px;height:24px}
+#app #runCards.many .rc>i{width:20px;height:20px}
+#app #runCards.many .rcList{gap:1px!important}
+/* v123 장비 합치기 연출 (gear-forge-ui.js) */
+.gearForge{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#0b0f1ce6;animation:gfIn .2s ease-out}
+@keyframes gfIn{from{opacity:0}}
+.gfStage{position:relative;width:min(340px,90vw);display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;text-align:center}
+.gfStage.shake{animation:gfShake .28s}
+@keyframes gfShake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+.gfTitle{font:900 22px system-ui;color:#ffe9a8;text-shadow:0 3px 0 #12152A}
+.gfAnvil{position:relative;width:240px;height:200px}
+.gfPart{position:absolute;top:70px;width:64px;height:64px;border-radius:14px;opacity:0}
+.gfPart.p0{left:4px}.gfPart.p1{left:88px;top:6px}.gfPart.p2{left:172px}
+.gfAnvil.go .gfPart{animation:gfPartIn .42s cubic-bezier(.5,0,.9,.4) forwards}
+.gfAnvil.go .gfPart.p0{--tx:84px;--ty:0}.gfAnvil.go .gfPart.p1{--tx:0;--ty:64px}.gfAnvil.go .gfPart.p2{--tx:-84px;--ty:0}
+@keyframes gfPartIn{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1)}100%{opacity:1;transform:translate(var(--tx),var(--ty)) scale(.55) rotate(25deg)}}
+.gfAnvil.hit .gfPart{display:none}
+.gfFlash{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:#fff;opacity:0}
+.gfAnvil.hit .gfFlash{animation:gfFlash .35s ease-out forwards}
+@keyframes gfFlash{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(6)}}
+.gfRays{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px;border-radius:50%;opacity:0;background:repeating-conic-gradient(var(--c) 0 12deg,transparent 12deg 30deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%)}
+.gfAnvil.pop .gfRays{animation:gfRays 1.2s linear forwards}
+@keyframes gfRays{0%{opacity:0;transform:scale(.3) rotate(0)}20%{opacity:.85}100%{opacity:.55;transform:scale(1) rotate(60deg)}}
+.gfNew{position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px;border-radius:22px;opacity:0;box-shadow:0 0 0 4px var(--c),0 0 26px var(--c)}
+.gfAnvil.pop .gfNew{animation:gfNew .5s cubic-bezier(.2,1.8,.4,1) forwards}
+@keyframes gfNew{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}
+.gfLabel{min-height:58px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.gfLabel b{font:900 15px system-ui;padding:2px 12px;border-radius:9px;background:var(--c);color:#12152A;box-shadow:0 3px 0 #12152A}
+.gfLabel span{font:900 24px system-ui;color:#fff;text-shadow:2px 0 #12152A,-2px 0 #12152A,0 2px #12152A,0 -2px #12152A,0 4px #12152A}
+.gfLabel em{font-style:normal;color:#ffe066}
+.gfLabel.stamp{animation:gfStamp .4s cubic-bezier(.2,1.8,.4,1)}
+@keyframes gfStamp{0%{opacity:0;transform:scale(2.2)}100%{opacity:1;transform:none}}
+.gfStage.end{background:#1a2133;border:3px solid #12152A;border-radius:18px;padding:16px 14px;box-shadow:0 6px 0 #12152A}
+.gfSum small{font:800 13px system-ui;color:#c9d3dc}
+.gfGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;max-height:46vh;overflow:auto}
+.gfGrid span{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:12px;background:#0c141c;box-shadow:inset 0 0 0 2px var(--c);animation:gfNew .35s cubic-bezier(.2,1.8,.4,1) var(--d) both}
+.gfGrid img{width:48px;height:48px;border-radius:10px}
+.gfGrid em{font:800 11px system-ui;font-style:normal;color:var(--c)}
+.gfGrid b{position:absolute;top:2px;right:5px;font:900 12px system-ui;color:#ffe066}
+.gfSum p{font:800 13px system-ui;margin:0}
+.gfOk{margin-top:4px;padding:10px 40px;border:3px solid #12152A;border-radius:14px;background:#F2C14E;color:#12152A;font:900 17px system-ui;box-shadow:0 4px 0 #12152A}
+/* 장비 팔기 버튼 */
+.gearDetail .gearSell{margin-left:6px;background:#3a2a10!important;color:#ffe066!important}
+.gearHead .gearSellAll{margin-left:auto;margin-right:6px}
+.gearHead .gearSellAll[aria-disabled="true"]{opacity:.45}
+.gearHead .gearSellAll.arm{background:#ff8a3a!important;color:#12152A!important}
+/* 보따리 머리: 제목 한 줄 + 아래에 [남는 것 팔기][모두 합치기] 버튼 두 개 나란히 (좁은 폰에서 글자가 꺾이지 않게) */
+.gearHead{flex-wrap:wrap}
+.gearHead h3{flex:1 0 100%}
+.gearHead button{flex:1 1 0;white-space:nowrap;font-size:13px!important;padding:6px 8px!important}
+.gearHead .gearSellAll{margin:0!important}
+/* 장비 자세히: 그림+이름 한 줄, 아래에 [끼우기][팔기] 버튼 나란히 */
+.gearDetail{flex-wrap:wrap}
+.gearDetail>div{flex:1 1 150px;min-width:0}
+.gearDetail>button{flex:1 0 40%;white-space:nowrap}
+.gearDetail .gearSell{margin-left:0!important}
+/* v125 일필휘지 터질 때 화면 연출 (ink-slash.js shapeTag) */
+.inkImpact{position:fixed;inset:0;z-index:45;pointer-events:none;display:grid;place-items:center;overflow:hidden;--ink:#12152A;--hi:#F2C14E}
+.inkImpact.lv2{--hi:#5fd3ff}.inkImpact.lv3{--hi:#ff5a48}
+.iiFlash{position:absolute;inset:0;background:#fff;opacity:0;animation:iiFlash .32s ease-out}
+@keyframes iiFlash{0%{opacity:.75}100%{opacity:0}}
+.iiSweep{position:absolute;left:-10%;top:50%;width:120%;height:150px;margin-top:-95px;background:var(--ink);transform-origin:center center;
+  -webkit-mask:radial-gradient(ellipse 52% 46% at 50% 50%,#000 62%,transparent 64%),radial-gradient(circle at 8% 30%,#000 18%,transparent 19%),radial-gradient(circle at 92% 70%,#000 14%,transparent 15%);
+  mask:radial-gradient(ellipse 52% 46% at 50% 50%,#000 62%,transparent 64%),radial-gradient(circle at 8% 30%,#000 18%,transparent 19%),radial-gradient(circle at 92% 70%,#000 14%,transparent 15%);
+  box-shadow:0 0 0 6px var(--hi);animation:iiSweep 1.6s linear forwards}
+/* 2026-11-28: 왼쪽에서 그어지지 않고 화면 가운데에서 '딱' 튀어나오듯 등장 */
+@keyframes iiSweep{0%{transform:rotate(-7deg) scale(.55,.4);opacity:0}4%{transform:rotate(-7deg) scale(1.1,1.18);opacity:.97}9%{transform:rotate(-7deg) scale(.98,.96);opacity:.94}13%{transform:rotate(-7deg) scale(1);opacity:.92}70%{transform:rotate(-7deg) scale(1);opacity:.85}100%{transform:rotate(-7deg) scale(1);opacity:0}}
+.iiWord{position:relative;display:flex;align-items:center;gap:10px;margin-top:-40px;animation:iiWord 1.6s ease-out forwards}
+.iiWord b{font:900 54px/1 'Batang','Nanum Myeongjo','Noto Serif KR',serif;letter-spacing:2px;color:#fff;
+  text-shadow:3px 0 var(--ink),-3px 0 var(--ink),0 3px var(--ink),0 -3px var(--ink),0 6px 0 var(--ink),0 0 18px var(--hi)}
+@keyframes iiWord{0%{opacity:0;transform:scale(.4) rotate(-3deg)}5%{opacity:1;transform:scale(1.18) rotate(-3deg)}10%{opacity:1;transform:scale(.95) rotate(-3deg)}20%{transform:scale(1) rotate(-3deg)}78%{opacity:1}100%{opacity:0;transform:scale(1.04) rotate(-3deg)}}
+.iiSeal{display:grid;place-items:center;width:44px;height:44px;border-radius:6px;background:#c8352a;border:3px solid var(--ink);color:#fff3df;font:900 15px/1.05 'Batang',serif;font-style:normal;writing-mode:vertical-rl;letter-spacing:1px;
+  box-shadow:0 3px 0 var(--ink);opacity:0;animation:iiSeal .5s cubic-bezier(.2,1.8,.4,1) .2s forwards}
+.inkImpact.graded .iiSeal{width:52px;height:52px;font-size:18px}
+@keyframes iiSeal{0%{opacity:0;transform:scale(2.2) rotate(18deg)}100%{opacity:1;transform:rotate(8deg)}}
+.iiCount{position:absolute;top:calc(50% + 34px);font:900 20px system-ui;color:#ffe066;text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),0 4px var(--ink);opacity:0;animation:iiCount 1.4s ease-out .25s forwards}
+.iiCount u{text-decoration:none;color:var(--hi)}
+@keyframes iiCount{0%{opacity:0;transform:translateY(10px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+/* 일필휘지 단계 컷인 GPT 그림(27번, 2026-11-29): 검은 먹 띠 대신 화면 가로를 꽉 채워 가운데서 '딱' 튀어나옴. 검객은 그림 왼쪽 1/3 → 글씨는 오른쪽으로 비켜 얹음 */
+.iiArt{position:absolute;left:50%;top:50%;width:112vw;max-width:none;height:auto;transform:translate(-50%,-55%);pointer-events:none;animation:iiArt 1.6s linear forwards;filter:drop-shadow(0 4px 0 #12152A)}
+@keyframes iiArt{0%{transform:translate(-50%,-55%) scale(.55,.4);opacity:0}4%{transform:translate(-50%,-55%) scale(1.1,1.18);opacity:1}9%{transform:translate(-50%,-55%) scale(.98,.96)}13%{transform:translate(-50%,-55%) scale(1)}72%{opacity:1}100%{transform:translate(-50%,-55%) scale(1.02);opacity:0}}
+@media (min-aspect-ratio:1/1){.iiArt{width:min(112vw,150vh)}}
+.inkImpact.art .iiWord{margin-left:26vw}.inkImpact.art .iiCount{margin-left:26vw}
+.inkImpact.art .iiWord b{font-size:clamp(34px,10vw,54px)}
+@media (prefers-reduced-motion:reduce){.inkImpact *{animation-duration:.01s!important}}
+
+/* 2026-11-28 사용자 요청: 위쪽 HUD의 체력 줄은 뺌 — 검객 머리 위 체력 막대로 충분 */
+#battleHud #playerHud .healthline,#battleHud #playerHud .health{display:none!important}
+
+/* ===== 2026-11-28 토벌 중 위쪽 HUD 새 모양 (run-top-hud.js) =====
+   캐주얼 모바일 게임처럼: 왼쪽 일시정지 알약 · 가운데 '방 N' 탭+굵은 진행 막대+벤 좀비 알약 · 오른쪽 엽전 알약
+   납작한 단색 + 진한 외곽선, 무늬 없음 */
+#app.runTop{--rtTop:max(10px,env(safe-area-inset-top));--rtNavy:#232a40;--rtLine:#12152A}
+#app.runTop #battleHud{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;pointer-events:none}
+#app.runTop #battleHud header>.logo,#app.runTop #battleHud header>.time,#app.runTop #battleHud #scoreboard,#app.runTop #battleHud #playerHud{display:none!important}
+#app.runTop #bossBar.horde{display:none!important}
+/* 왼쪽: 일시정지 — 화면 가장자리에 붙은 알약 */
+#app.runTop #pause{position:fixed;left:0;top:var(--rtTop);width:58px!important;height:42px!important;min-height:42px!important;padding:0 0 0 6px!important;
+  border:3px solid var(--rtLine)!important;border-left:0!important;border-radius:0 21px 21px 0!important;background:var(--rtNavy)!important;box-shadow:inset 0 -4px 0 #0003!important;
+  color:#fff!important;font:900 0/1 system-ui!important;pointer-events:auto;z-index:20}
+#app.runTop #pause::before{content:'';display:block;width:18px;height:20px;margin:auto;background:linear-gradient(90deg,#fff 0 6px,transparent 6px 12px,#fff 12px 18px);border-radius:2px;filter:drop-shadow(0 2px 0 var(--rtLine))}
+/* 소리: 일시정지 밑에 작은 동그라미 */
+#app.runTop #sound{position:fixed;left:8px;top:calc(var(--rtTop) + 48px);width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;
+  border:3px solid var(--rtLine)!important;border-radius:50%!important;background:var(--rtNavy)!important;font-size:0!important;pointer-events:auto;z-index:20;opacity:.9}
+#app.runTop #sound::before{content:'';display:block;width:18px;height:18px;margin:auto;background:#fff;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z'/%3E%3Cpath d='M15 8q3 4 0 8M18 5q6 7 0 14' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z'/%3E%3Cpath d='M15 8q3 4 0 8M18 5q6 7 0 14' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#app.runTop #sound[aria-pressed="false"]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z'/%3E%3Cpath d='M15 9l6 6M21 9l-6 6' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z'/%3E%3Cpath d='M15 9l6 6M21 9l-6 6' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");background:#ff8a7a}
+/* 가운데: 방 탭 + 진행 막대 + 벤 좀비 알약 */
+#runTop{position:fixed;top:calc(var(--rtTop) + 2px);left:50%;transform:translateX(-50%);width:min(56vw,420px);z-index:19;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+#runTop[hidden]{display:none}
+#runTop .rtTab{position:relative;z-index:1;margin-bottom:-3px;padding:3px 18px 2px;background:var(--rtNavy,#232a40);border:3px solid var(--rtLine,#12152A);border-bottom:0;border-radius:10px 10px 0 0;clip-path:polygon(0 100%,9px 0,calc(100% - 9px) 0,100% 100%);}
+#runTop .rtTab b{display:block;color:#fff;font:900 15px/1.05 system-ui;letter-spacing:.02em;text-shadow:0 2px 0 var(--rtLine,#12152A);white-space:nowrap}
+#runTop .rtTab small{font-size:11px;opacity:.7;font-weight:800}
+#runTop .rtBar{position:relative;width:100%;height:22px;box-sizing:border-box;padding:4px;border:3px solid var(--rtLine,#12152A);border-radius:11px;background:var(--rtNavy,#232a40)}
+#runTop .rtBar::before{content:'';position:absolute;inset:4px;border-radius:6px;background:#141828}
+#runTop .rtBar i{position:relative;display:block;height:100%;min-width:8px;border-radius:6px;background:#ffd23a;box-shadow:inset 0 -3px 0 #e09a12,inset 0 2px 0 #fff4b0;transition:width .25s ease-out}
+#runTop .rtKill{display:flex;align-items:center;gap:6px;margin-top:6px;padding:2px 14px 2px 3px;border:3px solid var(--rtLine,#12152A);border-radius:18px;background:var(--rtNavy,#232a40)}
+#runTop .rtKill b{color:#fff;font:900 18px/1 system-ui;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 var(--rtLine,#12152A);min-width:1ch}
+#runTop .rtIcon{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2f8fe0;border:2.5px solid #9fdcff;box-sizing:border-box}
+#runTop .rtIcon svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1.5px 0 var(--rtLine,#12152A))}
+#runTop .rtKill.bump{animation:rtBump .18s ease-out}
+@keyframes rtBump{40%{transform:scale(1.12)}}
+/* 오른쪽: 엽전 — 화면 가장자리에 붙은 알약 */
+#app.runTop #boltCount{position:fixed;right:0;left:auto;top:calc(var(--rtTop) + 4px);height:36px;box-sizing:border-box;gap:8px;padding:0 14px 0 4px!important;
+  border:3px solid var(--rtLine)!important;border-right:0!important;border-radius:18px 0 0 18px!important;border-image:none!important;background:var(--rtNavy)!important;z-index:20}
+#app.runTop #boltCount i{width:30px;height:30px;margin-left:-14px;filter:drop-shadow(0 2px 0 var(--rtLine))}
+#app.runTop #boltCount b{color:#fff;font:900 18px/1 system-ui;text-shadow:0 2px 0 var(--rtLine);min-width:2ch;text-align:right}
+/* 보스 체력 막대는 벤 좀비 알약 밑으로 */
+#app.runTop #bossBar:not(.horde){top:calc(var(--rtTop) + 92px)!important}
+@media(max-width:360px){#runTop{width:50vw}#runTop .rtTab b{font-size:13px}}
+/* v130: 가운데 막대는 일시정지(왼쪽)와 엽전 알약(오른쪽, --rtR) 사이를 꽉 채움 → 겹치지 않음 */
+#runTop{left:66px;right:calc(var(--rtR,96px) + 8px);width:auto;transform:none;max-width:none}
+#runTop .rtBar{max-width:440px}
+/* 강화 카드 목록은 소리 버튼 바로 밑에서부터 */
+/* 2026-11-29: 소리 버튼처럼 화면(fixed) 기준으로 — 아이폰 아티팩트에선 게임 판이 위 여백만큼 내려와 있어 카드 줄만 아래로 밀렸음. 소리 버튼(위 48 + 34) 바로 아래 */
+#app.runTop #runCards{position:fixed!important;top:calc(var(--rtTop) + 88px)!important;left:10px!important}
+/* v131: 탭은 검객 레벨(Lv.N), 막대는 경험치. 밑줄 알약 = 벤 좀비 수 + 방 번호 */
+#runTop .rtRow{display:flex;gap:6px;margin-top:6px;align-items:center}
+#runTop .rtRow .rtKill{margin-top:0}
+#runTop .rtRoom{display:flex;align-items:center;height:34px;box-sizing:border-box;padding:0 12px;border:3px solid var(--rtLine,#12152A);border-radius:17px;background:var(--rtNavy,#232a40)}
+#runTop .rtRoom b{color:#dfe6ff;font:900 14px/1 system-ui;text-shadow:0 2px 0 var(--rtLine,#12152A);white-space:nowrap}
+#runTop .rtKill{height:34px;box-sizing:border-box}
+#runTop .rtTab b{font-size:16px}
+#runTop .rtTab.up{animation:rtLvUp .7s ease-out}
+#runTop .rtTab.up b{color:#ffd23a}
+@keyframes rtLvUp{0%{transform:scale(1)}25%{transform:scale(1.35)}60%{transform:scale(.95)}100%{transform:scale(1)}}
+
+/* 2026-11-28 사용자 요청: 맞을 때 뜨는 피해 숫자 글씨를 절반 크기로 (예전 24·34·36·28·29·15·14px) */
+#app .damageNumber.damage-normal{font-size:12px}
+#app .damageNumber.damage-big{font-size:17px}
+#app .damageNumber.damage-crit{font-size:18px}
+#app .damageNumber.damage-warning{font-size:14px}
+#app .damageNumber.damage-weak{font-size:15px}
+#app .damageNumber.missCue{font-size:8px}
+#app .damageNumber.damage-field{font-size:7px}
+
+/* 맵 가리개: 맵 그림이 다 올 때까지 싸움터를 어둡게 가림 (game.js coverMap) */
+#mapCover{position:fixed;inset:0;background:#0f1713;opacity:1;transition:opacity .3s ease;pointer-events:none}
+#mapCover.off{opacity:0}
+#mapCover[hidden]{display:none}
+/* 2026-11-30 숨은 비급(자음 기술): 이름은 금빛, 자음 도장은 크게, 처음 찾으면 '비급 깨침!' */
+.inkImpact.jamo{--hi:#ffd23f}
+.inkImpact.jamo .iiWord b{color:#ffd23f}
+.inkImpact.jamo .iiSeal{width:62px;height:62px;font-size:34px;line-height:1}
+.iiFind{position:absolute;top:calc(50% + 70px);padding:6px 16px;border-radius:999px;background:#ffd23f;color:#12152A;font:900 20px system-ui,sans-serif;border:3px solid #12152A;box-shadow:0 4px 0 #12152A;opacity:0;animation:iiFind 2.4s ease-out .35s forwards}
+.iiFind small{font-size:14px;margin-left:6px}
+@keyframes iiFind{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.15)}20%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
+/* 2026-11-30 비급 쪽지: 싸울 땐 구석 아이콘만, 방을 깬 뒤 가운데서 두루마리 펼침 */
+.scrollBadge{position:absolute;right:12px;top:calc(var(--hud-inset,12px) + 44px);z-index:12;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;background:#ffe9a8;border:3px solid #12152A;box-shadow:0 3px 0 #12152A;font:900 15px system-ui,sans-serif;color:#12152A;cursor:pointer;touch-action:none;animation:sbPop .5s cubic-bezier(.2,1.8,.4,1),sbGlow 1s ease-in-out .5s infinite}
+.scrollBadge[hidden]{display:none}
+.scrollBadge i{width:28px;height:20px;border-radius:4px;background:linear-gradient(90deg,#c99b5a 0 18%,#f5ead0 18% 43%,#d33a2c 43% 57%,#f5ead0 57% 82%,#c99b5a 82%);border:2px solid #12152A}
+@keyframes sbPop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes sbGlow{0%,100%{box-shadow:0 3px 0 #12152A,0 0 0 0 #ffd23f00;transform:scale(1)}50%{box-shadow:0 3px 0 #12152A,0 0 14px 6px #ffd23fcc;transform:scale(1.08)}}
+.scrollRoll{position:absolute;inset:0;z-index:60;display:grid;place-items:center;align-content:center;gap:14px;background:rgba(10,12,24,.62);animation:srFade .25s ease-out both;touch-action:none}
+.scrollRoll.closing{animation:srOut .3s ease-in forwards}
+.srPaper{position:relative;width:min(300px,80vw);display:flex;flex-direction:column;align-items:stretch}
+.srRod{display:block;height:16px;margin:0 -14px;border-radius:9px;background:#c99b5a;border:3px solid #12152A;box-shadow:0 3px 0 #12152A;position:relative;z-index:2}
+.srBody{background:#f5ead0;border-left:3px solid #12152A;border-right:3px solid #12152A;text-align:center;color:#12152A;overflow:hidden;padding:0 16px;max-height:0;animation:srOpen .55s cubic-bezier(.3,1.2,.4,1) .15s forwards}
+.srBody small{display:block;margin-top:14px;font:900 14px system-ui,sans-serif;color:#d33a2c;letter-spacing:2px}
+.srBody b{display:block;font:900 84px/1.1 system-ui,sans-serif;margin:4px 0}
+.srBody p{margin:0 0 10px;font:800 17px/1.45 system-ui,sans-serif}
+.srBody em{display:block;margin-bottom:16px;font:800 13px system-ui,sans-serif;font-style:normal;color:#6a5a3a}
+.srOnce{display:block;margin:-8px 0 14px;font:800 12px system-ui,sans-serif;color:#d33a2c}
+.srClose{padding:8px 28px;border-radius:999px;background:#ffd23f;border:3px solid #12152A;box-shadow:0 4px 0 #12152A;font:900 16px system-ui,sans-serif;color:#12152A;opacity:0;animation:srFade .3s ease-out .6s forwards}
+@keyframes srOpen{to{max-height:320px}}
+@keyframes srFade{from{opacity:0}to{opacity:1}}
+@keyframes srOut{to{opacity:0;transform:scale(.85)}}
+/* 마을 > 대장간 > 비급 */
+.jamoBook{padding:10px 12px 16px;color:#12152A}
+.jbHead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+.jbHead b{font:900 20px system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #12152A}
+.jbHead span{font:900 15px system-ui,sans-serif;color:#12152A;background:#ffd23f;border:2px solid #12152A;border-radius:999px;padding:2px 10px}
+.jbHow{margin:0 0 10px;font:700 13px/1.4 system-ui,sans-serif;color:#fff;text-shadow:0 1px 0 #12152A}
+.jbGrid{display:grid;grid-template-columns:1fr;gap:8px}
+.jbCell{display:grid;grid-template-columns:54px 1fr;grid-template-rows:auto auto auto;column-gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#f5ead0;border:3px solid #12152A;box-shadow:0 4px 0 #12152A}
+.jbCell b{grid-row:1/4;width:50px;height:50px;display:grid;place-items:center;border-radius:10px;background:#12152A;color:#ffd23f;font:900 32px/1 'TmonMonsori',system-ui,sans-serif}
+.jbCell strong{font:900 16px system-ui,sans-serif}
+.jbCell p{margin:2px 0;font:700 13px/1.35 system-ui,sans-serif}
+.jbCell small{font:800 12px system-ui,sans-serif;color:#6a5a3a}
+.jbCell.found{background:#fff3c4}
+.jbCell.found b{background:#d33a2c;color:#fff}
+.jbCell.locked{background:#cfc8b8;opacity:.85}
+.jbCell.locked b{background:#6d6a66;color:#e8e3d6}
+.workPane .jamoBook .jbCell strong,.workPane .jamoBook .jbCell p{color:#12152A!important;opacity:1}
+.workPane .jamoBook .jbCell small{color:#6a5a3a!important;opacity:1}
+.workPane .jamoBook .jbCell b{color:#ffd23f!important}
+.workPane .jamoBook .jbCell.found b{color:#fff!important}
+.workPane .jamoBook .jbCell.locked b{color:#e8e3d6!important}
+
+/* 2026-12-01 판소리 고수 추임새 (chuimsae.js): 왼쪽 세로 붓글씨 + 작은 북 */
+.chuim{position:absolute;left:max(10px,env(safe-area-inset-left));top:30%;z-index:58;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;animation:chIn 1.8s ease-out forwards}
+.chuim.big{animation-duration:2.3s}
+.chuim b{writing-mode:vertical-rl;text-orientation:upright;font:900 clamp(30px,8.5vw,44px)/1 "Nanum Brush Script","Nanum Myeongjo","Batang",serif;color:#fff4d6;letter-spacing:-.04em;-webkit-text-stroke:2px #12152A;paint-order:stroke fill;text-shadow:3px 3px 0 #12152A}
+.chuim.big b{color:#ffd23f;font-size:clamp(36px,10vw,54px)}
+.chuim small{writing-mode:vertical-rl;font:800 13px/1.1 system-ui;color:#fff;background:#12152Acc;padding:6px 3px;border-radius:6px}
+.chDrum{width:34px;height:26px;border-radius:50%/40%;background:radial-gradient(ellipse at 50% 40%,#f2e2b8 0 46%,#b2362a 48% 70%,#12152A 72%);border:2px solid #12152A;animation:chDrum .3s ease-out 2}
+@keyframes chIn{0%{opacity:0;transform:translateX(-30px) scale(.8)}10%{opacity:1;transform:translateX(0) scale(1.08)}18%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+@keyframes chDrum{50%{transform:scale(1.25) rotate(-8deg)}}
+
+/* 보스 베기 낙관: 먹물 튀김 + 붉은 斬 도장 */
+.bossSeal{position:absolute;inset:0;z-index:59;pointer-events:none;display:grid;place-items:center;animation:bsOut 2.1s ease-in forwards}
+.bsInk{position:absolute;border-radius:50%;background:radial-gradient(circle,#12152Aee 0 40%,#12152A99 55%,transparent 72%);transform:scale(0);animation:bsInk .35s cubic-bezier(.2,1.6,.4,1) forwards}
+.bsInk.a{width:46vmin;height:38vmin;left:calc(50% - 30vmin);top:calc(50% - 24vmin)}
+.bsInk.b{width:22vmin;height:20vmin;left:calc(50% + 8vmin);top:calc(50% - 26vmin);animation-delay:.06s}
+.bsInk.c{width:16vmin;height:14vmin;left:calc(50% - 4vmin);top:calc(50% + 10vmin);animation-delay:.1s}
+.bsStamp{position:relative;width:min(34vmin,170px);height:min(34vmin,170px);display:grid;place-items:center;border:6px solid #e23b2e;border-radius:14px;color:#e23b2e;background:#fff4d6e6;font:900 min(24vmin,120px)/1 "Batang","Nanum Myeongjo",serif;box-shadow:0 0 0 4px #12152A,6px 8px 0 #12152A;transform:rotate(-8deg);animation:bsStamp .32s cubic-bezier(.3,1.7,.5,1) .12s both}
+.bsName{position:absolute;top:calc(50% + min(22vmin,110px));font:900 clamp(20px,5.5vw,30px)/1.2 system-ui;color:#fff;text-align:center;-webkit-text-stroke:1.5px #12152A;paint-order:stroke fill;text-shadow:2px 2px 0 #12152A;animation:bsName .4s ease-out .35s both}
+.bsName small{display:block;font-size:.7em;color:#ffd23f}
+@keyframes bsInk{to{transform:scale(1)}}
+@keyframes bsStamp{0%{opacity:0;transform:rotate(-8deg) scale(2.6)}100%{opacity:1;transform:rotate(-8deg) scale(1)}}
+@keyframes bsName{from{opacity:0;transform:translateY(12px)}}
+@keyframes bsOut{0%,78%{opacity:1}100%{opacity:0}}
+
+/* 2026-12-01 쓰러짐(이어하기) 창: 한지 두루마리 + 붉은 回生 도장 + 「기사회생」 (납작·단색·외곽선) */
+#modal:not(.hub):has(.adRevive){border-image:none!important;background:#f3e6c8!important;border:4px solid #12152A!important;border-radius:16px!important;box-shadow:0 8px 0 #12152A,0 18px 40px #000a!important;padding:22px 20px!important}
+#modal .adRevive{gap:4px}
+#modal .adRevive .arSeal{display:grid;grid-template-columns:1fr;place-items:center;width:84px;height:84px;margin:2px 0 6px;border:5px solid #c8322a;border-radius:12px;background:#f3e6c8;color:#c8322a;transform:rotate(-6deg);animation:arSeal .4s cubic-bezier(.3,1.7,.5,1) both}
+#modal .adRevive .arSeal b{font:900 30px/1 "Batang","Nanum Myeongjo",serif}
+#modal .adRevive .eyebrow{color:#8a5a2e;letter-spacing:.5px;font-size:13px}
+#modal .adRevive h2{margin:2px 0 0;color:#12152A;font:900 clamp(38px,11vw,50px)/1.1 "Nanum Brush Script","Nanum Myeongjo","Batang",serif;letter-spacing:.06em}
+#modal .adRevive .arHanja{color:#8a5a2e;font:700 13px/1.3 system-ui}
+#modal .adRevive .arWhere{margin:8px 0 2px;padding:4px 12px;border:2px solid #12152A;border-radius:999px;background:#ffd23f;color:#12152A;font:800 14px system-ui}
+#modal .adRevive p{color:#2a2f45;margin:8px 0 2px}
+#modal .adRevive p b{color:#c8322a}
+#modal .adRevive small{color:#6b6a72}
+#modal .adRevive .secondary{background:#f3e6c8!important;border:2px solid #12152A!important;color:#12152A!important;border-image:none!important}
+#modal .adRevive .adFail{color:#c8322a}
+@keyframes arSeal{0%{opacity:0;transform:rotate(-6deg) scale(2.2)}100%{opacity:1;transform:rotate(-6deg) scale(1)}}
+
+/* 사자성어(연속 베기)는 오른쪽에 */
+.chuim.right{left:auto;right:max(10px,env(safe-area-inset-right));animation-name:chInR}
+@keyframes chInR{0%{opacity:0;transform:translateX(30px) scale(.8)}10%{opacity:1;transform:translateX(0) scale(1.08)}18%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+#modal .adRevive .arSeal{width:78px!important;height:78px!important;box-sizing:border-box;grid-template-rows:1fr 1fr;padding:4px 0;flex:none}
+#modal .adRevive .arSeal b{font-size:26px!important;line-height:1!important;color:#c8322a!important}
+#modal .adRevive button.secondary{background:#f3e6c8!important;background-image:none!important;border:2px solid #12152A!important;border-image:none!important;color:#12152A!important;box-shadow:0 3px 0 #12152A!important}
+#app #modal #adGiveUp.secondary:not(#musicSettings):not(#learn){background:#f3e6c8!important;border:2px solid #12152A!important;border-image:none!important;color:#12152A!important;box-shadow:0 3px 0 #12152A!important;border-radius:12px!important}
