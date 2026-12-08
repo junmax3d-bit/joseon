@@ -8,7 +8,7 @@ import { createSDK } from 'https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk
 import { useTossAds, adShowing } from './ads.js';
 globalThis.rivetAdShowing = adShowing;
 
-const PLACEMENT = { rewarded: '', interstitial: '' };   // 발급받으면 interstitial 에 넣기
+const PLACEMENT = { rewarded: '', interstitial: 'x2WN5-PPHE-BT6F-4GHZ' };   // 발급받으면 interstitial 에 넣기
 const B = () => globalThis.BrickBrawl;
 const sdk = createSDK();
 let inStore = false;
