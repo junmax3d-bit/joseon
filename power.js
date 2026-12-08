@@ -4,7 +4,7 @@
 //   버티는 힘 = 생명(+시작 보호막 절반, 주기 보호막) ÷ (1 − 받는 피해 감소)
 //   때리는 힘 = 기본 타격(14 + 공격 보너스) × (1 + 치명타 확률 ÷ 2)
 import {runOptions} from './run-meta.js';
-import {CHAPTERS} from './chapters.js';
+import {CHAPTERS,chapterOf,hardOn} from './chapters.js';
 
 export {powerOf,powerEdge,EDGE} from './power-math.js';
 import {powerOf} from './power-math.js';
@@ -13,4 +13,4 @@ export const playerPower=(p,frame=p.frame)=>powerOf(runOptions(frame===p.frame?p
 // 강화 하나를 한 단계 올렸을 때의 전투력 (강화 화면 '→' 미리보기)
 export const powerAfter=(p,k)=>powerOf(runOptions({...p,upgrades:{...p.upgrades,[k]:p.upgrades[k]+1}}));
 // 챕터 권장 전투력과 비교: ok(넉넉) · close(조금 모자람, 90% 이상) · low(많이 모자람)
-export function powerCheck(p,chapter){const need=CHAPTERS[chapter]?.power||0,have=playerPower(p);return {need,have,state:have>=need?'ok':have>=need*.9?'close':'low'};}
+export function powerCheck(p,chapter){const need=chapterOf(chapter,hardOn(p.chapter)).power||0,have=playerPower(p);return {need,have,state:have>=need?'ok':have>=need*.9?'close':'low'};}

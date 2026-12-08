@@ -10,25 +10,43 @@
 //   목표(궁수의 전설식): 챕터 1은 대부분 첫판에 깸, 챕터 2부터는 몇 번 죽고 강화해야 깨짐
 //   2026-11-23: 직접 해 보니 챕터 2·3을 안 죽고 통과 → 챕터 2~5 적 체력·공격 약 +20%, 보스 체력 +20~50%, 발전소·단전 적 1마리 더
 //   같은 날 추가: 적 공격력만 조금 더 (챕터 1 +5%, 챕터 2~5 약 +10%)
+//   2026-12-03 (사용자 요청 '첫판은 5번 방쯤에서 쓰러지고 강화해서 깨게'): 챕터 1 권장 전투력 400 → 500, 챕터 1에도 전투력 우위 적용(power-math.js EDGE.from 0), 방마다 좀비 체력·공격 더 가파르게(horde-plan.js)
 //   count: 방마다 나오는 적 총 수 배수 (2026-11-28 사용자 요청: 챕터가 오를수록 몰려오는 적이 많아지게). 동시에 나오는 수도 절반만큼 같이 늘어남 (최대 150, horde-plan.js HORDE_CAP)
+//   2026-12-04 챕터 4·5 보스 공격 .85 (권장 전투력 로봇 시험: 판당 쓰러짐 챕터 1~5 = 3.0 / 4.5 / 5.2 / 8.0→6.7 / 7.8→6.0, 첫 쓰러짐은 모두 5번 방쯤)
 //   2026-11-29 밸런스 점검: 권장 전투력 350/560/700/850/970 → 400/600/800/1050/1250 (끝까지 키운 전투력 약 1,400. 대장간만으론 4지역쯤에서 막히고 장비 합치기·등급까지 해야 산성)
+// 2026-12-06 v344: 도전 중 벽 충돌을 부드럽게(core.js SLAM) 해서 줄어든 피해만큼 장마다 공격 +10~15% (.38/.5/.55/.6/.65 → .42/.57/.63/.69/.75)
 export const CHAPTERS=[
- {id:0,power:400,name:'장터 마당',region:0,boss:'crusher',hp:1.1,dmg:1.15,count:1,alive:0,bossHp:.8,bossGap:1,summon:0,bolt:1,first:100,desc:'몸풀기 · 해 질 녘 장터에 좀비가 몰려와요'},
- {id:1,power:600,name:'대숲길',region:1,boss:'furnace',hp:1.65,dmg:1.8,count:1.15,alive:1,bossHp:.95,bossDmg:.8,bossGap:.85,summon:1,bolt:1.25,first:150,desc:'어두운 대숲 사이로 떼가 밀려와요'},
- {id:2,power:800,name:'도깨비 궁궐',region:2,boss:'volt',hp:2.3,dmg:2.4,count:1.3,alive:2,bossHp:1.05,bossDmg:.85,bossGap:.78,summon:1,bolt:1.5,first:200,desc:'도깨비불이 떠도는 궁궐 마당'},
- {id:3,power:1050,name:'안개 늪',region:3,boss:'frost',hp:3.0,dmg:3.1,count:1.45,alive:3,bossHp:1.25,bossGap:.7,summon:2,bolt:1.75,first:250,desc:'안개 낀 늪가 · 더 많은 떼'},
- {id:4,power:1250,name:'무너진 산성',region:4,boss:'reactor',hp:3.75,dmg:3.8,count:1.6,alive:4,bossHp:1.35,bossGap:.62,summon:2,bolt:2,first:400,desc:'무너진 산성과 마지막 보스'},
+ /* 2026-12-06 사용자 「이번 방 좀비가 좀 많다 · 10~20% 줄이기」: 챕터 1 좀비 수 ×.85, 줄어든 만큼 한 마리 엽전 ×1.18 (판 전체 엽전은 그대로) */
+//   2026-12-06 난이도 다시 맞춤 (벽·웅덩이 피하는 시험 봇, 한 판 받은 피해 합 = 최대 체력 대비 %): 권장 전투력이면 100~260%로 깨고, 조금 모자라면 중간에 쓰러지게. 전에는 2장부터 750~7,600%라 못 깼음.
+//   1장 강화0 493%(6번 방쯤 쓰러짐)·강화4 50% · 2장 강화3 267%·강화7 105% · 3장 강화9 212%·강화13 152% · 4장 강화13 488%·강화16 256% · 5장 강화18 373%·강화20 331%(5장은 장비도 필요)
+ {id:0,power:500,name:'장터 마당',region:0,boss:'crusher',hp:1.1,dmg:.42,count:.85,   /* 2026-12-06 칼을 다시 켜니 붙어 싸워 더 맞음 → 공격 1.15→.85 → 첫판 시뮬(피하는 봇, 강화0)이 3번 방(250%)에서 쓰러져 .45: 강화0은 5~6번 방에서 쓰러짐, 강화4는 깸 */alive:0,bossHp:1.3,   /* 2026-12-06 난이도 곡선: 챕터 1 보스가 30초 만에 끝남 .8 → 1.3 */ bossGap:1,summon:0,bolt:1.18,first:100,desc:'몸풀기 · 해 질 녘 장터에 좀비가 몰려와요'},
+ {id:1,power:600,name:'대숲길',region:1,boss:'furnace',hp:1.15,dmg:.57,count:1.4,alive:1,   /* 2026-12-06 챕터 1~5 난이도 검수: 챕터마다 곱으로 너무 세짐(챕터 5 ≈ 챕터 1의 20배) → 완만하게 (전 hp 1.65 dmg 1.8 count 1.15) */ bossHp:.95,bossDmg:.8,bossGap:.85,summon:1,bolt:1.25,first:150,desc:'어두운 대숲 사이로 떼가 밀려와요'},
+ {id:2,power:800,name:'도깨비 궁궐',region:2,boss:'volt',hp:1.2,dmg:.63,count:.65,alive:1,   /* 전 2.3·2.4·1.3·2 */ bossHp:1.05,bossDmg:.85,bossGap:.78,summon:1,bolt:1.5,first:200,desc:'도깨비불이 떠도는 궁궐 마당'},
+ {id:3,power:1150,name:'안개 늪',region:3,boss:'frost',hp:1.25,dmg:.69,count:.7,alive:1,   /* 전 3.0·3.1·1.45·3 */ bossHp:1.25,bossDmg:.85,bossGap:.7,summon:2,bolt:1.75,first:250,desc:'안개 낀 늪가 · 더 많은 떼'},
+ {id:4,power:1400,   /* 2026-12-06 강화 효과를 키워(공격 +2·생명 +8) 대장간만으로 1324 → 권장을 올려 장비·검객 성장도 필요하게 (전 1050·1250) */ name:'무너진 산성',region:4,boss:'reactor',hp:1.3,dmg:.75,count:.8,alive:2,   /* 2026-12-06 진행 시뮬: 5장 3번 방(대포·궁수·둥지)에서 매번 체력 180~290%를 잃어 3번 방에서만 계속 쓰러짐 → 수 .9→.8 */   /* 전 3.75·3.8·1.6·4 */ bossHp:1.35,bossDmg:.85,bossGap:.62,summon:2,bolt:2,first:400,desc:'무너진 산성과 마지막 보스'},
 ];
-export const chapterOf=i=>CHAPTERS[Math.max(0,Math.min(CHAPTERS.length-1,i|0))];
+const chapterBase=i=>CHAPTERS[Math.max(0,Math.min(CHAPTERS.length-1,i|0))];
+// ── 악몽 (2026-12-06 출시 준비): 5장 보스를 깨면(엔딩 뒤) 열리는 두 번째 난이도. 같은 5장을 적이 더 세게, 엽전 2배로
+//    1장부터 다시 차례로 열림. 저장: chapter.hard(고름), hb·hc(악몽 장별 최고 방·격파 수)
+/* 장마다 배수 (진행 시뮬 2026-12-06: 한 배수로는 악몽 1·2·4장은 첫판에 깨고 3장 8판·5장 17판에도 못 깸 → 앞은 세게, 3·5장은 약하게) */
+export const HARD={hp:[2,1.9,1.5,1.7,1.45],dmg:[1.8,1.7,1.35,1.55,1.3],bossHp:1.6,bolt:2,first:2,power:[1450,1550,1650,1750,1850]};
+const hardCache=[];
+function hardChapter(i){const c=chapterBase(i);return hardCache[c.id]||(hardCache[c.id]={...c,hard:true,name:'악몽 · '+c.name,hp:+(c.hp*HARD.hp[c.id]).toFixed(2),dmg:+(c.dmg*HARD.dmg[c.id]).toFixed(2),bossHp:+((c.bossHp||1)*HARD.bossHp).toFixed(2),bolt:c.bolt*HARD.bolt,first:c.first*HARD.first,power:HARD.power[c.id]});}
+export const chapterOf=(i,hard=false)=>hard?hardChapter(i):chapterBase(i);
+export const hardUnlocked=c=>!!(c?.clears?.[CHAPTERS.length-1]>0);
+export const hardOn=c=>hardUnlocked(c)&&!!c.hard;
+export const hardOpen=c=>{let o=0;while(o<CHAPTERS.length-1&&(c?.hc?.[o]||0)>0)o++;return o;};
 
 // 저장 데이터: open=열린 마지막 챕터 번호, pick=고른 챕터, best=챕터별 최고 방, clears=챕터별 보스 격파 수
 export function cleanChapters(c,bestRun=0){const safe=(v,max)=>Number.isInteger(v)?Math.max(0,Math.min(max,v)):0,n=CHAPTERS.length;
  const best=Array.from({length:n},(_,i)=>safe(c?.best?.[i],10)),clears=Array.from({length:n},(_,i)=>safe(c?.clears?.[i],1000000));
  if(!c&&bestRun)best[0]=Math.min(10,bestRun); // 챕터 전 저장: 예전 최고 방은 챕터 1 기록으로
  const open=Math.max(safe(c?.open,n-1),...clears.map((v,i)=>v>0?Math.min(n-1,i+1):0));
- return {open,pick:Math.min(open,safe(c?.pick,n-1)),best,clears};}
+ const hb=Array.from({length:n},(_,i)=>safe(c?.hb?.[i],10)),hc=Array.from({length:n},(_,i)=>safe(c?.hc?.[i],1000000)),hard=c?.hard===true&&clears[n-1]>0;
+ const q={open,pick:Math.min(open,safe(c?.pick,n-1)),best,clears,hard,hb,hc};if(hard)q.pick=Math.min(q.pick,hardOpen(q));return q;}
 
 // 도전 한 판이 끝났을 때: 기록 갱신, 보스 격파면 다음 챕터 열기. 첫 클리어 엽전을 돌려줌
-export function finishChapter(c,i,cleared,won){const ch=chapterOf(i);c.best[ch.id]=Math.max(c.best[ch.id],cleared);let first=0,opened=null;
+export function finishChapter(c,i,cleared,won,hard=false){if(hard){const ch=chapterOf(i,true),n=CHAPTERS.length;c.hb=c.hb||Array(n).fill(0);c.hc=c.hc||Array(n).fill(0);c.hb[ch.id]=Math.max(c.hb[ch.id],cleared);let first=0,opened=null;if(won){if(!c.hc[ch.id])first=ch.first;c.hc[ch.id]++;if(ch.id+1<n&&c.hc[ch.id]===1){opened=ch.id+1;c.pick=ch.id+1;}}return {first,opened,hard:true};}
+ const ch=chapterOf(i);c.best[ch.id]=Math.max(c.best[ch.id],cleared);let first=0,opened=null;
  if(won){if(!c.clears[ch.id])first=ch.first;c.clears[ch.id]++;if(ch.id+1<CHAPTERS.length&&c.open<ch.id+1){c.open=ch.id+1;opened=ch.id+1;c.pick=ch.id+1;}}
  return {first,opened};}

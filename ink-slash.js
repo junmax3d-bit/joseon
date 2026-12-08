@@ -10,7 +10,7 @@ import { drawInkScrolls } from './ink-scroll.js';
 import { classifyJamo, JAMO, JAMO_ORDER, markJamo, jamoFound } from './ink-jamo.js';
 
 export const INKS = {
-  kills: TEST.inkFast ? 25 : 90,   // (붓 시험 중엔 25) 이만큼 베면 먹 기운 가득 (한 판 좀비 약 730마리 → 한 판에 약 8번). 일필휘지로 벤 좀비는 안 셈
+  kills: TEST.inkFast ? 25 : 150,   // 2026-12-06 사용자 「너무 금방 참」 90 → 150 (처음 1번은 맛보기로 빨리 참: INK_TEACH)   // (붓 시험 중엔 25) 이만큼 베면 먹 기운 가득 (한 판 좀비 약 730마리 → 한 판에 약 8번). 일필휘지로 벤 좀비는 안 셈
   slow: .1,         // 획 긋는 동안 게임 시간 배율
   drawMax: 3,       // 획 긋기 최대 시간(초, 진짜 시간)
   speed: 30,        // 검객이 획을 따라 달리는 빠르기(월드/초). 긴 획은 runTime 안에 끝나게 더 빨라짐
@@ -25,11 +25,15 @@ export const INKS = {
   boomR: 2.3,       // 꺾임 폭발 반지름
   shapes: false,    // 획 모양 알아보기(관통·결계·꺾임 폭발) — 끔: 자유롭게 그은 대로 베기만
   jamo: true,      // 2026-11-30 숨은 비급: 자음(ㄱㄴㄷㄹㅁ)을 쓰면 덤 기술 (ink-jamo.js). 안내판 없음
-  stacks: 3,        // 먹 기운을 최대 몇 단까지 모아 둘 수 있나 (안 쓰고 더 베면 1단 → 2단 → 3단)
+  stacks: 3,
+  panel: true,      // 2026-12-04 사용자 요청: 획 긋는 칸을 화면 오른쪽에 고정 — 칸 가운데 = 검객 자리, 칸 안에 그은 획을 panelK배로 넓혀 싸움터에 그음
+  panelK: 0,        // 0이면 칸이 화면 전체만큼 넓어지게 저절로 맞춤        // 먹 기운을 최대 몇 단까지 모아 둘 수 있나 (안 쓰고 더 베면 1단 → 2단 → 3단)
 };
 // 모아 쓰기: 쓰면 모은 단을 한꺼번에 다 씀. 단이 오르면 '먹물 양(획 길이)'과 '그릴 수 있는 시간'만 늘어남 (피해·굵기는 같음)
 // 밸런스: 1단 2번 = 획 길이 합 2배 / 2단 1번 = 한 획 2배 → 총량은 같고, 대신 한 획으로 길게 이어 그릴 수 있음 (모으는 동안 못 쓰는 위험을 진 값)
-export const INK_LV = [null, { len: 1, time: 3, name: '' }, { len: 2, time: 4.5, name: '2단' }, { len: 3, time: 6, name: '3단' }];
+export const INK_LV = [null, { len: .55, time: 2.5, name: '' }, { len: 1.1, time: 3.5, name: '2단' }, { len: 3, time: 6, name: '3단' }];   /* 2026-12-06 사용자 「1·2단은 세면 안 되고 3단이 아주 세고 오래」: 획 길이 1·2·3배 → .55·1.1·3배, 그을 시간 3·4.5·6 → 2.5·3.5·6초 */
+// 단계별 위력: 1단·2단은 일반 좀비에 정해진 피해만(한 방이 아님), 3단만 먹선 위 일반 좀비를 모두 한 방에. big = 큰 좀비·보스 최대 생명 비율
+export const INK_POW = [null, { dmg: 22, kill: false, big: .04 }, { dmg: 40, kill: false, big: .08 }, { dmg: 0, kill: true, big: .18 }];
 export const inkLevel = a => Math.min(INKS.stacks, Math.floor(st(a).gauge));
 let curMax = INKS.maxLen, curTime = INKS.drawMax;   // 이번 획의 먹물 양·그릴 시간 (단계에 따라 늘어남)
 // ── 획 모양 (외우는 게 아니라 그은 모양을 알아봄) ──────────
@@ -100,6 +104,10 @@ defineSprite('inkFire', () => canvas(128, (g, n) => {
 // a.ink = { gauge 0~1, kills(지난 수), mode: null|'draw'|'run'|'wait'|'burst', path:[{x,z}], len, at(달린 거리), t }
 const st = a => a.ink ??= { gauge: 0, seen: a.horde?.kills || 0, mode: null, path: [], len: 0, at: 0, t: 0 };
 export const inkReady = a => st(a).gauge >= 1 && !st(a).mode;
+// 2026-12-06 「칼이 핵심 · 처음 30초 안에 획을 보여 주기」: 처음 하는 사람은 1번 방에서 몇 마리만 베면 먹이 가득 차고, 붓 버튼 옆에 「눌러서 획을 그어 보세요」, 획 칸엔 손가락이 긋는 시늉
+export const INK_TEACH = { key: 'joseonInkTaught', kills: 6 };
+export const inkTaught = () => { try { return localStorage.getItem(INK_TEACH.key) === '1'; } catch { return true; } };
+const markTaught = () => { try { localStorage.setItem(INK_TEACH.key, '1'); } catch {} };
 export const inkGauge = a => st(a).gauge;
 export const inkBusy = a => !!st(a).mode;
 // 게임 시간 배율 (획 긋는 동안 느리게)
@@ -143,7 +151,10 @@ function guideHtml() {
 }
 
 // ── 획 긋기 화면 (붓 버튼 누르면 뜸) ────────────────────
+let touched = false;
+export const INK_GRACE = { normal: 2.5, teach: 8 };   // 붓 버튼을 누른 뒤 손가락을 대기까지 기다려 주는 시간(초, 진짜 시간). 이 안에 안 대면 칸이 닫힘(먹은 안 씀)
 let brushImg = null, pad = null, padCtx = null, pts = [], drawing = false, began = 0, onDone = null, scrLen = 0, closeNear = false;
+let padMap = null;   // 오른쪽 칸 → 화면 자리 바꾸기 (inkBegin에서 정함)
 function ensurePad() {
   if (pad) return pad;
   pad = document.createElement('div'); pad.id = 'inkPad'; pad.hidden = true;
@@ -152,8 +163,8 @@ function ensurePad() {
   document.getElementById('app').append(pad);
   const cv = pad.querySelector('canvas'); padCtx = cv.getContext('2d');
   const size = () => { const r = pad.getBoundingClientRect(), k = devicePixelRatio || 1; cv.width = r.width * k; cv.height = r.height * k; padCtx.setTransform(k, 0, 0, k, 0, 0); };
-  const pos = e => { const r = pad.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, cx: e.clientX, cy: e.clientY }; };
-  pad.addEventListener('pointerdown', e => { e.preventDefault(); size(); drawing = true; pts = [pos(e)]; scrLen = 0; closeNear = false; inkUsed = 0; lastG = padRenderer ? screenToGround(padRenderer, e.clientX, e.clientY) : null; meter(); pad.setPointerCapture(e.pointerId); pad.classList.add('drawing'); });
+  const pos = e => { const r = pad.getBoundingClientRect(), m = INKS.panel && padMap; if (m) { const k = INKS.panelK || m.k(r); return { x: e.clientX - r.left, y: e.clientY - r.top, cx: m.hx + (e.clientX - r.left - r.width / 2) * k, cy: m.hy + (e.clientY - r.top - r.height / 2) * k }; } return { x: e.clientX - r.left, y: e.clientY - r.top, cx: e.clientX, cy: e.clientY }; };
+  pad.addEventListener('pointerdown', e => { e.preventDefault(); size(); drawing = true; pts = [pos(e)]; scrLen = 0; closeNear = false; inkUsed = 0; lastG = padRenderer ? screenToGround(padRenderer, e.clientX, e.clientY) : null; meter(); pad.setPointerCapture(e.pointerId); pad.classList.remove('teach'); if (!touched) { touched = true; began = performance.now(); const t = pad.querySelector('.inkTime i'); if (t) { t.style.animation = 'none'; void t.offsetWidth; t.style.animation = `inkTime ${curTime}s linear forwards`; } } pad.classList.add('drawing'); });
   pad.addEventListener('pointermove', e => { if (!drawing) return; const p = pos(e), q = pts[pts.length - 1]; if (Math.hypot(p.x - q.x, p.y - q.y) < 4) return; scrLen += Math.hypot(p.x - q.x, p.y - q.y); pts.push(p);
     closeNear = INKS.shapes && scrLen > 200 && Math.hypot(p.x - pts[0].x, p.y - pts[0].y) < 56; pad.classList.toggle('closeNear', closeNear); paintStroke();
     // 먹물: 땅 위 길이로 셈. 다 쓰면 획이 저절로 끝남
@@ -188,8 +199,9 @@ export function inkFill(a) { const s = st(a); s.gauge = Math.min(INKS.stacks, s.
 export function inkBegin(a, renderer) {
   const s = st(a); if (s.gauge < 1 || s.mode) return false;
   if (a.run && ['gap', 'clear'].includes(a.run.phase)) return false;   // 방 사이(문 닫힘·클리어)엔 못 씀
+  const teach = !inkTaught(); if (teach) markTaught();
   s.lv = inkLevel(a); curMax = INKS.maxLen * INK_LV[s.lv].len; curTime = INK_LV[s.lv].time;
-  ensurePad(); pad.dataset.lv = s.lv; padRenderer = renderer; inkUsed = 0; lastG = null; meter(); pad.hidden = false; began = performance.now(); { const t = pad.querySelector('.inkTime i'); if (t) { t.style.animation = 'none'; void t.offsetWidth; t.style.animation = `inkTime ${curTime}s linear forwards`; } } s.mode = 'draw'; a.event('inkFocus', '', { x: a.fighters[0].x, z: a.fighters[0].z });
+  ensurePad(); pad.dataset.lv = s.lv; padRenderer = renderer; { const c = renderer.canvas, cr = c.getBoundingClientRect(), f0 = a.fighters[0], h = renderer.project?.(f0.x, 0, f0.z); padMap = h ? { hx: cr.left + h.x, hy: cr.top + h.y, k: r => Math.max(cr.width / r.width, cr.height / r.height) * .8 } : null; } pad.classList.toggle('panel', !!INKS.panel); inkUsed = 0; lastG = null; meter(); pad.hidden = false; pad.classList.toggle('teach', teach); if (teach && !pad.querySelector('.inkFinger')) { const fi = document.createElement('i'); fi.className = 'inkFinger'; pad.append(fi); } began = performance.now() + (teach ? INK_GRACE.teach : INK_GRACE.normal) * 1000; touched = false; { const t = pad.querySelector('.inkTime i'); if (t) { t.style.animation = 'none'; } } s.mode = 'draw';   /* 2026-12-06 시간은 손가락을 댄 때부터 (처음 하는 사람이 안내를 읽다 칸이 닫혀 버렸음) */ a.event('inkFocus', '', { x: a.fighters[0].x, z: a.fighters[0].z });
   onDone = (p, snap) => {
     s.mode = null; if (!p || p.length < 2) return;
     // 화면 점 → 땅 점, 검객 자리부터 시작해서 이어 달림
@@ -229,6 +241,8 @@ export function updateInk(a, dt, real) {
   if (newRoom || f.respawn > 0 || a.finished) { if (s.mode === 'draw') finish(false); if (s.mode || s.path.length) { s.mode = null; s.path = []; } if (newRoom) { s.room = a.horde; s.seen = a.horde?.kills || 0; } }
   // 먹 기운: 좀비 벤 수만큼
   const k = a.horde?.kills || 0; if (k > s.seen && !s.mode) s.gauge = Math.min(INKS.stacks, s.gauge + (k - s.seen) / INKS.kills); s.seen = k;
+  if (!s.taughtFill && a.run && !(a.run.room > 0) && (a.horde?.kills || 0) >= INK_TEACH.kills && s.gauge < 1 && !s.mode && !inkTaught()) { s.gauge = 1; s.taughtFill = true; a.event?.('inkTeach', '일필휘지 준비! 붓 버튼을 눌러 보세요', { owner: 0 }); }
+  if (a.inkBonus) { if (!s.mode) s.gauge = Math.min(INKS.stacks, s.gauge + a.inkBonus / INKS.kills); a.inkBonus = 0; }   // 칼로 벤 좀비는 덤 (horde.js INK_SWORD)
   if (s.mode === 'draw' && performance.now() - began > curTime * 1000) finish(true);
   if (s.mode === 'run') {
     s.at = Math.min(s.len, s.at + (s.speed || INKS.speed) * real);
@@ -265,6 +279,7 @@ function nearPath(path, x, z) {
   return { d: best, nx, nz };
 }
 function burst(a, s) {
+  if (a.metrics) a.metrics.inkStrokes = (a.metrics.inkStrokes || 0) + 1;   // 2026-12-06 업적 「한 판에 일필휘지 3번」(한 판 ≈ 490마리 = 획 약 3.8번)(전 「도전에서 각성」은 토벌에 각성이 없어 못 땀)
   let hit = 0; const sh = s.shape || { kind: 'curve' }, L = a.layout || {}, ex = 9.6 * (L.xScale || 1), ez = 7.6 * (L.zScale || 1);
   s.fx = [];
   // 관통: 획 끝에서 같은 방향으로 벽까지 칼바람이 더 뻗음
@@ -278,8 +293,9 @@ function burst(a, s) {
   if (J === 'ㄹ') s.dragon = true;
   const booms = sh.kind === 'zig' ? sh.corners : sh.strikes || null;
   const bigMul = (J === 'ㅁ' ? 1.8 : J === 'ㄹ' ? 1.6 : sh.kind === 'curve' || sh.kind === 'zig' || sh.kind === 'jamo' ? 1 : 1.5) * LV.mul;
-  const hitG = (g, nx, nz) => { const l = Math.hypot(nx, nz) || 1; hurtGrunt(a, g, Math.max(g.hp || 0, INKS.dmg * LV.mul), nx / l, nz / l, 4, true); hit++; };
-  const hitBig = (e, nx, nz, mul) => { const l = Math.hypot(nx, nz) || 1; a.damage(e, Math.max(45, Math.round((e.maxHp || 300) * INKS.bigDmg * mul)), 0, nx / l * 3, nz / l * 3, true); hit++; };
+  const PW = INK_POW[Math.min(3, s.lv || 1)];
+  const hitG = (g, nx, nz) => { const l = Math.hypot(nx, nz) || 1; hurtGrunt(a, g, PW.kill ? Math.max(g.hp || 0, INKS.dmg * LV.mul) : PW.dmg * LV.mul, nx / l, nz / l, 4, true); hit++; };
+  const hitBig = (e, nx, nz, mul) => { const l = Math.hypot(nx, nz) || 1; a.damage(e, Math.max(PW.kill ? 45 : 15, Math.round((e.maxHp || 300) * PW.big * mul)), 0, nx / l * 3, nz / l * 3, true); hit++; };
   const inRing = (x, z) => sh.kind === 'ring' && inPoly(sh.poly, x, z);
   const nearBoom = (x, z, R) => booms && booms.find(c => Math.hypot(c.x - x, c.z - z) < R);
   for (const g of a.horde?.grunts || []) {
@@ -324,8 +340,12 @@ export function drawInkSlash(r, a) {
   const alpha = s.mode === 'burst' ? Math.max(0, 1 - burstK * burstK) : 1;
   let i = 0;
   for (let d = 0; d <= upto; d += step, i++) {
-    const p = pointAt(s.path, d), w = 1.05 + Math.sin(i * 1.7) * .18 + Math.sin(d / Math.max(1, s.len) * Math.PI) * .35;
-    S.add('inkBrush', { x: p.x, y: .2, z: p.z, h: w, flat: true, rot: i * 1.3, alpha: .9 * alpha });
+    // 2026-12-06 「칼이 핵심」: 붓글씨 획처럼 — 시작은 꾹 눌러 굵게(먹 고임), 끝으로 갈수록 가늘어지다 붓털이 갈라져 날아감(갈필)
+    const u = d / Math.max(1, s.len), press = u < .06 ? 1.3 - u * 3 : 1, taper = Math.min(1, (1 - u) / .3), p = pointAt(s.path, d);
+    const w = (1.05 + Math.sin(i * 1.7) * .18 + Math.sin(u * Math.PI) * .25) * press * (.35 + .65 * taper);
+    S.add('inkBrush', { x: p.x, y: .2, z: p.z, h: w, flat: true, rot: i * 1.3, alpha: .9 * alpha * (.55 + .45 * taper) });
+    if (u > .62 && i % 2 === 0) { const q = pointAt(s.path, Math.min(s.len, d + .2)), tx = q.x - p.x, tz = q.z - p.z, tl = Math.hypot(tx, tz) || 1, nx = -tz / tl, nz = tx / tl, sp = .22 + (u - .62) * 1.1;
+      for (const side of [-1, 1]) S.add('inkBrush', { x: p.x + nx * sp * side, y: .21, z: p.z + nz * sp * side, h: w * .42, flat: true, rot: i * 2.1 + side, alpha: .7 * alpha * taper }); }
     if (s.mode === 'burst' && burstK < .5 && i % 3 === 0) S.add('inkFlash', { x: p.x, y: .5, z: p.z, h: 1.5 * (1 - burstK), glow: true, alpha: .55 * (1 - burstK * 2) });
   }
   // 결계·꺾임 폭발: 큰 먹 번짐 + 빛

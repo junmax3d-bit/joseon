@@ -10,7 +10,7 @@ export const REGIONS=[
   {theme:1,intro:'대숲길 — 어두운 대숲 사이로 떼가 밀려와요'},
   {theme:2,intro:'도깨비 궁궐 — 도깨비불이 떠도는 궁궐 마당'},
   {theme:3,intro:'안개 늪 — 안개 낀 늪가'},
-  {theme:4,intro:'무너진 산성 — 플라스마 폭주와 보스'},
+  {theme:4,intro:'무너진 산성 — 도깨비 왕이 기다리는 마지막 성'},
 ];
 export const ROOMS_PER_REGION=2;
 export const regionOf=room=>Math.min(REGIONS.length-1,Math.floor(room/ROOMS_PER_REGION));
@@ -83,7 +83,7 @@ export function doorMods(door){
 export const NODES={...DOORS,
   shop:{name:'주막 장터',desc:'엽전으로 카드 · 치료 · 다시 뽑기를 사요',icon:'bolt'},
   event:{name:'보물 방',desc:'싸움 없이 보물 상자 · 카드 고르기',icon:'medal'},
-  hunt:{name:'기운 구슬 사냥방',desc:'보따리 좀비 3마리 · 각성 실컷',icon:'attack'},
+  hunt:{name:'보따리 사냥방',desc:'보따리 좀비 3마리 · 놓치지 말고 베요',icon:'attack'},
   elite:{name:'정예 방',desc:'정예 검객 · 희귀 카드',icon:'shield'},
   boss:{name:'최종 보스',desc:'단전의 주인',icon:'shield'},
 };
@@ -91,10 +91,10 @@ export const NODES={...DOORS,
 const NODE_WEIGHT={fight:3};   // 보물 방(보라색 보물 상자) 뺌: 중간에 카드 고르기 없음
 // 방 규칙 (작업 지시서): 일부 전투 칸에 하나 붙고 지도에 미리 보인다. 효과는 run-rules.js
 export const RULES={
-  blackout:{name:'정전',desc:'내 주변만 보여요 · 엽전 2배'},
-  coreRain:{name:'기운 구슬 비',desc:'보따리 좀비 +2 · 각성을 아낌없이'},
+  blackout:{name:'그믐밤',desc:'내 주변만 보여요 · 엽전 2배'},
+  coreRain:{name:'보따리 떼',desc:'보따리 좀비 +2 · 놓치지 말고 베요'},
   crumble:{name:'무너지는 바닥',desc:'바깥 바닥부터 꺼져요 · 희귀 카드'},
-  lowGrav:{name:'저중력',desc:'맞으면 두 배로 날아가요 · 엽전 1.5배'},
+  lowGrav:{name:'돌개바람',desc:'맞으면 두 배로 날아가요 · 엽전 1.5배'},
 };
 const RULE_CHANCE=.3,RULE_ROOMS=['fight','bolt','risk','hunt'];
 function weighted(a,pool,W){const total=pool.reduce((n,k)=>n+W[k],0);let r=a.random()*total;for(const k of pool){r-=W[k];if(r<=0)return k;}return pool[pool.length-1];}

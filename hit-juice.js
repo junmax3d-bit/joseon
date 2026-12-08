@@ -113,7 +113,7 @@ export class HitJuice {
       vibrate([50, 40, 120]);
       this.pulse(this.flash, 'ko');
     } else if (e.type === 'gruntChain' && e.chain >= 3) {
-      this.slow = Math.max(this.slow, KO_SLOW_SECONDS * 0.35);
+      // 2026-12-05: 연속 깨기 때 화면 전체 느려짐 끔 (안 맞은 좀비까지 멈칫해 보임)
       vibrate([20, 15, 35]);
       this.pulse(this.flash, 'heavy');
     } else if (e.type === 'gruntDown') {
@@ -128,6 +128,27 @@ export class HitJuice {
     } else if (e.type === 'goldenRush') {
       vibrate(30);
       this.pulse(this.flash, 'gold');
+    // 2026-12-04 손맛: 아슬아슬 회피(반격) · 일섬 · 처형 · 방 마지막 한 마리
+    } else if (e.type === 'perfectDash') {
+      this.slow = Math.max(this.slow, KO_SLOW_SECONDS * 0.5);
+      vibrate([15, 20, 15]);
+      this.pulse(this.flash, 'weak');
+    } else if (e.type === 'issenCut') {
+      if (e.n > 0) this.slow = Math.max(this.slow, KO_SLOW_SECONDS * (e.n >= 5 ? 0.9 : 0.6));
+      vibrate(e.n >= 5 ? [30, 25, 80] : [25, 20, 40]);
+      this.pulse(this.flash, e.n >= 5 ? 'ko' : 'heavy');
+    } else if (e.type === 'execute') {
+      this.slow = Math.max(this.slow, KO_SLOW_SECONDS * 0.8);
+      vibrate([35, 30, 70]);
+      this.pulse(this.flash, 'ko');
+    } else if (e.type === 'evolvePick' && e.owner === 0) {
+      this.slow = KO_SLOW_SECONDS * 1.4;
+      vibrate([40, 30, 40, 30, 120]);
+      this.pulse(this.flash, 'ko');
+    } else if (e.type === 'lastKill') {
+      this.slow = KO_SLOW_SECONDS * 1.6;
+      vibrate([40, 40, 110]);
+      this.pulse(this.flash, 'ko');
     } else if (e.type === 'robot' && e.owner === 0) {
       vibrate([20, 30, 20]);
       this.pulse(this.flash, 'robot');

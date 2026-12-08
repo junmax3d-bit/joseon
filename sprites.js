@@ -1,3 +1,4 @@
+import {bitmapOf} from './asset-queue.js';
 // 그림 캐릭터(빌보드): GPT로 그린 2D 캐릭터 그림을 3D 바닥 위에 세워 그린다.
 // - 그림은 늘 카메라를 정면으로 봄(화면과 나란한 판). 발밑이 바닥 위치에 딱 붙음.
 // - 움직임은 코드로: 통통 튀기(bob), 기울기(lean), 찌그러짐(squash), 맞으면 하얗게 번쩍(flash), 빙글(spin).
@@ -119,11 +120,15 @@ export class SpriteBatch {
       slot.t = t;
     };
     // 그림 하나가 실패해도(휴대폰 메모리 부족 등) 나머지 그림은 계속 그려지게 함
-    const safe = img => { try { upload(img); } catch (e) { slot.failed = true; console.warn('sprite', id, e); } };
+    // crop: [x, y, w, h] — 여러 그림을 한 파일에 묶어 둔 경우 그 칸만 잘라 씀 (예: 돌파길 성문)
+    const cut = img => { if (!def.crop || typeof document === 'undefined') return img; const [x, y, w, h] = def.crop, c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, x, y, w, h, 0, 0, w, h); return c; };
+    const safe = img => { try { upload(cut(img)); } catch (e) { slot.failed = true; console.warn('sprite', id, e); } };
     if (def.gen) { if (typeof document !== 'undefined') try { safe(def.gen()); } catch (e) { slot.failed = true; console.warn('sprite', id, e); } return; }
     if (typeof Image === 'undefined') return;
+    if (def.crop && !def.file.startsWith('data:') && typeof createImageBitmap === 'function') { const [x, y, w, h] = def.crop; bitmapOf(this.base + def.file).then(b => createImageBitmap(b, x, y, w, h, { premultiplyAlpha: 'none' })).then(b => { try { upload(b); } catch (e) { slot.failed = true; console.warn('sprite', id, e); } }, () => { slot.failed = true; }); return; }
     const img = new Image();
-    img.onload = () => safe(img);
+    // 2026-12-06 그림을 그 자리에서 풀면 판 시작 때 0.2초 멈춤 → 풀기는 따로(decode), 잘라 쓰는 그림은 createImageBitmap으로 자름
+    img.onload = () => { const done = def.crop ? (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => img) : (typeof createImageBitmap==='function'?createImageBitmap(img,{premultiplyAlpha:'none'}).catch(()=>img):Promise.resolve(img)); done.then(img => { if (def.crop && typeof createImageBitmap === 'function') { const [x, y, w, h] = def.crop; createImageBitmap(img, x, y, w, h, { premultiplyAlpha: 'none' }).then(b => { try { upload(b); } catch (e) { slot.failed = true; console.warn('sprite', id, e); } }, () => safe(img)); } else safe(img); }); };
     img.onerror = () => { slot.failed = true; };
     img.src = def.file.startsWith('data:') ? def.file : this.base + def.file;
   }

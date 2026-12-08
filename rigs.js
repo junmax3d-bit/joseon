@@ -4,7 +4,8 @@
 // - GPT 부위 그림이 오기 전까지는 코드로 그린 임시 조각(PLACEHOLDER)을 씀. 그림이 오면 sheet 파일과 숫자만 바꾸면 됨.
 
 import { RIG_DATA } from './rig-data.js';
-import { RIG_KINDS } from './rig-kinds.js';   // 좀비 종류(z_*)·보스(b_*) 뼈대 (tools/fit_kinds.py가 만듦)
+import { RIG_KINDS } from './rig-kinds.js';
+import { ALLY_RIGS } from './ally-rig-data.js';   // 동료 6명 뼈대 (tools/make_ally_rigs.py가 만듦, 그림은 sheetUrl 글자로)   // 좀비 종류(z_*)·보스(b_*) 뼈대 (tools/fit_kinds.py가 만듦)
 
 const REF = 512;
 
@@ -41,6 +42,8 @@ export const RIGS = {
   zombie: RIG_DATA.zombie ? artRig('zombie', RIG_DATA.zombie) : makeRig('zombie', ZOMBIE_PARTS, { height: 2.45, footY: .91 }),
 };
 for (const [id, d] of Object.entries(RIG_KINDS)) RIGS[id] = artRig(id, d);
+// 동료: 몸(발끝~머리끝) 높이가 1이 되게 → 그릴 때 scale = 동료 키
+for (const [id, d] of Object.entries(ALLY_RIGS)) RIGS['ally_' + id] = artRig('ally_' + id, { ...d, height: 1 / d.body });
 
 function artRig(id, d) {
   const parts = d.parts, chain = [], seen = new Set();

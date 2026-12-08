@@ -1,5 +1,5 @@
 // Compact local checkpoints. Cosmetic particles are rebuilt, gameplay state is retained.
-const FIELDS=['goal','metrics','partTimer','moduleTimer','moduleIndex','elapsed','time','coreTimer','coreWarning','pickups','fighters','blocks','crates','projectiles','turrets','deviceBags','deviceLast','swings','hazard','hazardStatus','overtime','finished','layout','coreSpots','goldenRush','shrink','perkStep','perkPending','roomPending','dealPending','shopPending','horde','run','shots','warns','perkTotal','gruntParts','loot','boltsPicked'];
+const FIELDS=['revKey','revAllies','revRoom','revLinkOn','revAllyN','revMonkUp','roadEvents','revItems','goal','metrics','partTimer','moduleTimer','moduleIndex','elapsed','time','coreTimer','coreWarning','pickups','fighters','blocks','crates','projectiles','turrets','deviceBags','deviceLast','swings','hazard','hazardStatus','overtime','finished','layout','coreSpots','goldenRush','shrink','perkStep','perkPending','roomPending','dealPending','shopPending','horde','run','shots','warns','perkTotal','gruntParts','loot','boltsPicked'];
 const AI_CACHE=new Set(['aiTacticalTarget','aiCombatTarget','aiRoute','aiRouteGoal','aiRouteUntil','aiThinkAt','aiIntent']);
 const cleanFighter=f=>Object.fromEntries(Object.entries(f).filter(([key])=>!AI_CACHE.has(key)));
 const KEY='rivet-match-checkpoint-v1',MAX_AGE=6*60*60*1000;

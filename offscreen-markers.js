@@ -19,7 +19,7 @@ export class OffscreenMarkers {
   update(arena, renderer) {
     const me = arena.fighters[0];
     if (!arena.running || arena.finished || !me) { this.hideAll(); return; }
-    const w = renderer.canvas.clientWidth, h = renderer.canvas.clientHeight;
+    const w = renderer.cssW ?? renderer.canvas.clientWidth, h = renderer.cssH ?? renderer.canvas.clientHeight;   // 2026-12-06 최적화: 기억한 크기
     const portrait = w < h;
     let used = 0;
     for (const f of arena.fighters) {

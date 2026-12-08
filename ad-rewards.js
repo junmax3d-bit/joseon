@@ -3,7 +3,7 @@
 // 전면형: 결과 화면을 닫을 때, 3판마다, 시작하고 5분 안엔 X, 처음 3판 X, 그 판에 보상형을 봤으면 X
 export const AD_RULES={
   reviveHp:.5,reviveInv:2.5,reviveKnock:9,reviveRadius:5,   // 이어하기: 체력 50%, 2.5초 무적, 주변 좀비 밀어내기
-  chestBase:40,chestPerLevel:6,                              // 무료 상자 엽전 = 40 + 레벨당 6
+  chestBase:300,chestPerLevel:30,                            // 무료 상자 엽전 = 300 + 레벨당 30 (2026-12-06: 한 판 1~3천 닢이라 46닢은 광고 볼 값이 없어 올림)
   interEvery:3,interMinSessionMin:5,interMinRuns:3,
 };
 

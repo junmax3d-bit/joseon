@@ -1,3 +1,4 @@
+import { ROAD, isRoad } from './road.js';
 import {TEST,FIELD_GIMMICKS} from './test-mode.js';
 // 도전 방 설계도: 방에 들어갈 때마다 모양(벽 배치)과 방 안 부적이 바뀐다.
 // - 모양 표(ROOM_SHAPES)와 부적 숫자만 고치면 된다. 좌표는 기본 싸움터(가로 ±8, 세로 ±6) 기준, 실제 크기에 맞춰 늘어남.
@@ -15,24 +16,24 @@ export const ROOM_SHAPES={
   cross:{name:'십자 통로',solids:[[-5,-3.8,4.6,2.6],[5,-3.8,4.6,2.6],[-5,3.8,4.6,2.6],[5,3.8,4.6,2.6]],props:[['barrel',0,-4.4],['barrel',0,4.4],['scrap',-6.4,0],['switch',6.2,0]]},
   pillars:{name:'기둥 숲',solids:[[-3.2,-2.6,1.2,1.2],[3.2,-2.6,1.2,1.2],[-3.2,2.6,1.2,1.2],[3.2,2.6,1.2,1.2],[-6,0,1.2,1.2],[4.6,0,1.2,1.2]],props:[['barrel',0,-3.6],['barrel',0,3.6],['barrel',-6,-3.6],['scrap',6,3.6]]},
   lanes:{name:'엇갈린 벽',solids:[[-3.6,-2.1,6.4,.9],[3.6,2.1,6.4,.9]],props:[['barrel',3.6,-3.8],['barrel',-3.6,3.8],['scrap',-6.6,-4.2],['switch',0,0]]},
-  conveyor:{name:'컨베이어 공장',solids:[],belts:[[0,-2.8,13,1.8,1],[0,2.8,13,1.8,-1]],props:[['barrel',6.8,-2.8],['barrel',-6.8,2.8],['scrap',0,0]]},
+  conveyor:{name:'물레방앗간',solids:[],belts:[[0,-2.8,13,1.8,1],[0,2.8,13,1.8,-1]],props:[['barrel',6.8,-2.8],['barrel',-6.8,2.8],['scrap',0,0]]},
   breakwall:{name:'부서지는 벽',solids:[],walls:[[-3.2,-3.8,9],[3.2,-3.8,9]],props:[['barrel',-6.2,0],['barrel',6.2,0],['scrap',0,4.4],['switch',0,-4.4]]},
   // ── 챕터 전용 방 (지역마다 3개). 입구(오른쪽 x 6.6, z 0) 주변은 비워 둠
-  containers:{name:'컨테이너 야적장',solids:[[-4.5,-3.6,3.4,1.6],[-1,3.6,3.4,1.6],[2.5,-3.6,3.4,1.6],[-6.4,1.2,1.6,3]],props:[['barrel',0,0],['barrel',-3,1],['scrap',4,3.8],['switch',-2.4,-1.2]]},
-  crane:{name:'크레인 레일',solids:[[-3,1.6,1.4,1.4],[1.8,1.6,1.4,1.4]],belts:[[0,-4.6,14,1.4,1]],props:[['barrel',-5,-2],['scrap',0,4.4],['switch',-6.5,4.2]]},
-  dock:{name:'부두 창고',solids:[[-6.6,-4.6,2,1.4]],walls:[[-2,-5,4.5],[2,1,4.5]],props:[['barrel',-5,3],['barrel',4,-3.5],['scrap',-6,-2]]},
-  furnace:{name:'용광로 심장',solids:[[-1.5,0,2.6,2.6]],props:[['barrel',-1.5,-3.2],['barrel',-1.5,3.2],['scrap',-6,4],['switch',3,-4]]},
-  slag:{name:'슬래그 수로',solids:[[-6.8,-4.4,1.6,1.6],[-6.8,4.4,1.6,1.6]],belts:[[-1,-1.7,12,1.4,-1],[-1,1.7,12,1.4,1]],props:[['barrel',2,-4.4],['barrel',2,4.4],['scrap',-4,0]]},
-  smelter:{name:'제련 작업장',solids:[[-3.5,-2.6,4.2,1],[-3.5,2.6,4.2,1],[2,-4.5,1,2.2],[2,4.5,1,2.2]],props:[['barrel',-3.5,0],['scrap',0,-4.4],['switch',0,4.4]]},
-  coils:{name:'변압 석등',solids:[[2.2,0,1.1,1.1],[.6,-2.8,1.1,1.1],[-2.6,-2.8,1.1,1.1],[-4.2,0,1.1,1.1],[-2.6,2.8,1.1,1.1],[.6,2.8,1.1,1.1]],props:[['barrel',-1,0],['scrap',-6.5,-4.5],['switch',-6.5,4.5]]},
-  grid:{name:'격자 송전탑',solids:[[-5,-2.4,.9,.9],[-1.5,-2.4,.9,.9],[2,-2.4,.9,.9],[-5,2.4,.9,.9],[-1.5,2.4,.9,.9],[2,2.4,.9,.9]],props:[['barrel',-3.3,0],['barrel',.3,0],['scrap',-6.8,4.6],['switch',4,-4.6]]},
-  relay:{name:'중계실 벽',solids:[[-5,-3,2,1],[-5,3,2,1]],walls:[[-1,-6,4.6],[-1,1.4,4.6]],props:[['barrel',-5,0],['scrap',3,-4.4],['switch',3,4.4]]},
-  pipes:{name:'냉각 파이프',solids:[[-2,-2.4,10,.8],[-2,2.4,10,.8]],props:[['barrel',-2,-4.5],['barrel',-2,4.5],['scrap',-6.8,0],['switch',-1,0]]},
-  icebox:{name:'얼음 창고',walls:[[-4.5,-4,8],[1,-4,3],[1,1.2,3]],solids:[],props:[['barrel',-2,0],['scrap',-7,-4],['switch',4,4.4]]},
-  vents:{name:'환풍 통로',solids:[[-3,0,1.2,1.2]],belts:[[0,-3.6,13,1.6,-1],[0,3.6,13,1.6,1]],props:[['barrel',-6,0],['scrap',1,0],['switch',-6.5,-1.8]]},
-  core:{name:'단전 노심',solids:[[-1.5,0,2,2]],walls:[[-4.2,-2,4],[1.2,-2,4]],props:[['barrel',-1.5,-4.4],['barrel',-1.5,4.4],['scrap',-6.8,4.4],['switch',-6.8,-4.4]]},
-  ring:{name:'회전 링',solids:[[-6.6,0,1.2,3]],belts:[[-1,-3,10,1.4,1],[-1,3,10,1.4,-1]],props:[['barrel',-1,0],['scrap',3,0],['switch',-4,0]]},
-  maze:{name:'플라스마 미로',solids:[[-5,-2,1,4.4],[-2,2,1,4.4],[1.2,-2.4,1,3.6]],props:[['barrel',-3.5,-4],['barrel',-.4,4],['scrap',-6.8,4.6],['switch',3.5,4.2]]},
+  containers:{name:'쌀가마 곳간',solids:[[-4.5,-3.6,3.4,1.6],[-1,3.6,3.4,1.6],[2.5,-3.6,3.4,1.6],[-6.4,1.2,1.6,3]],props:[['barrel',0,0],['barrel',-3,1],['scrap',4,3.8],['switch',-2.4,-1.2]]},
+  crane:{name:'나루터 길',solids:[[-3,1.6,1.4,1.4],[1.8,1.6,1.4,1.4]],belts:[[0,-4.6,14,1.4,1]],props:[['barrel',-5,-2],['scrap',0,4.4],['switch',-6.5,4.2]]},
+  dock:{name:'나루 창고',solids:[[-6.6,-4.6,2,1.4]],walls:[[-2,-5,4.5],[2,1,4.5]],props:[['barrel',-5,3],['barrel',4,-3.5],['scrap',-6,-2]]},
+  furnace:{name:'대장간 화덕',solids:[[-1.5,0,2.6,2.6]],props:[['barrel',-1.5,-3.2],['barrel',-1.5,3.2],['scrap',-6,4],['switch',3,-4]]},
+  slag:{name:'불씨 도랑',solids:[[-6.8,-4.4,1.6,1.6],[-6.8,4.4,1.6,1.6]],belts:[[-1,-1.7,12,1.4,-1],[-1,1.7,12,1.4,1]],props:[['barrel',2,-4.4],['barrel',2,4.4],['scrap',-4,0]]},
+  smelter:{name:'쇠부리 터',solids:[[-3.5,-2.6,4.2,1],[-3.5,2.6,4.2,1],[2,-4.5,1,2.2],[2,4.5,1,2.2]],props:[['barrel',-3.5,0],['scrap',0,-4.4],['switch',0,4.4]]},
+  coils:{name:'석등 마당',solids:[[2.2,0,1.1,1.1],[.6,-2.8,1.1,1.1],[-2.6,-2.8,1.1,1.1],[-4.2,0,1.1,1.1],[-2.6,2.8,1.1,1.1],[.6,2.8,1.1,1.1]],props:[['barrel',-1,0],['scrap',-6.5,-4.5],['switch',-6.5,4.5]]},
+  grid:{name:'솟대 숲',solids:[[-5,-2.4,.9,.9],[-1.5,-2.4,.9,.9],[2,-2.4,.9,.9],[-5,2.4,.9,.9],[-1.5,2.4,.9,.9],[2,2.4,.9,.9]],props:[['barrel',-3.3,0],['barrel',.3,0],['scrap',-6.8,4.6],['switch',4,-4.6]]},
+  relay:{name:'행랑채 담',solids:[[-5,-3,2,1],[-5,3,2,1]],walls:[[-1,-6,4.6],[-1,1.4,4.6]],props:[['barrel',-5,0],['scrap',3,-4.4],['switch',3,4.4]]},
+  pipes:{name:'얼음 도랑',solids:[[-2,-2.4,10,.8],[-2,2.4,10,.8]],props:[['barrel',-2,-4.5],['barrel',-2,4.5],['scrap',-6.8,0],['switch',-1,0]]},
+  icebox:{name:'석빙고',walls:[[-4.5,-4,8],[1,-4,3],[1,1.2,3]],solids:[],props:[['barrel',-2,0],['scrap',-7,-4],['switch',4,4.4]]},
+  vents:{name:'굴뚝 골목',solids:[[-3,0,1.2,1.2]],belts:[[0,-3.6,13,1.6,-1],[0,3.6,13,1.6,1]],props:[['barrel',-6,0],['scrap',1,0],['switch',-6.5,-1.8]]},
+  core:{name:'도깨비 제단',solids:[[-1.5,0,2,2]],walls:[[-4.2,-2,4],[1.2,-2,4]],props:[['barrel',-1.5,-4.4],['barrel',-1.5,4.4],['scrap',-6.8,4.4],['switch',-6.8,-4.4]]},
+  ring:{name:'맴도는 마당',solids:[[-6.6,0,1.2,3]],belts:[[-1,-3,10,1.4,1],[-1,3,10,1.4,-1]],props:[['barrel',-1,0],['scrap',3,0],['switch',-4,0]]},
+  maze:{name:'도깨비불 미로',solids:[[-5,-2,1,4.4],[-2,2,1,4.4],[1.2,-2.4,1,3.6]],props:[['barrel',-3.5,-4],['barrel',-.4,4],['scrap',-6.8,4.6],['switch',3.5,4.2]]},
 };
 // 지역마다 나올 수 있는 모양: 전용 3개 + 공용 2개 (첫 방은 늘 광장, 정예는 기둥 숲, 보스는 광장)
 export const REGION_SHAPES=[['containers','crane','dock','plaza','pillars'],['furnace','slag','smelter','breakwall','cross'],['coils','grid','relay','conveyor','lanes'],['pipes','icebox','vents','conveyor','pillars'],['core','ring','maze','breakwall','cross']];
@@ -79,7 +80,7 @@ export function applyRoomShape(a,key){
   if(!(TEST.calm||!FIELD_GIMMICKS))for(const [x,z,w,d] of thin(S.solids,keep))a.blocks.push({x:x*xs,z:z*zs,y:.8,w:w*xs,h:1.6,d:d*zs,hp:1e9,maxHp:1e9,solid:true,partCount:0,wobble:0,flash:0,color:REGION_WALL[runRegion(a.run)]??0x5a6878,alive:true});
   if(!(TEST.calm||!FIELD_GIMMICKS))for(const [x,z,len] of thin(S.walls||[],keep)){const n=Math.round(len*zs/.95);for(let i=0;i<n;i++)a.blocks.push(prop('wall',x*xs,z*zs+i*.95));}
   const room3d={shape:key,switches:[],belts:[],saws:[],wallSaws:(TEST.calm||!FIELD_GIMMICKS)?placeWallSaws(0,-1,xs,zs):placeWallSaws(a.run.chapter||0,a.run.room||0,xs,zs),sawT:0};
-  const sx=SPAWN_X*xs;
+  const sx=(isRoad(a)?ROAD.start:SPAWN_X)*xs;   // 돌파길: 구간 아래쪽에서 출발
   if(!(TEST.calm||!FIELD_GIMMICKS))for(const [k,x,z] of S.props){let [px,pz]=P([x,z]);if(k==='switch'||k==='barrel')[px,pz]=awayFromSpawn(px,pz,sx);if(k==='switch')room3d.switches.push({x:px,z:pz,cool:1.5});else a.blocks.push(prop(k,px,pz));}
   if(!(TEST.calm||!FIELD_GIMMICKS))for(const [x,z,len,w,dir] of keep<1?[]:S.belts||[])room3d.belts.push({x:x*xs,z:z*zs,len:len*xs,w:w*zs,dir});
   a.run.room3d=room3d;a.run.shape=key;

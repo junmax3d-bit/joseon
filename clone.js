@@ -39,7 +39,8 @@ function spawn(a,p,n){
     a.burst?.(x,z,0x3b4f8f,10);a.effects.push({type:'shockRing',x,z,y:.2,life:.35,max:.35});}
   a.event('cloneSummon','분신술!',{owner:0,x:p.x,y:3,z:p.z});}
 
-export function cloneUpdate(a,dt,lv){
+// shadow: 그림자 검진(진화, evolve.js) — 이만큼의 분신이 사라지지 않고 늘 곁에 있음
+export function cloneUpdate(a,dt,lv,shadow=0){
   a.clones??=[];
   const r=a.run,p=a.fighters[0];
   // 분신이 사라질 때: 먹물로 흩어짐
@@ -47,7 +48,7 @@ export function cloneUpdate(a,dt,lv){
   a.clones=a.clones.filter(c=>!c.gone);
   if(!p)return;
   if(!lv||!r||p.respawn>0||r.phase!=='fight'){if(r&&r.phase!=='fight')for(const c of a.clones)c.life=Math.min(c.life,.01);if(r)r.cloneT=Math.min(r.cloneT??1.5,1.5);trackPlayer(p);return;}
-  r.cloneT=(r.cloneT??1.5)-dt;if(r.cloneT<=0&&!a.clones.length){r.cloneT=CLONE.every;spawn(a,p,lv);}
+  r.cloneT=(r.cloneT??1.5)-dt;if(shadow){for(const c of a.clones){c.life=Math.max(c.life,1);c.shadow=true;}if(r.cloneT<=0&&a.clones.length<shadow){r.cloneT=1;spawn(a,p,shadow-a.clones.length);}}else if(r.cloneT<=0&&!a.clones.length){r.cloneT=CLONE.every;spawn(a,p,lv);}
   // 내가 기술을 쓰는 순간을 알아챔 → 분신도 따라 씀
   const swung=(p.attack||0)>(p._cAtk||0)+.01,dashed=((p.lungeTimer||0)>(p._cLunge||0)+.01)||(p.dashState==='charge'&&p._cDash!=='charge');
   trackPlayer(p);

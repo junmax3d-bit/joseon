@@ -16,11 +16,11 @@ export function drawLantern(r,b){const S=r.sprites;if(!S||!ART.lantern)return fa
  r.draw('gruntShadow',b.x,0,b.z,0,.8,0,0,.4);return S.add(hurt?ART.lanternCrack:ART.lantern,{x:b.x+w,y:0,z:b.z,h:2.6,flash:b.flash>0?.5:0,sx:.5})!==false;}
 
 export const GIMMICKS={
- crusher:{fam:'blade',name:'갑옷 조각',tip:'좀비 대장의 갑옷 조각이 피해를 막아요 · 갑옷부터 깨세요 (칼날 계열이 빨리 깸)'},
- furnace:{fam:'tech',name:'용암 웅덩이',tip:'불 도깨비의 용암이 바닥에 남아요 · 밟지 마세요 (공학 계열이 열을 막음)'},
- volt:{fam:'shot',name:'충전 석등',tip:'석등 2개가 거미 요괴를 지켜요 · 석등부터 베세요 (던지기 계열이 빨리 끊음)'},
- frost:{fam:'boom',name:'얼음 갑옷',tip:'얼음 귀신이 얼음 갑옷을 둘러요 · 폭발로 깨세요 (폭약 계열 유리)'},
- reactor:{fam:'blade',name:'열린 가슴',tip:'도깨비 왕의 가슴이 빛나며 열리면 그때 몰아치세요 · 더 아프게 들어가요 (칼날 계열 유리)'},
+ crusher:{fam:'blade',name:'갑옷 조각',tip:'좀비 대장의 갑옷 조각이 피해를 막아요 · 갑옷부터 깨세요 (검술 계열이 빨리 깸)'},
+ furnace:{fam:'tech',name:'용암 웅덩이',tip:'불 도깨비의 용암이 바닥에 남아요 · 밟지 마세요 (몸놀림 계열이 열을 막음)'},
+ volt:{fam:'shot',name:'충전 석등',tip:'석등 2개가 거미 요괴를 지켜요 · 석등부터 베세요 (활·표창 계열이 빨리 끊음)'},
+ frost:{fam:'boom',name:'얼음 갑옷',tip:'얼음 귀신이 얼음 갑옷을 둘러요 · 폭발로 깨세요 (부적 계열 유리)'},
+ reactor:{fam:'blade',name:'열린 가슴',tip:'도깨비 왕의 가슴이 빛나며 열리면 그때 몰아치세요 · 더 아프게 들어가요 (검술 계열 유리)'},
 };
 const N={
  armor:.2,armorTake:.35,armorBlade:.35,armorOpen:2.5,              // 갑옷: 보스 체력의 20% · 갑옷 있는 동안 보스는 35%만 받음 · 칼날 카드 1장당 갑옷 +35%
@@ -84,7 +84,7 @@ export function coilBreak(a,b){a.burst(b.x,b.z,0x72fbf0,24);a.burst(b.x,b.z,0xff
 // 용암 웅덩이 (boss.js updateWarns: 불 도깨비의 용암 원이 터진 자리)
 export function lavaPool(a,x,z,rad){const G=a.run?.gim;if(!G||G.type!=='furnace')return;G.pools.push({x,z,r:rad*.95,life:N.poolLife,tick:0});if(G.pools.length>N.poolMax)G.pools.shift();}
 function tickPools(a,G,dt){const p=me(a),cut=Math.max(.25,1-N.poolTech*fam(a,'tech'));
- for(const o of G.pools){o.life-=dt;o.tick-=dt;if(o.tick<=0&&p.respawn<=0&&p.y<.5&&Math.hypot(p.x-o.x,p.z-o.z)<o.r){o.tick=N.poolTick;a.damage(p,N.poolDmg*cut,-1,p.x-o.x||.01,p.z-o.z,false,false,'warning');a.event('fuseCue',cut<1?'열 차단':'앗 뜨거!',{owner:0,cue:cut<1?'time':'name',x:p.x,y:2.6,z:p.z});}}
+ for(const o of G.pools){o.life-=dt;o.tick-=dt;if(o.tick<=0&&p.respawn<=0&&p.y<.5&&Math.hypot(p.x-o.x,p.z-o.z)<o.r){o.tick=N.poolTick;a.damage(p,N.poolDmg*cut,-1,p.x-o.x||.01,p.z-o.z,false,false,'warning');a.event('fuseCue',cut<1?'불길을 버텼다!':'앗 뜨거!',{owner:0,cue:cut<1?'time':'name',x:p.x,y:2.6,z:p.z});}}
  G.pools=G.pools.filter(o=>o.life>0);}
 
 // 보스 막대 옆 짧은 상태 글 (game.js)

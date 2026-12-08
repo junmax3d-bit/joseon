@@ -5,6 +5,8 @@ import {TEST} from './test-mode.js';
 // 순서: 이동 → 대시 베기 → 방 깨기 → 카드 고르기 → 문 고르기 → 기운 구슬 → 각성 → 보스
 const KEY='rivet-run-coach-v1';
 const SHOW_MAX=4;   // 말풍선은 길어도 4초 (2026-11-29 글·시간 짧게). 그동안 안 따라 해도 '본 것'으로 치고 사라짐 (카드·문 고르기 말풍선은 고를 때까지)
+// 2026-12-04 사용자 요청: 처음 들어갈 때 뜨는 움직이기·대시 베기·방 깨기 말풍선은 없앰 (카드·동료·유물 안내는 그대로)
+const COACH_OFF=new Set(['move','dash','clear']);
 export const COACH_STEPS=[
   {id:'move',target:'#joystick',title:'움직이기',text:'왼쪽 원을 밀어요',
     when:a=>a.run?.phase==='fight'&&a.run.lessonSeen&&!a.run.lesson,done:(a,s)=>s.moved>.8},   // 싸움 연습 방이 뜰 판이면 겹치지 않게 기다림
@@ -15,9 +17,18 @@ export const COACH_STEPS=[
   {id:'card',target:'#perkPick .perkCards',title:'강화 카드',text:'하나 골라요 · 같은 카드는 별이 올라요',
     when:(a,s)=>s.perkOpen&&s.mode==='perk',done:(a,s)=>!s.perkOpen,place:'over'},
   // 합체·문·길·칼바람 말풍선은 뺌 (2026-11-29 사용자: 설명은 중요한 것만)
+  // 동료 (2026-12-03 사용자 「기능을 유저가 잘 알아보고 쓰게」)
+  {id:'ally',target:'#allyHud',title:'동료가 생겼어요',text:'다음 방에도 따라와요 · 오른쪽 체력이 0이 되면 쓰러져요',
+    when:a=>a.revAllies?.length>0&&a.run?.phase==='fight',done:(a,s)=>s.t>4},
+  {id:'allyCard',target:'#perkPick .perkCards',title:'동료 카드',text:'청록 카드는 데리고 있는 동료를 강하게 해요',
+    when:(a,s)=>s.perkOpen&&s.mode==='perk'&&(a.perkPending||[]).some(k=>String(k).startsWith('ally')),done:(a,s)=>!s.perkOpen,place:'over'},
+  {id:'relic',target:'#perkPick .perkCards',title:'유물',text:'보라 카드는 유물 · 이번 도전 내내 효과가 남아요',
+    when:(a,s)=>s.perkOpen&&s.mode==='perk'&&(a.perkPending||[]).some(k=>String(k).startsWith('relic')),done:(a,s)=>!s.perkOpen,place:'over'},
+  {id:'deal',target:'#perkPick .perkCards',title:'도깨비 거래',text:'－를 내주고 ＋를 받아요 · 싫으면 그냥 지나가요',
+    when:(a,s)=>s.perkOpen&&s.mode==='deal',done:(a,s)=>!s.perkOpen,place:'over'},
   {id:'boss',target:'#bossBar',title:'보스',text:'붉은 곳은 피하고 반격!',
     when:a=>a.fighters?.some(f=>f.boss&&f.respawn<=0),done:(a,s)=>s.t>6},
-];
+].filter(s=>!COACH_OFF.has(s.id));
 
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch{return {};}};
 const store=v=>{try{localStorage.setItem(KEY,JSON.stringify(v));}catch{}};
@@ -30,6 +41,7 @@ export function createRunCoach({root}){if(TEST.quiet)return {tick(){},restart(){
   box.querySelector('.rcOff').onclick=e=>{e.stopPropagation();for(const st of COACH_STEPS)seen[st.id]=1;seen.off=1;store(seen);hide();};
   const reset=()=>{s={moved:0,dashes:0,kills:0,t:0};};reset();
   function hide(){box.hidden=true;box.classList.remove('show');curEl?.classList.remove('coachTarget');cur=curEl=null;}
+  let placedAt=0;
   function place(){
     const el=document.querySelector(cur.target);if(!el||!el.getClientRects().length){box.style.visibility='hidden';return;}
     box.style.visibility='';const r=el.getBoundingClientRect(),R=root.getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight;
@@ -56,7 +68,7 @@ export function createRunCoach({root}){if(TEST.quiet)return {tick(){},restart(){
       s.kills=Math.max(0,(a.horde?.kills||0)-(a.run.start||0)); // 이번 방에서 벤 좀비 (위 막대와 같은 숫자)
       // 방을 넘어가는 문이 닫혀 있는 동안엔 말풍선을 치움 (다 못 본 안내는 다음 방에서 다시)
       const gate=document.getElementById('roomGate');if(gate&&!gate.hidden&&!view.perkOpen){if(cur)hide();return;}
-      if(cur){if(cur.done(a,s)||!s.perkOpen&&s.t>SHOW_MAX){seen[cur.id]=1;store(seen);hide();}else if(view.blocked&&cur.place!=='over')box.style.visibility='hidden';else place();return;}
+      if(cur){if(cur.done(a,s)||!s.perkOpen&&s.t>SHOW_MAX){seen[cur.id]=1;store(seen);hide();}else if(view.blocked&&cur.place!=='over')box.style.visibility='hidden';else{const now=performance.now();if(now-placedAt>250||box.style.visibility==='hidden'){placedAt=now;place();}}return;}/* 2026-12-06 최적화: 말풍선 위치를 매 프레임 재면 화면 배치를 다시 계산함 → 0.25초마다 */
       if(view.blocked&&!view.perkOpen)return;
       const next=COACH_STEPS.find(st=>!seen[st.id]&&st.when(a,s));if(next)show(next);
     },

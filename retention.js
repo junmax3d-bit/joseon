@@ -23,17 +23,37 @@ export function evolutionUnlocks(before,after){return EVOLUTION_LEVELS.slice(1).
 export function offers(profile,stage){const offset=(profile.matches+stage*2)%MODULES.length;return [0,1,3].map(i=>evolvedModule(MODULES[(offset+i)%MODULES.length].id,profile.level));}
 export function equip(options,id,paint='standard'){const m=evolvedModule(id,options.robotLevel||1);return {...options,module:m?.id||'standard',moduleTier:m?.tier||0,paint,wallChain:m?.wallChain||0,finisherRange:m?.finisherRange||0,turretRate:m?.turretRate||.9,craftHeal:m?.craftHeal||0,coreHeal:m?.coreHeal||0,transformShield:m?.transformShield||0,damageReduction:m?.damageReduction||0,shieldInterval:m?.shieldInterval||0,shieldAmount:m?.shieldAmount||0,overhealShield:m?.overhealShield||0,jumpEvade:m?.jumpEvade||0,jumpCooldown:m?.jumpCooldown||0,evadeFinisher:m?.evadeFinisher||0,hp:options.hp+(m?.hp||0),damageBonus:options.damageBonus+(m?.damage||0),speedBonus:options.speedBonus+(m?.speed||0),turretBonus:options.turretBonus+(m?.turret||0),startParts:m?.parts||0,playerCells:3,playerDuration:(m?.duration||8)+(options.petDuration||0),finisherBonus:m?.finisherBonus||0,partHeal:m?.heal||0};}
 export function dayKey(date=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);}
+// 2026-12-06 출시 준비: 오늘의 의뢰를 칼 게임에 맞게 (예전 로봇 경기 의뢰 「KO·상자 던지기」 → 좀비 베기·방 깨기·일필휘지)
+export const QUEST_COIN=100,QUEST_ALL=300;
 export function contracts(profile,date=new Date()){
  const day=dayKey(date),rotation=Math.floor(Date.parse(day+'T00:00:00+09:00')/86400000)%3;
- if(!profile.daily||profile.daily.day!==day)profile.daily={day,progress:[0,0,0],claimed:[false,false,false],complete:false};
- return [{id:'kos',title:'누적 5 KO',goal:5},{id:'matches',title:'경기 2회 완료',goal:2},[{id:'crafts',title:'부적 2회 만들기',goal:2},{id:'throws',title:'상자 3회 던지기',goal:3},{id:'finishers',title:'강타 3회 적중',goal:3}][rotation]].map((t,i)=>({...t,value:Math.min(t.goal,profile.daily.progress[i]||0),claimed:!!profile.daily.claimed[i]}));
+ if(!profile.daily||profile.daily.day!==day||profile.daily.v!==2)profile.daily={v:2,day,progress:[0,0,0],claimed:[false,false,false],complete:false};/* v2: 예전 로봇 의뢰 진행은 버림 */
+ return [{id:'kills',title:'좀비 150마리 베기',goal:150},{id:'rooms',title:'방 8개 깨기',goal:8},[{id:'ink',title:'일필휘지 5번 긋기',goal:5},{id:'bolts',title:'엽전 1,000닢 줍기',goal:1000},{id:'runs',title:'토벌 2번 떠나기',goal:2}][rotation]].map((t,i)=>({...t,value:Math.min(t.goal,profile.daily.progress[i]||0),claimed:!!profile.daily.claimed[i]}));
 }
+const questAmount=(id,a)=>id==='kills'?(a.horde?.kills||0):id==='rooms'?(a.run?.cleared||0):id==='ink'?(a.metrics?.inkStrokes||0):id==='bolts'?(a.boltsPicked||0):id==='runs'?1:0;
 export function awardLoop(profile,arena,reward,date=new Date()){
  const tasks=contracts(profile,date);let bonus=0,completed=[];
- for(let i=0;i<3;i++){const t=tasks[i],amount=t.id==='matches'?1:t.id==='kos'?arena.fighters[0].score:arena.metrics[t.id]||0;profile.daily.progress[i]=Math.min(t.goal,(profile.daily.progress[i]||0)+amount);if(!profile.daily.claimed[i]&&profile.daily.progress[i]>=t.goal){profile.daily.claimed[i]=true;bonus+=30;completed.push(t.title);}}
- if(profile.daily.claimed.every(Boolean)&&!profile.daily.complete){profile.daily.complete=true;bonus+=30;completed.push('오늘의 의뢰 모두 완료');}
+ if(arena.run)for(let i=0;i<3;i++){const t=tasks[i];profile.daily.progress[i]=Math.min(t.goal,(profile.daily.progress[i]||0)+questAmount(t.id,arena));if(!profile.daily.claimed[i]&&profile.daily.progress[i]>=t.goal){profile.daily.claimed[i]=true;bonus+=QUEST_COIN;completed.push(t.title);}}
+ if(profile.daily.claimed.every(Boolean)&&!profile.daily.complete){profile.daily.complete=true;bonus+=QUEST_ALL;completed.push('오늘의 의뢰 모두 완료');}
  let mastery=null;const module=MODULES.find(m=>m.id===arena.options.module);
  if(module&&reward.passed){const previous=profile.mastery[module.id]||0;profile.mastery[module.id]=Math.min(3,previous+1);mastery={name:module.name,value:profile.mastery[module.id],unlocked:previous<3&&profile.mastery[module.id]===3};if(mastery.unlocked)bonus+=40;}
  profile.coins+=bonus;return {bonus,completed,mastery};
 }
+// ── 출석 보상 (2026-12-06 출시 준비): 하루 한 번, 7일을 돌면 다시 1일. 빠진 날이 있어도 벌 없이 이어서 받음
+// 보상: coins 엽전 · chest 상자 등급(0 나무 · 1 청동 · 2 황금, gear.js openChests)
+export const ATTEND=[{coins:300},{coins:400},{chest:0},{coins:600},{chest:1},{coins:800},{chest:2,coins:500}];
+export const attendReady=(p,date=new Date())=>(p.attend?.day||'')!==dayKey(date);
+export const attendIndex=p=>(p.attend?.n||0)%ATTEND.length;   // 다음에 받을 칸 (0~6)
+export function claimAttend(p,date=new Date()){if(!attendReady(p,date))return null;const i=attendIndex(p),r=ATTEND[i];p.attend={day:dayKey(date),n:(p.attend?.n||0)+1};return {...r,day:i+1};}
+export function cleanAttend(a){const n=Number.isInteger(a?.n)?Math.max(0,Math.min(100000,a.n)):0,day=typeof a?.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(a.day)?a.day:'';return {day,n};}
+// ── 우편함 (2026-12-06 출시 준비): 서버가 없어 업데이트에 편지를 넣어 보냄. 한 번 받은 편지 id는 p.mail에 남음
+// 새 선물을 보내려면 아래에 {id,title,body,coins,chest,from,until} 한 줄 추가 → 빌드 (id는 절대 바꾸지 말 것)
+export const MAIL=[
+ {id:'welcome',title:'검객님, 어서 오세요!',body:'좀비 떼가 조선을 덮쳤어요. 이 엽전과 상자로 칼을 벼리고 길을 떠나세요.',coins:500,chest:0},
+ {id:'launch',title:'출시 기념 선물',body:'조선 검객 vs 좀비를 찾아 주셔서 고마워요. 작은 선물을 보내요.',coins:1000,chest:1,until:'2027-03-31'},
+];
+const mailLive=(m,date)=>{const d=dayKey(date);return (!m.from||d>=m.from)&&(!m.until||d<=m.until);};
+export function mailbox(p,date=new Date()){const got=p.mail||[];return MAIL.filter(m=>mailLive(m,date)&&!got.includes(m.id));}
+export function claimMail(p,id,date=new Date()){const m=mailbox(p,date).find(x=>x.id===id);if(!m)return null;p.mail=[...(p.mail||[]),m.id];return m;}
+export const cleanMail=m=>Array.isArray(m)?[...new Set(m.filter(x=>typeof x==='string'&&x.length<40))].slice(-200):[];
 export const painted=profile=>MODULES.filter(m=>(profile.mastery[m.id]||0)>=3);

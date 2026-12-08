@@ -106,11 +106,14 @@ function idlePose(t) {
 }
 
 // 걷기·뛰기: 한 걸음 주기 p(0~1). 다리 앞뒤, 반대 팔, 몸 오르내림, 띠는 늦게 따라옴
+// 2026-12-04 발 미끄러짐 고침 (사용자 요청: 주인공 속도 +20%, 발 안 미끄러지게): 예전엔 다리를 ±30°만 흔드는데 한 걸음 주기를 1.7로 잡아
+//   땅을 딛는 발이 몸보다 덜 움직여(발 0.5~0.65, 몸 0.85) 앞으로 스르륵 밀렸음 → 다리 ±40°, 주기는 발이 땅에서 움직이는 거리에 맞춤
+export const LEG_SWING = 40, HERO_STRIDE = 1.45;
 function walkPose(p, t) {
   const w = p * Math.PI * 2, s = Math.sin(w), c = Math.cos(w);
   const lag = Math.sin(w - 1.1);
   return {
-    legF: -30 * s, legB: 30 * s,
+    legF: -LEG_SWING * s, legB: LEG_SWING * s,
     ry: Math.abs(c) * 9 - 2, rsy: 1 - Math.abs(s) * .025 + Math.abs(c) * .015,
     ra: 4, torso: 5 + c * 2.5 * Math.sign(s || 1) * .5, head: -3 - Math.abs(c) * 2,
     armF_up: 16 + 9 * s, armF_lo: -12 - 4 * Math.max(0, -s), sword: 34 + 4 * lag,   // 칼은 낮게 뒤로 끌 듯 들고 뜀
@@ -121,7 +124,7 @@ function walkPose(p, t) {
 
 export function heroPose(f, t, moving) {
   const step = moving && f.gaitMoving;
-  const p = ((f.walkDistance || 0) / 1.7) % 1;
+  const p = ((f.walkDistance || 0) / HERO_STRIDE) % 1;
   let base = step ? walkPose(p, t) : idlePose(t);
   // 다리 들기 (걸을 때 앞으로 가는 발을 살짝 들어 올림)
   const w = p * Math.PI * 2;
@@ -149,6 +152,8 @@ export function heroPose(f, t, moving) {
     pose = mix(base, SLASH[combo].ready, .8);
   }
 
+  const bow = f.bowOn && !f.swordOn && !(f.dashState || f.lungeTimer > 0 || f.attack > 0 || f.windup > 0);
+  if (bow) pose = bowPose(f, pose, t);
   // 맞음: 뒤로 젖혀지며 납작 → 탄력 있게 돌아옴
   const hit = clamp01((f.flash || 0) * 4);
   if (hit > 0) {
@@ -160,7 +165,38 @@ export function heroPose(f, t, moving) {
   const P = toPose(pose, lift);
   // 각성: 칼이 커짐 (칼자루를 축으로)
   if (f.robot > 0) { const k = OVER_SWORD * (f._overPop ? 1 + f._overPop * .4 : 1); P.sword = { ...(P.sword || { a: 0 }), sx: k, sy: k }; }
+  if (f.bowOn) gearPose(f, P, bow);
   return P;
+}
+
+// ── 활 (멀면 활 · 가까우면 칼, shots.js bowTick) ──
+// 활은 앞팔(armF_lo) 손에, 칼은 등 칼집에. 겨눌 때 앞팔을 목표 쪽(화면에서 위아래 기울기 f._bowE)으로 들고 뒷손으로 시위를 당김.
+// 활·칼집 조각은 sprite-actors.js 의 GEAR 뼈대가 같은 자세(P)를 읽어서 그림 (bowP·bow0~2·arrow·sheath…)
+export const BOW_POSE = { size: .78, lowArm: -10, lowLo: -20, bowLow: -75, eLo: -55, eHi: 58, back: 20, backLo: -60, raise: 14, recoil: .16,
+  order: ['legB', 'legF', 'skirt', 'torso', 'sash', 'head', 'armB_up', 'armB_lo', 'armF_up', 'armF_lo'] };
+function bowPose(f, base, t) {
+  const B = BOW_POSE, dt = Math.max(0, Math.min(.1, t - (f._bowClock ?? t))); f._bowClock = t;
+  const want = f.bowAim ? 1 : 0;
+  f._bowRaise = (f._bowRaise ?? 0) + (want - (f._bowRaise ?? 0)) * Math.min(1, dt * B.raise);
+  const k = f._bowRaise, e = Math.max(B.eLo, Math.min(B.eHi, f._bowE || 0)), rel = clamp01((f.bowRel || 0) / B.recoil);
+  const low = { ...base, armF_up: (base.armF_up || 0) * .5 + B.lowArm, armF_lo: B.lowLo };
+  const aim = { ...base, torso: -4, head: -3, ra: -2, armF_up: -90 - e + 6 * rel, armF_lo: 0, armB_up: -90 - e + B.back + 28 * rel, armB_lo: B.backLo + 20 * rel,
+    sash: (base.sash || 0) + 6 };
+  return mix(low, aim, smooth(k));
+}
+function gearPose(f, P, bow) {
+  const B = BOW_POSE, k = smooth(f._bowRaise || 0);
+  const drawing = bow && f.bowAim && !(f.bowCool > 0) && !(f.bowRel > 0);
+  const dk = drawing ? clamp01((f.bowT || 0) / (f.bowNeed || .3)) : 0;
+  const frame = dk < .12 ? 0 : dk < .55 ? 1 : 2;
+  P.bowP = { a: (B.bowLow + (0 - B.bowLow) * k) * D, sx: B.size, sy: B.size };   // 활 크기 (2026-12-04: 너무 큼 → .78)
+  for (let i = 0; i < 3; i++) P['bow' + i] = { a: 0, hide: !bow || i !== frame };
+  P.arrow = { a: 0, y: frame * .5 * (f._gearPull || 0), hide: !drawing || k < .5 };
+  P.sheathFull = { a: -30 * D, hide: !bow };
+  P.sheathEmpty = { a: -30 * D, hide: bow };
+  P.bowBack = { a: -110 * D, sx: B.size, sy: B.size, hide: bow };
+  P.sword = { ...(P.sword || { a: 0 }), hide: bow };
+  if (bow && k > .3) P.order = B.order;
 }
 
 // ── 좀비 ───────────────────────────────────────────────────────
@@ -184,7 +220,11 @@ export function zombiePose(g, t, base = {}) {
     const b = Math.sin(t * 1.8 + id);
     p = mix({ ...p, legF: 0, legB: 0, ry: 0, ra: 3 + b * 2, head: 5 + Math.sin(t * 1.1 + id) * 8, armF: b * 4, armB: b * 4 + 3, rsy: 1 + b * .01, rags: 0 }, p, wk);
   }
-  if (g.landed === false && g.riseK !== undefined) { // 땅에서 기어 나옴: 두 팔을 번갈아 위로 허우적, 몸은 좌우로 비틀
+  if (g.jump) { // 지붕에서 뛰어내림: 웅크림 → 공중에서 두 팔 번쩍·다리 접기 (horde.js dropTick)
+    const J = g.jump, air = J.t > J.wait;
+    p = air ? { ...p, armF: -140, armB: -125, legF: -30, legB: 32, torso: -8, head: -12, rsy: 1.05, rsx: .96 }
+            : { ...p, armF: 40, armB: 35, torso: 22, head: 10, legF: -22, legB: 24, rsy: .86, rsx: 1.1 };
+  } else if (g.landed === false && g.riseK !== undefined) { // 땅에서 기어 나옴: 두 팔을 번갈아 위로 허우적, 몸은 좌우로 비틀
     const k = g.riseK, claw = Math.sin(t * 11 + id), e = 1 - k;
     p = { ...p, armF: -120 * e - 20 + claw * 28 * e, armB: -105 * e - 10 - claw * 28 * e, head: -10 * e + Math.sin(t * 7 + id) * 10,
       torso: 14 * e + claw * 5, ra: Math.sin(t * 6 + id) * 9 * e, legF: 0, legB: 0, rsy: 1 + .04 * Math.sin(t * 11 + id) };
@@ -217,8 +257,8 @@ export function zombiePose(g, t, base = {}) {
   }
   // ── 종류마다 몸짓 (그림: 08_좀비_종류). 들고 있는 물건(item)은 팔을 따라 움직임
   const ex = {};
-  if (g.kind === 'shooter') {
-    if (g.aim > 0) { const k = outCubic(clamp01(1 - g.aim / .65)); p = mix(p, { ...p, armF: -125, torso: -10, head: -6, ra: -6, legF: 10, legB: -8 }, k); }
+  if (g.kind === 'shooter' || g.kind === 'firepot' || g.kind === 'spitter' || g.kind === 'archer') {   // 불항아리 좀비도 같은 던지기 몸짓 (임시로 돌팔매 몸 씀)
+    if (g.aim > 0) { const k = outCubic(clamp01(1 - g.aim / (g.kind === 'firepot' ? .55 : g.kind === 'spitter' ? .6 : g.kind === 'archer' ? .8 : .65))); p = mix(p, { ...p, armF: -125, torso: -10, head: -6, ra: -6, legF: 10, legB: -8 }, k); }
     else if (g.cool > 1.7) { const k = clamp01((g.cool - 1.7) / .5); p = mix(p, { ...p, armF: 70, torso: 14, head: 6, ra: 8 }, k); }   // 던진 뒤 팔이 앞으로
     if (!(g.aim > 0) && g.cool > 1.1) ex.item = { hide: true };                 // 던진 돌은 손에서 사라졌다가 다시 쥠
   } else if (g.kind === 'netter') {

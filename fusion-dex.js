@@ -1,13 +1,14 @@
 // 합체 도감: 도전에서 한 번이라도 고른 합체 카드를 기기에 모아 둔다.
-// - 처음 찾은 합체마다 엽전 DEX_REWARD.first, 12장을 다 모으면 한 번 DEX_REWARD.all
+// - 처음 찾은 합체마다 엽전 DEX_REWARD.first, 도감을 다 모으면 한 번 DEX_REWARD.all
 // - 저장 칸: profile.fusionDex (찾은 id 목록), profile.dexDone (다 모은 보상 받음)
 // - 이 파일은 아무것도 import 하지 않는다 (progression.js ↔ run-cards.js 순환을 피하려고).
 //   그래서 합체 id 목록을 여기에 따로 적고, 시험(tests/fusion-dex.mjs)이 run-cards.js FUSIONS와 같은지 확인한다.
 
-export const DEX_IDS=['sawDash','missileTurret','regenArmor','crossWave','missileStorm','reactorHeart','executeHit','galeDash','netRipper','jackpot','overScatter','shockArmor'];
+export const DEX_IDS=['fireArrow','thunderArrow','arrowRain','shurikenStorm','sawDash','regenArmor','crossWave','executeHit','galeDash','netRipper','shockArmor'];   // 2026-12-06 불타는 기운(reactorHeart)은 토벌에 각성이 없어 못 만듦 → 도감에서 뺌 (11칸)
+// 2026-12-06 총 합체(미사일 장승·미사일 폭풍·잭팟·각성 폭죽)는 총을 빼서 못 얻음 → 도감에서 뺌, 활·표창 합체 4장 넣음
 export const DEX_REWARD={first:60,all:500};
 // 단계 보상: 도감 n장을 채우면 한 번씩 (12장 = 예전 '다 모으면 500'과 같음)
-export const DEX_MILES=[{n:3,coins:150},{n:6,coins:250},{n:9,coins:350},{n:12,coins:DEX_REWARD.all}];
+export const DEX_MILES=[{n:3,coins:150},{n:6,coins:250},{n:9,coins:350},{n:DEX_IDS.length,coins:DEX_REWARD.all}];
 export const nextMile=p=>DEX_MILES.find(m=>!(p.dexMiles||[]).includes(m.n))||null;
 
 // 저장된 값 정리 (모르는 id·중복은 버림, 예전 저장엔 칸이 없으니 빈 목록)

@@ -21,6 +21,7 @@ const LINES = {
   angry: ['그만해!!', '흥! 삐졌어!', '엄마한테 이를 거야!'],
 };
 // 2026-11-30 너무 많이 나온다는 의견 → 플레이어 행동이 있을 때만, 한 번에 조금씩
+export const QUIET_ZOMBIE_TALK = true;   // 2026-12-05 사용자 「좀비들 말풍선 다 빼」: say()가 아무것도 안 띄움 (엉뚱한 행동·찌르기 반응 동작은 그대로)
 const MAX_BUBBLES = 2, BUBBLE_T = 1.6, GAP = 4;   // 한 화면 최대 2개, 저절로 나오는 말은 4초에 한 번까지
 
 export function createZombieAntics(app, opts = {}) {
@@ -35,7 +36,7 @@ export function createZombieAntics(app, opts = {}) {
 
   // 말풍선: 좀비를 따라다님 (좀비 없으면 그 자리에)
   function say(g, text, kind = '', force = false, pos = null) {
-    if (!text || !on()) return;
+    if (QUIET_ZOMBIE_TALK || !text || !on()) return;   // 2026-12-05 사용자 「좀비 말풍선 다 빼」
     const now = performance.now() / 1000;
     if (!force && now < quietUntil) return;
     quietUntil = now + GAP;
@@ -95,7 +96,18 @@ export function createZombieAntics(app, opts = {}) {
     el.style.left = x + 'px'; el.style.top = y + 'px'; layer.appendChild(el); setTimeout(() => el.remove(), 500);
   }
 
+  // 2026-12-06 사용자 「구출하면 말풍선으로 뭔가 있어야」: 우리에서 구한 사람이 머리 위 말풍선으로 한마디 (좀비 말풍선 끔과 따로, 늘 나옴)
+  const RESCUE_LINES = { guard: ['살았다! 나리, 같이 싸우겠소!', '고맙소! 이 몽둥이로 갚으리다!'], mom: ['고마워요! 주먹밥 드세요', '살았네… 이거라도 드세요!'], kid: ['고마워요! 엽전 가져가요', '무서웠어요… 이거 드릴게요!'],
+    healer: ['고마워요! 다치면 제가 고칠게요', '살았어요! 약초는 맡겨요'], hunter: ['빚졌소! 활은 내가 맡지', '고맙소! 같이 사냥합시다'], officer: ['구해 줘서 고맙소! 내가 막겠소', '고맙소! 방패는 내게 맡기시오'],
+    shaman: ['고마워요! 액운은 내가 쫓을게요', '살았다! 굿 한판 해 드리지'], monk: ['나무아미타불… 고맙소', '은혜는 주먹으로 갚겠소'] };
+  function rescueSay(e, a) {
+    const L = RESCUE_LINES[e.who] || ['살았다! 고마워요!'], al = (a.revAllies || []).filter(x => x.who === e.who && !x.gone).pop();
+    if (bubbles.length >= MAX_BUBBLES) { const o = bubbles.shift(); o.el.remove(); }
+    const el = document.createElement('div'); el.className = 'zSay rescue'; el.textContent = R(L); layer.appendChild(el);
+    bubbles.push({ g: al || null, el, t: 2.6, x: al?.x ?? e.x, z: al?.z ?? e.z });
+  }
   function event(e, a) {
+    if (e.type === 'rescue' && a?.run) { rescueSay(e, a); return; }
     if (!a?.horde || !on()) return;
     // 세게 벤 때(강타·치명타)만 가끔 "아야!", 쓰러질 때도 가끔 (둘 다 4초 간격 지킴)
     if (e.type === 'gruntDamage' && (e.heavy || e.crit) && Math.random() < .25) { const g = near(a, e.x, e.z, 1.5); if (g) say(g, R(LINES.hit), 'hurt'); }

@@ -111,7 +111,7 @@ export function drawJangseung(r, a) {
     const up = t.wind > 0 ? 1 - t.wind / .6 : 0, sq = t.slam > 0 ? t.slam / .3 : 0;
     const hs = 1 + up * .2 - sq * .25, ws = 1 - up * .08 + sq * .22;
     if (t.runTurret && born >= 1) drawBeads(r, S, t);
-    S.add(id, { x: t.x + shake, y: up * .35, z: t.z, h: JANG.h * 1.1 * born * hs, sx: ws / hs });   // 정사각 그림이라 조금 크게
+    S.add(id, { x: t.x + shake, y: up * .35, z: t.z, h: JANG.h * 1.1 * born * hs * (t.giant ? 2.6 : 1), sx: ws / hs });   // giant: 천하대장군(진화, evolve.js)   // 정사각 그림이라 조금 크게
   }
 }
 

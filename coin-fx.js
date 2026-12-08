@@ -71,3 +71,13 @@ export function drawCoins(r, list, clock) {
   }
   return true;
 }
+
+// 기운 구슬 (run.js dropRunCore): 2026-12-06 사용자 「캐릭터 머리에 사각 큐브 박스가 떠 있음」 — 옛 로봇 시절 네모 3D 상자('core' 메시) 대신 둥근 빛 구슬
+// 납작한 단색 + 남색 외곽선 + 흰 반짝임 (조선 검객 UI 규칙)
+defineSprite('runCoreOrb', () => { const n = 128, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), m = n / 2;
+  g.fillStyle = '#1b1820'; g.beginPath(); g.arc(m, m, n * .44, 0, 7); g.fill();
+  g.fillStyle = '#3fd4ff'; g.beginPath(); g.arc(m, m, n * .37, 0, 7); g.fill();
+  g.fillStyle = '#1a9fd6'; g.beginPath(); g.arc(m, m + n * .05, n * .37, .15, Math.PI - .15); g.fill();
+  g.fillStyle = '#ffd24a'; g.beginPath(); g.arc(m, m, n * .14, 0, 7); g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.ellipse(m - n * .13, m - n * .16, n * .09, n * .05, -.6, 0, 7); g.fill();
+  return c; });

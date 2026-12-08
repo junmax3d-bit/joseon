@@ -3,6 +3,8 @@
 import {UPGRADES,upgradeCost,buyUpgrade} from './progression.js';
 import {runOptions} from './run-meta.js';
 import {CHAPTERS} from './chapters.js';
+import {openChests,itemName,BAG_MAX} from './gear.js';
+import {CHESTS,chestImg} from './chests.js';
 import {playerPower,powerAfter} from './power.js';
 
 // 강화마다 지금 능력치 (runOptions 기준, 검객·펫 포함)
@@ -24,11 +26,23 @@ export function upgradePanel(p,{ready=[]}={}){
 <p class="upStat">${u.stat} <em>${now}</em>${max?'':` <i aria-hidden="true">▸</i> <strong>${now+u.per}</strong>`}</p>
 <div class="upBar"><i style="width:${lv/u.max*100}%"></i></div>
 <small>${max?'최대 강화 완료':`전투력 +${gain}`}</small></div>
-<button data-upgrade="${k}" ${max||p.coins<cost?'aria-disabled="true"':''}>${max?'<b>최대</b>':`<i class="upBolt" aria-hidden="true"></i><b>${cost}</b>`}</button></article>`;}).join('')}</div>`;
+<button data-upgrade="${k}" ${max||p.coins<cost?'aria-disabled="true"':''}>${max?'<b>최대</b>':`<i class="upBolt" aria-hidden="true"></i><b>${cost}</b>`}</button></article>`;}).join('')}</div>${chestShop(p)}`;
 }
+
+// ── 장비 상자 사기 (2026-12-06 「쓸 곳 만들어」): 강화를 다 찍으면(시뮬 약 16판) 한 판 1만 닢 넘게 벌어도 쓸 곳이 없었음
+//    상자 → 장비 → 같은 것 3개 합치면 한 등급 위. 높은 등급일수록 많이 모아야 해서 엽전이 끝없이 쓰임
+export const CHEST_PRICE=[1500,4000,12000];
+function chestShop(p){if(!(p.chapter?.clears?.[0]>0))return '';/* 1장 보스를 깬 뒤에 열림 (처음엔 강화부터) */const room=BAG_MAX-(p.gear?.bag?.length||0);
+  return `<section class="chestShop"><h4>장비 상자 사기</h4><p>장비는 같은 것 3개를 합치면 한 등급 올라가요 · 보따리 남은 칸 ${room}</p><div class="chestBuy">${CHESTS.map((c,t)=>`<button data-buy-chest="${t}" ${p.coins<CHEST_PRICE[t]||room<c.items?'aria-disabled="true"':''}><img src="${chestImg(t)}" alt=""><b>${c.name}</b><small>장비 ${c.items}개</small><span><i class="upBolt" aria-hidden="true"></i>${CHEST_PRICE[t].toLocaleString()}</span></button>`).join('')}</div></section>`;}
+export function buyChest(p,t,rnd=Math.random){const C=CHESTS[t],price=CHEST_PRICE[t];if(!C||p.coins<price||BAG_MAX-(p.gear?.bag?.length||0)<C.items)return null;p.coins-=price;return openChests(p,[t],p.chapter?.open||0,rnd)[0];}
 
 // 강화 버튼 연결. refresh() 뒤 새로 그려진 줄에 연출을 붙인다
 export function bindUpgrades(p,{save,refresh,feedback,locked,play,fx}){
+  document.querySelectorAll('[data-buy-chest]').forEach(b=>b.onclick=()=>{const t=+b.dataset.buyChest,C=CHESTS[t],price=CHEST_PRICE[t];
+    if(BAG_MAX-(p.gear?.bag?.length||0)<C.items){locked(b,'보따리가 가득 찼어요 · 검객 칸에서 팔거나 합쳐 주세요');return;}
+    if(p.coins<price){locked(b,`엽전이 ${(price-p.coins).toLocaleString()}개 부족해요`);return;}
+    const got=buyChest(p,t);if(!got)return;save();refresh();play?.();
+    feedback(`${C.name}: ${got.items.map(itemName).join(' · ')} (검객 칸 보따리)`,`[data-buy-chest="${t}"]`);});
   document.querySelectorAll('[data-upgrade]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.upgrade,u=UPGRADES[k];
     if(p.upgrades[k]>=u.max){feedback('이미 최대 단계예요',null,'info');return;}

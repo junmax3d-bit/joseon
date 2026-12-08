@@ -8,7 +8,7 @@ import {chapterOf} from './chapters.js';
 import {gimmickTick,lavaPool} from './boss-gimmicks.js';
 import {SHOT_LOOK} from './boss-shots.js';
 export const BOSS_MOVES={
- ring:{name:'탄막 링',tip:'보스 탄막 — 총알 사이 빈틈으로 빠져나가요!'},
+ ring:{name:'탄막 링',tip:'도깨비불 세례 — 불 사이 빈틈으로 빠져나가요!'},
  fan:{name:'부채꼴 던지기',tip:'부채꼴 던지기 — 빨간 선이 뜨면 옆으로 크게!',aim:.8,volleys:3,gap:.45,count:5,rageCount:7,spread:.9,shot:{speed:5.2,dmg:11,r:.34}},
  dash:{name:'돌진',tip:'보스 돌진 — 피하면 벽에 박고 빈틈!',windup:1,rageWindup:.7,speed:13,time:.75,dmg:22,stun:1.9},
  mortar:{name:'폭격',tip:'폭격 — 빨간 원이 차오르기 전에 밖으로!',count:5,fuse:1.2,r:1.4,dmg:15,spread:3},
@@ -32,7 +32,7 @@ export const BOSS_TYPES={
   tips:{lava:'불길 뿌리기 — 불이 바닥에 남아요. 타지 않은 곳으로!',ring:'도깨비불 고리 — 불 사이 빈틈으로 빠져나가요!',fan:'도깨비불 던지기 — 빨간 선이 뜨면 옆으로!'}},
  volt:{name:'거미 요괴',shot:'web',moves:['fan','zap','ring','zap','summon'],
   names:{fan:'거미줄 쏘기',ring:'거미줄 퍼뜨리기',zap:'독침 비',summon:'새끼 거미'},
-  tips:{fan:'거미줄 쏘기 — 맞으면 느려져요! 회피로 빠져나가요',ring:'거미줄 퍼뜨리기 — 빈틈으로! 맞으면 느려져요',zap:'독침 비 — 따라와요. 멈추지 말고 움직여요!'}},
+  tips:{fan:'거미줄 쏘기 — 맞으면 느려져요! 옆으로 비켜요',ring:'거미줄 퍼뜨리기 — 빈틈으로! 맞으면 느려져요',zap:'독침 비 — 따라와요. 멈추지 말고 움직여요!'}},
  // 챕터 4·5 보스. scale = 보스 크기 (없으면 1.35)
  frost:{name:'얼음 귀신',shot:'ice',moves:['ring','fan','zap','mortar','summon'],
   names:{ring:'고드름 고리',fan:'고드름 던지기',zap:'얼음 기둥',mortar:'우박',dash:'미끄러지기'},
@@ -48,7 +48,7 @@ const moveTip=(e,k)=>typeOf(e).tips?.[k]||BOSS_MOVES[k].tip;
 const shotOf=(e,S)=>{const look=typeOf(e).shot||'rock';return {...S,look,slow:SHOT_LOOK[look]?.slow||0};};
 export const BOSS_GAP=2,BOSS_RAGE_GAP=1.1,BOSS_CHAIN_GAP=.35;
 // 챕터 표(chapters.js)의 bossGap·summon. 챕터 없는 판은 1·0
-const bossCh=a=>a.run?.chapter!=null?chapterOf(a.run.chapter):{bossGap:1,summon:0};
+const bossCh=a=>a.run?.chapter!=null?chapterOf(a.run.chapter,a.run.hard):{bossGap:1,summon:0};
 const by=a=>a.fighters.length>1?1:-1;
 const ang=(e,p)=>Math.atan2(p.x-e.x,p.z-e.z);
 const turnTo=(from,to,step)=>{let d=((to-from+Math.PI*3)%(Math.PI*2))-Math.PI;return from+Math.max(-step,Math.min(step,d));};

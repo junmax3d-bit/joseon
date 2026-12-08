@@ -37,3 +37,13 @@ export function artReady(names,maxMs=5000){return Promise.race([Promise.all(name
 // 주막 그림 먼저 → 다 받으면 싸움 그림. (같이 받으면 서로 줄을 서서 주막 그림이 늦어짐)
 let warming=null;
 export function warmHubArt(){return warming??=artReady(HUB_ART,15000).then(()=>artReady(BATTLE_ART,15000));}
+
+// 2026-12-06 큰 묶음 그림(길바닥 road-art 3072×2752)은 그림 풀기를 다른 스레드에서(createImageBitmap) 한 번만 하고 같이 씀.
+// 예전엔 바닥·성문이 따로 받아 판 시작 순간 화면 줄에서 두 번 풀어 0.4초 멈췄음
+const bitmaps=new Map();
+export function bitmapOf(url){
+  const key=typeof location!=='undefined'?new URL(url,location.href).href:url;
+  if(!bitmaps.has(key)){const viaImg=()=>new Promise((ok,no)=>{const img=new Image();img.onload=()=>ok(img);img.onerror=no;img.src=url;});
+    const p=typeof createImageBitmap==='function'&&typeof fetch==='function'?fetch(url).then(r=>{if(!r.ok)throw Error(url);return r.blob();}).then(b=>createImageBitmap(b,{premultiplyAlpha:'none'})).catch(viaImg):viaImg();
+    p.catch(()=>bitmaps.delete(key));bitmaps.set(key,p);}
+  return bitmaps.get(key);}

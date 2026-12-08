@@ -16,7 +16,7 @@ export const CHESTS = [
 ];
 export const ELITE_CHANCE = .01;      // 특수 좀비가 나무 상자를 떨어뜨릴 확률
 export const ROOM_EVERY = 3;          // 방 n개마다 나무 상자
-const PICK_R = 1.3, VANISH_T = .4;   // 줍는 거리 · 사라지는 시간
+const PICK_R = 1.3, VANISH_T = .4, AUTO_T = 1.4;   // 줍는 거리 · 사라지는 시간 · 방을 깬 뒤 저절로 날아오기까지(초)
 
 // 바닥에 떨어뜨리기
 export function dropChest(a, x, z, tier) {
@@ -52,7 +52,9 @@ export function updateChests(a, dt) {
     if (p.respawn <= 0 && c.age > .5 && d < PICK_R) collect(a, c);
     else if (p.respawn <= 0 && c.age > .5 && (d < reach || a.lootPull > 0 || (p.coinSweep && a.run.phase === 'loot'))) c.fly = true;
     else if (a.finished && a.run.won) c.fly = true;   // 이겨서 판이 끝남
-    else if (a.run.phase !== 'fight' && a.run.phase !== 'loot') c.vanish = 0;   // 줍기 시간이 지났는데 안 주운 상자
+    // 2026-12-06 사용자 「상자는 보상인데 안 먹으면 못 먹은 줄 앎」: 보상은 절대 안 사라짐 — 방을 깬 뒤 떨어진 상자는 잠깐 보여 주고 저절로 검객에게 날아옴
+    else if (a.run.phase === 'loot' && (c.lootAge = (c.lootAge || 0) + dt) > AUTO_T) c.fly = true;   // 방을 깬 뒤 AUTO_T초
+    else if (a.run.phase !== 'fight' && a.run.phase !== 'loot') c.fly = true;   // 다음 방으로 넘어가도 남은 상자는 받음 (전: 사라짐)
   }
   a.chestDrops = L.filter(c => !c.done);
 }

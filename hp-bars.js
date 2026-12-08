@@ -64,6 +64,13 @@ export function drawGruntBar(r, g, K, dt) {
   bar(r, g.x, (g.y || 0) + BAR.grunt.y * s, g.z, B.w * Math.max(.85, s), B.h, k, trailOf(g, k, dt), special ? 'hpO' : 'hpR', fade);
 }
 
+// 동료(포졸 등) 머리 위 체력바 (2026-12-04 사용자 「오른쪽 창 말고 포졸 머리 위에 HP」): 초록, 30% 이하면 빨강
+export function drawAllyBar(r, al, top, dt) {
+  if (!al || al.gone || !al.maxHp) return;
+  const k = Math.max(0, Math.min(1, al.hp / al.maxHp));
+  bar(r, al.x, top, al.z, .95, .15, k, trailOf(al, k, dt), k <= .3 ? 'hpR' : 'hpG');
+}
+
 // 정예 검객처럼 보스가 아닌 큰 적 (예전엔 리벳 아레나 3D 막대가 세로로 서서 몸에 꽂힌 작대기처럼 보였음)
 export function drawFoeBar(r, f, dt) {
   if (!f || f.respawn > 0 || f.hp <= 0 || f.dropIn > 0) return;

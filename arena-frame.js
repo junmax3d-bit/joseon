@@ -1,4 +1,5 @@
 // 싸움터 둘레 2D 그림 (리벳 아레나의 3D 울타리·공장 소품·회색 땅 대신)
+import { ROAD, roadShift } from './road.js';
 // - 뒤 담장: 맵 위쪽 끝(z = -8)에 길게 세운 담장 그림. 가로로 이어 붙여도 이음새가 없는 띠 그림을 여러 장 나란히
 // - 앞 울타리: 맵 아래쪽 끝(z = +8)에 낮은 울타리 띠 (검객을 가리지 않게 낮게)
 // - 옆 기둥: 맵 왼쪽·오른쪽 끝(x = ±10)에 기둥(소품)을 줄지어 세움
@@ -108,6 +109,58 @@ for (let n = 1; n <= 5; n++) {
 function pick(S, n, part) { const id = `st-${n}-${part}`; if (S.ready(id)) return id; if (SPRITES[id] && !S.tex[id]?.failed) return null;   // 진짜 그림 받는 중이면 임시 그림 안 만듦
   const t = id + '-temp'; return SPRITES[t] && S.ready(t) ? t : null; }
 
+// 돌파길 성문 (road.js): 구간 끝(화면 위) 길을 막는 나무 성문. 닫힘 → 구간을 깨면 부서짐. GPT 그림(34번)이 오기 전 임시 그림
+function tempGate(broken) {
+  return canvas(1024, 512, (g, W, H) => {
+    const wood = '#6b4a2e', dark = '#3e2a1a', roof = '#3a3f4a', iron = '#1d1f26';
+    box(g, 40, 120, 90, 392, dark, 6); box(g, W - 130, 120, 90, 392, dark, 6);            // 양옆 기둥
+    g.fillStyle = roof; g.beginPath(); g.moveTo(0, 150); g.lineTo(90, 40); g.lineTo(W - 90, 40); g.lineTo(W, 150); g.closePath(); g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+    g.lineWidth = 4; for (let i = 0; i < 26; i++) { const x = 70 + i * 34; g.beginPath(); g.moveTo(x, 52); g.lineTo(x - 6, 146); g.stroke(); }
+    const door = (x0, x1, hole) => { for (let x = x0; x < x1; x += 44) { const top = hole ? 170 + ((x * 37) % 90) : 160, bot = hole ? 512 - 150 - ((x * 53) % 120) : 512;
+        if (hole && Math.abs(x + 22 - W / 2) < 150) continue;                             // 가운데가 뚫림
+        box(g, x, top, 44, (hole ? 512 : bot) - top, wood, 4); }
+      if (!hole) { box(g, x0, 220, x1 - x0, 26, iron, 4); box(g, x0, 420, x1 - x0, 26, iron, 4); } };
+    if (!broken) { door(130, W / 2, false); door(W / 2, W - 130, false); box(g, 180, 300, W - 360, 34, '#8a6038', 5);
+      g.fillStyle = '#c8a04a'; for (const x of [W / 2 - 40, W / 2 + 40]) { g.beginPath(); g.arc(x, 360, 18, 0, 7); g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); } }
+    else { door(130, W - 130, true);
+      g.save(); g.translate(260, 330); g.rotate(-.5); box(g, -90, -16, 180, 32, '#8a6038', 5); g.restore();
+      g.save(); g.translate(W - 260, 360); g.rotate(.6); box(g, -90, -16, 180, 32, '#8a6038', 5); g.restore(); }
+  });
+}
+defineSprite('road-gate-closed-temp', () => tempGate(false)); Object.assign(SPRITES['road-gate-closed-temp'], { footY: .99 });
+defineSprite('road-gate-broken-temp', () => tempGate(true)); Object.assign(SPRITES['road-gate-broken-temp'], { footY: .99 });
+// 진짜 그림(GPT 34번)이 assets/stage/road/ 에 들어오면 그걸 씀
+if (ROAD.art) SPRITES['road-gate-closed'] = { file: '../floors/' + ROAD.atlas.file, crop: [2048, 1376, 1024, 512], footY: .8, faces: -1, lazy: true };
+if (ROAD.art) SPRITES['road-gate-broken'] = { file: '../floors/' + ROAD.atlas.file, crop: [2048, 1888, 1024, 512], footY: .8, faces: -1, lazy: true };
+// 지나온 성문을 다시 막은 바리케이드 (2026-12-04 사용자 요청: 지나간 부서진 문은 다시 막혀 못 지나가는 느낌으로)
+// 성문 그림(1024×512, 땅 줄 80%)과 같은 크기 · 가운데 뚫린 곳(가로 약 390~630)을 말뚝·엇댄 널빤지·모래 자루로 막음
+function barricade() {
+  return canvas(1024, 512, (g) => {
+    const base = 410, wood = '#9a6a3e', dark = '#6e4626', rope = '#d9b878';
+    g.lineJoin = 'round';
+    const poly = (pts, fill, lw = 7) => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1)) g.lineTo(q[0], q[1]); g.closePath(); g.fillStyle = fill; g.fill(); g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); };
+    // 뾰족한 말뚝 줄
+    const tops = [205, 182, 214, 176, 198, 186, 210];
+    for (let i = 0; i < tops.length; i++) { const x = 392 + i * 34, t = tops[i]; poly([[x, base], [x, t + 26], [x + 15, t], [x + 30, t + 26], [x + 30, base]], i % 2 ? wood : dark, 6); }
+    // 엇댄 큰 널빤지 두 장 (X)
+    const plank = (x0, y0, x1, y1, w) => { const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy), nx = -dy / l * w / 2, ny = dx / l * w / 2;
+      poly([[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]], '#b07a46', 7);
+      g.fillStyle = '#2a2a30'; for (const k of [.12, .88]) { g.beginPath(); g.arc(x0 + dx * k, y0 + dy * k, 6, 0, 7); g.fill(); } };
+    plank(362, 215, 660, 395, 40); plank(660, 215, 362, 395, 40);
+    plank(350, 292, 674, 300, 34);
+    // 새끼줄로 묶은 매듭
+    g.fillStyle = rope; g.beginPath(); g.ellipse(512, 300, 20, 26, 0, 0, 7); g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
+    // 아래 모래 자루·돌 무더기
+    const bag = (x, y, w, h, c) => { g.beginPath(); g.ellipse(x, y, w, h, 0, 0, 7); g.fillStyle = c; g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); };
+    for (const [x, y, w, c] of [[400, 398, 46, '#c9b48a'], [478, 402, 50, '#bfa97e'], [560, 400, 50, '#c9b48a'], [636, 398, 44, '#bfa97e'], [440, 366, 44, '#d4c096'], [520, 368, 48, '#c9b48a'], [600, 366, 42, '#d4c096']]) bag(x, y, w, 22, c);
+  });
+}
+defineSprite('road-barricade', barricade); Object.assign(SPRITES['road-barricade'], { footY: .8 });
+// 성문이 열리면 주인공 앞에 노란 화살표(▲)를 띄워 위로 가라고 알려 줌
+defineSprite('road-arrow', () => canvas(256, 256, (g) => { g.lineJoin = 'round'; for (const [y, c] of [[150, '#ffd54a'], [70, '#ffe98a']]) { g.beginPath(); g.moveTo(40, y + 60); g.lineTo(128, y - 20); g.lineTo(216, y + 60); g.lineTo(176, y + 60); g.lineTo(128, y + 20); g.lineTo(80, y + 60); g.closePath(); g.fillStyle = c; g.fill(); g.lineWidth = 12; g.strokeStyle = INK; g.stroke(); } }));
+Object.assign(SPRITES['road-arrow'], { footY: .95 });
+const gateId = (S, broken) => { const id = broken ? 'road-gate-broken' : 'road-gate-closed'; return SPRITES[id] && S.ready(id) ? id : S.ready(id + '-temp') ? id + '-temp' : null; };
+
 // bg: 1 = 캐릭터(부위 그림)보다 먼저 그림. 예전엔 담장이 나중에 그려져 위쪽 벽에 붙은 검객 머리를 덮었음 (2026-11-29)
 export function drawArenaFrame(r, arena, theme) {
   const S = r.sprites; if (!S || arena.training) return;
@@ -126,14 +179,29 @@ export function drawArenaFrame(r, arena, theme) {
   const A = STAGE_ART[n] || {};
   const band = (part, H, aspect) => { const id = pick(S, n, part); if (!id) return null; const real = !id.endsWith('-temp');
     return { id, h: real ? H / (A[part] || .5) : H, sx: real ? (A[part + 'Asp'] || 2) : aspect }; };
-  const wall = band('wall', F.wallH, F.wallAspect), wallV = -(halfV + (-F.wallZ - 8) * (rot ? xs : zs));
-  if (wall) { const w = wall.h * wall.sx, k = Math.ceil(reach / w); for (let i = -k; i <= k; i++) S.add(wall.id, { ...at(i * w, wallV), y, h: wall.h, sx: wall.sx, bg: 1 }); }
+  const road = rot && arena.layout?.road, run = arena.run || {}, off = road ? (run.roadOff || 0) : 0, camV = r.cx ?? 0;
+  const roadArt = road && ROAD.floors.includes(n);   // GPT 길바닥이 있으면 길가 집·지붕이 둘레 → 테마 담장·기둥 안 그림 (성문 그림에 양옆 돌담 있음)
+  const wall = band('wall', F.wallH, F.wallAspect), wallV = road ? -(ROAD.gate * xs + ROAD.wallGap) : -(halfV + (-F.wallZ - 8) * (rot ? xs : zs));
+  // 돌파길: 성문이 담장 가운데 칸을 대신함. 지금 구간 위 성문(싸우는 동안 닫힘) + 지나온 성문(부서짐, 아래)
+  const gateW = wall ? wall.h * wall.sx : 8;
+  if (road) { const open = run.phase && run.phase !== 'fight' && run.phase !== 'gap' && run.phase !== 'rest' && run.phase !== 'startShop';
+    const put = (v, broken) => { const id = gateId(S, broken); if (!id) return; const w = id.endsWith('-temp') ? gateW : ROAD.gateW * zs; S.add(id, { ...at(0, v), y, h: w / 2, sx: 2, bg: 1 }); };
+    put(wallV, open); if (!off && arena.run) put(ROAD.start * xs + ROAD.firstBack + ROAD.firstGateGap, false);   /* 첫 구간 뒤 끝: 닫힌 성문(양옆 돌담)으로 막음 */
+    if (off) { const v = wallV + roadShift(arena); put(v, true);
+      /* 지나온 성문: 부서진 자리를 바리케이드로 다시 막음. 막 지나간 때(run.barAt)는 위에서 쿵 떨어지듯 */
+      if (S.ready('road-barricade')) { const gw = ROAD.gateW * zs, k = Math.min(1, Math.max(0, (performance.now() - (run.barAt || 0)) / 380)), drop = (1 - k * k) * 3.2;
+        S.add('road-barricade', { ...at(0, v + .05), y: y + drop, h: gw / 2, sx: 2, bg: 1, alpha: Math.min(1, k * 3) }); } }
+    const p = arena.fighters?.[0];
+    if (run.phase === 'march' && p && S.ready('road-arrow')) { const t = (performance.now() / 1000) % 1; for (let k = 0; k < 3; k++) { const v = p.x - 2.6 - (k + t) * 2.4; if (v > wallV + 1) S.add('road-arrow', { x: v, z: 0, y: .2, h: 1.2, sx: 1, bg: 1 }); } }
+    if (off && wall && !roadArt) { const v = wallV + roadShift(arena), w = gateW, k = Math.ceil(reach / w); for (let i = -k; i <= k; i++) if (i) S.add(wall.id, { ...at(i * w, v), y, h: wall.h, sx: wall.sx, bg: 1 }); } }
+  if (wall && !roadArt) { const w = wall.h * wall.sx, k = Math.ceil(reach / w); for (let i = -k; i <= k; i++) { if (road && !i) continue; S.add(wall.id, { ...at(i * w, wallV), y, h: wall.h, sx: wall.sx, bg: 1 }); } }
   // 앞 울타리
   const fence = band('fence', F.fenceH, F.fenceAspect), fenceV = halfV + (F.fenceZ - 8) * (rot ? xs : zs);
-  if (fence) { const w = fence.h * fence.sx, k = Math.ceil(reach / w); for (let i = -k; i <= k; i++) { const u = i * w; if (!rot && inGap(u)) continue; S.add(fence.id, { ...at(u, fenceV), y, h: fence.h, sx: fence.sx, bg: 1 }); } }
+  if (fence && !road) { const w = fence.h * fence.sx, k = Math.ceil(reach / w); for (let i = -k; i <= k; i++) { const u = i * w; if (!rot && inGap(u)) continue; S.add(fence.id, { ...at(u, fenceV), y, h: fence.h, sx: fence.sx, bg: 1 }); } }
   // 옆 기둥 (화면 좌우 끝)
   const post = pick(S, n, 'post'), postU = rot ? F.postInRot * zs : halfU + (F.postX - 10) * xs;   // 세로 화면은 좌우 끝이 화면 밖이라 안쪽으로 당김
-  if (post) for (const sx of [-1, 1]) for (let v = -halfV; v <= halfV + .01; v += F.postGap) S.add(post, { ...at(sx * postU, v), y, h: F.postH, sx: .5, facing: sx, bg: 1 });
+  if (post && road && !roadArt) { const g = F.postGap, v0 = Math.ceil((camV - 28 + off) / g) * g - off; for (const sx of [-1, 1]) for (let v = v0; v <= camV + 28; v += g) S.add(post, { ...at(sx * postU, v), y, h: F.postH, sx: .5, facing: sx, bg: 1 }); }
+  else if (post) for (const sx of [-1, 1]) for (let v = -halfV; v <= halfV + .01; v += F.postGap) S.add(post, { ...at(sx * postU, v), y, h: F.postH, sx: .5, facing: sx, bg: 1 });
   // 바깥 소품: 화면 기준 비율 자리 (가로 화면 10×8 기준 숫자를 지금 화면 크기에 맞춤)
   for (const [px, pz, k, flip] of F.props) {
     const id = `st-${n}-prop${k + 1}`; if (!S.ready(id)) continue;
@@ -141,7 +209,7 @@ export function drawArenaFrame(r, arena, theme) {
     if (rot) continue;   // 세로 화면은 아래 topDeco·bottomDeco 로 꾸밈   // 세로 화면 아래쪽은 조작 버튼에 가려지니 안 세움
     S.add(id, { ...at(u, v), y: 0, h: F.propH[k], facing: flip, bg: 1 });
   }
-  if (rot) {
+  if (rot && !road) {
     const ID = { p1: `st-${n}-prop1`, p2: `st-${n}-prop2`, jm: 'jang-m', jf: 'jang-f', dirt: 'moundDirt' };
     for (let k = 1; k <= 6; k++) ID[`d${k}`] = `st-${n}-d${k}`;
     const put = (list, from, dir) => { for (const [fu, dv, k, h0, flip] of list) { const id = ID[k]; if (!S.ready(id)) continue;

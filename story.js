@@ -16,7 +16,7 @@ export const STORY={
     ]},
     {art:'assets/story/intro-3.webp',sfx:'roomShape',lines:[
       [MECH,'잘 봐. 고을마다 좀비 떼를 부리는 대장이 버티고 있어.'],
-      [MECH,'장터, 대숲길, 안개 늪, 산성… 그리고 맨 끝이 도깨비 궁궐.'],
+      [MECH,'장터, 대숲길, 도깨비 궁궐, 안개 늪… 그리고 맨 끝이 무너진 산성.'],
       [MECH,'하나씩 베고 나아가서, 검은 안개를 걷어 내는 거야.'],
     ]},
     {art:'assets/story/intro-4.webp',sfx:'overload',fx:'flash',lines:[
@@ -47,7 +47,8 @@ export const STORY_ART=[...STORY.intro,...STORY.ending].map(c=>c.art).concat(BOS
 // 저장: 예전 저장에는 없으므로 비어 있으면 '아직 안 봄'으로 시작(다른 저장 값은 건드리지 않음)
 export function cleanStory(s){
   const n=BOSS_LINES.length;
-  return {intro:s?.intro===true,ending:s?.ending===true,bosses:Array.isArray(s?.bosses)?[...new Set(s.bosses.filter(i=>Number.isInteger(i)&&i>=0&&i<n))]:[]};
+  const bond={};for(const [k,v] of Object.entries(s?.bond||{}))if(typeof k==='string'&&Number.isInteger(v)&&v>0)bond[k]=Math.min(v,1e6);
+  return {allies:Array.isArray(s?.allies)?[...new Set(s.allies.filter(x=>typeof x==='string'))].slice(0,20):[],bond,links:Array.isArray(s?.links)?[...new Set(s.links.filter(x=>typeof x==='string'))].slice(0,30):[],escort:typeof s?.escort==='string'?s.escort:null,martial:s?.martial&&typeof s.martial==='object'?{pts:Number.isInteger(s.martial.pts)&&s.martial.pts>=0?Math.min(s.martial.pts,999):1,learned:Array.isArray(s.martial.learned)?[...new Set(s.martial.learned.filter(x=>typeof x==='string'))].slice(0,30):[]}:undefined,saved:Number.isInteger(s?.saved)&&s.saved>0?Math.min(s.saved,1e7):0,relics:Array.isArray(s?.relics)?[...new Set(s.relics.filter(x=>typeof x==='string'))].slice(0,40):[],intro:s?.intro===true,ending:s?.ending===true,bosses:Array.isArray(s?.bosses)?[...new Set(s.bosses.filter(i=>Number.isInteger(i)&&i>=0&&i<n))]:[]};
 }
 export function needIntro(p){return !p?.story?.intro;}
 export function needBoss(p,ch){return !!BOSS_LINES[ch]&&!(p?.story?.bosses||[]).includes(ch);}

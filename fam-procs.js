@@ -32,7 +32,7 @@ export function withFam(a,fam,fn){const prev=a.dmgFam;a.dmgFam=fam;try{return fn
 export function tallyHit(a,base,hit){
   if(!a?.run)return;
   if(a.dmgFam)famHit(a,a.dmgFam,hit);
-  else if(hit>base+.5)famHit(a,'blade',hit-base); // 치명타·갑옷 관통으로 더 들어간 몫 = 칼날
+  else famHit(a,'blade',hit); // 2026-12-06: 계열 없는 피해 = 자동 칼 베기. 예전엔 치명타로 더 들어간 몫만 세어 「검술 피해 7 · 활 217」처럼 칼이 거의 일 안 하는 것처럼 보였음
 }
 
 // 일시정지·결과 화면용: 많이 일한 순서 [{fam,name,color,dmg,heal}]

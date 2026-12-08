@@ -754,7 +754,8 @@
 #app #storyView{position:absolute;inset:0;z-index:200;background:#05080c;overflow:hidden;opacity:0;transition:opacity .32s;cursor:pointer;user-select:none;-webkit-user-select:none}
 #app #storyView.show{opacity:1}
 #app #storyView.shake{animation:stShake .5s cubic-bezier(.36,.07,.19,.97)}
-#storyView .stArt{position:absolute;inset:0}
+#storyView .stArt{position:absolute;inset:0;isolation:isolate}   /* 2026-12-05: 컷 그림 겹치기(z-index)가 건너뛰기 버튼·대화 창을 덮지 않게 */
+#storyView .stArt::after{z-index:3}
 #storyView .stArt img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;opacity:0;transition:opacity .55s}
 #storyView .stArt img.show{opacity:1}
 #storyView .stArt img.kb{animation:stKen 9s ease-out forwards}
@@ -1791,3 +1792,207 @@ body:has(#xpSettle) .chestReveal *{animation-play-state:paused!important}
 #modal .adRevive .arSeal b{font-size:26px!important;line-height:1!important;color:#c8322a!important}
 #modal .adRevive button.secondary{background:#f3e6c8!important;background-image:none!important;border:2px solid #12152A!important;border-image:none!important;color:#12152A!important;box-shadow:0 3px 0 #12152A!important}
 #app #modal #adGiveUp.secondary:not(#musicSettings):not(#learn){background:#f3e6c8!important;border:2px solid #12152A!important;border-image:none!important;color:#12152A!important;box-shadow:0 3px 0 #12152A!important;border-radius:12px!important}
+
+/* 진화 카드 (evolve.js, 2026-12-03): GPT 35번 진화_카드틀 (불꽃 테두리). 그림 자리 원·글 자리가 합체 틀보다 안쪽이라 위치를 따로 */
+#app #perkPick .perkCard[data-rarity='evolve']{background-image:url(assets/cards/frame-evolve.webp);background-size:100% 100%;box-shadow:none;--beam:#ff8a3aee;filter:drop-shadow(0 6px 0 #0a0f15) drop-shadow(0 0 14px #ff6a1acc);animation-duration:.5s}
+#app #perkPick .perkCard[data-rarity='evolve'] .cardArt{left:20.5%!important;top:18%!important;width:59%!important}
+#app #perkPick .perkCard[data-rarity='evolve'] .cardText{top:62%;left:18%;right:18%}
+#app #perkPick .perkCard[data-rarity='evolve'] .perkRarity{background:#e8541c;color:#fff}
+/* 동료 카드 (road-events.js ACARD, 2026-12-03): 데리고 있는 동료만의 카드. 청록 빛 + 동료 얼굴 동그라미 + 「동료」 띠 */
+#app #perkPick .perkCard[data-rarity='ally']{--beam:#3fe0c0ee;filter:drop-shadow(0 6px 0 #0a0f15) drop-shadow(0 0 14px #3fe0c0dd)}
+#app #perkPick .perkCard[data-rarity='ally'] .perkRarity{background:#1aa38c;color:#fff}
+#app #perkPick .perkCard[data-rarity='ally'] .cardArt{border-radius:50%;background-color:#14344a;background-size:175%!important;background-position:center 16%!important;box-shadow:0 0 0 3px #3fe0c0,0 0 12px #3fe0c0aa}
+#perkPick .buildLine .myCard[data-rarity='ally']>i,#runCards .rc[data-rarity='ally']>i{box-shadow:inset 0 0 0 2px #3fe0c0,0 2px 0 #0008;background-size:170%;background-position:center 16%}
+/* 유물 (run-cards.js RELICS, 2026-12-03): 보라 빛 + 「유물」 띠. 이번 도전 내내 남는 물건 */
+#app #perkPick .perkCard[data-rarity='relic']{background-image:url(assets/cards/frame-epic.webp);background-size:100% 100%;box-shadow:none;--beam:#c58cffee;filter:drop-shadow(0 6px 0 #0a0f15) drop-shadow(0 0 16px #b06cffdd)}
+#app #perkPick .perkCard[data-rarity='relic'] .perkRarity{background:linear-gradient(90deg,#7a3fd0,#c58cff);color:#fff}
+#app #perkPick[data-relic='1'] h2{color:#e2c8ff}
+#perkPick .buildLine .myCard[data-rarity='relic']>i,#runCards .rc[data-rarity='relic']>i{box-shadow:inset 0 0 0 2px #c58cff,0 0 6px #b06cff,0 2px 0 #0008}
+
+/* GPT 38번 동료 얼굴이 들어오면 얼굴 그림을 꽉 채움 (포졸만 몸 그림이라 확대) */
+#app #perkPick .perkCard[data-rarity='ally'] .cardArt{background-size:cover!important;background-position:center!important}
+#app #perkPick .perkCard[data-perk='allyGuard'] .cardArt{background-size:175%!important;background-position:center 16%!important}
+#perkPick .buildLine .myCard[data-rarity='ally']>i,#runCards .rc[data-rarity='ally']>i{background-size:cover;background-position:center}
+.stArt img.sq{object-fit:contain!important;object-position:center 26%!important;background:#0b1020}
+@media (min-aspect-ratio:1/1){.stArt img.sq{object-fit:cover!important;object-position:center!important}}
+
+/* 2026-12-04 좀비 피해 숫자: 신화 서바이버즈처럼 금빛→주황 굵은 숫자 + 진갈색 테두리.
+   글자 아래 겹(진갈색 + 여러 방향 그림자 테두리) 위에 ::after 로 같은 글자를 그라데이션으로 덮음 */
+#app .damageNumber.dmgPop{padding:0!important;background:none!important;border:0!important;clip-path:none!important;white-space:nowrap;pointer-events:none;
+  font-size:22px!important;line-height:1;letter-spacing:-.5px;color:#3a1400!important;z-index:29;
+  text-shadow:3px 0 0 #3a1400,-3px 0 0 #3a1400,0 3px 0 #3a1400,0 -3px 0 #3a1400,2px 2px 0 #3a1400,-2px 2px 0 #3a1400,2px -2px 0 #3a1400,-2px -2px 0 #3a1400,0 5px 0 #2a0c00,0 6px 6px rgba(0,0,0,.45)!important;
+  animation:dmgPop .9s cubic-bezier(.2,1.5,.4,1) forwards!important}
+#app .damageNumber.dmgPop::after{content:attr(data-v);position:absolute;left:0;top:0;text-shadow:none;
+  background:linear-gradient(180deg,#fffbe6 0%,#ffeb7a 30%,#ffc23a 55%,#ff8a1a 85%,#ff6a10 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#app .damageNumber.dmgPop.dmgHeavy{font-size:26px!important}
+#app .damageNumber.dmgPop.dmgCrit{font-size:32px!important;z-index:30}
+#app .damageNumber.dmgPop.dmgCrit::after{background:linear-gradient(180deg,#fff4ea 0%,#ffb27a 35%,#ff5a2a 70%,#e8200e 100%);-webkit-background-clip:text;background-clip:text}
+@keyframes dmgPop{0%{transform:translate(-50%,-50%) scale(.25);opacity:1}14%{transform:translate(-50%,-70%) scale(1.55)}28%{transform:translate(-50%,-78%) scale(1)}70%{transform:translate(-50%,-120%) scale(1);opacity:1}100%{transform:translate(-50%,-165%) scale(.8);opacity:0}}
+
+/* ───────── 2026-12-04 손맛 글씨: 반격 · 일섬 · 처형 · 방 정리 (game.js SWORD_CUES) ─────────
+   먹 글씨 느낌: 하얀 굵은 글씨 + 두꺼운 먹 테두리, 비스듬히 쾅 찍힘. 처형·방 정리는 붉은 글씨 */
+#app .damageNumber.swordCue{padding:0!important;background:none!important;border:0!important;clip-path:none!important;white-space:nowrap;pointer-events:none;z-index:31;
+  font-size:24px!important;line-height:1;color:#fff!important;letter-spacing:0;
+  text-shadow:3px 0 0 #120d0c,-3px 0 0 #120d0c,0 3px 0 #120d0c,0 -3px 0 #120d0c,2px 2px 0 #120d0c,-2px 2px 0 #120d0c,2px -2px 0 #120d0c,-2px -2px 0 #120d0c,0 6px 8px rgba(0,0,0,.5)!important;
+  animation:swordCue .8s cubic-bezier(.2,1.6,.4,1) forwards!important}
+#app .damageNumber.cue-issenCut,#app .damageNumber.cue-issenDash{font-size:34px!important;color:#ffe98a!important}
+#app .damageNumber.cue-execute,#app .damageNumber.cue-lastKill{font-size:36px!important;color:#ff5a3c!important}
+#app .damageNumber.cue-execReady{font-size:20px!important;color:#ff8a6a!important}
+#app .damageNumber.cue-issenReady{font-size:20px!important;color:#ffd24a!important}
+#app .damageNumber.cue-perfectDash{font-size:22px!important;color:#9ff4ff!important}
+@keyframes swordCue{0%{transform:translate(-50%,-50%) rotate(-8deg) scale(2.2);opacity:0}12%{transform:translate(-50%,-50%) rotate(-6deg) scale(.92);opacity:1}24%{transform:translate(-50%,-55%) rotate(-6deg) scale(1.05)}75%{transform:translate(-50%,-80%) rotate(-6deg) scale(1);opacity:1}100%{transform:translate(-50%,-110%) rotate(-6deg) scale(.95);opacity:0}}
+/* 일섬 준비: 대시 버튼 금빛 고리가 숨 쉬듯 · 위에 「일섬」 글씨. --issen = 모인 정도(0~1) */
+#app.simpleControls .actions #dodge::before{content:'';position:absolute;inset:-7px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(#ffcf4a calc(var(--issen,0)*360deg),#0000 0);-webkit-mask:radial-gradient(circle,#0000 62%,#000 64%);mask:radial-gradient(circle,#0000 62%,#000 64%);opacity:.85}
+#app.simpleControls .actions #dodge.issen::before{background:#ffcf4a;opacity:1;animation:issenRing .7s ease-in-out infinite alternate;box-shadow:0 0 16px #ffb23a}
+#app.simpleControls .actions #dodge.issen{filter:drop-shadow(0 0 10px #ffb23a)}
+#app.simpleControls .actions #dodge.issen.overheat{filter:drop-shadow(0 0 10px #ffb23a)}
+#app.simpleControls .actions #dodge.issen.overheat::after{content:none}
+#app.simpleControls .actions #dodge.issen small{color:#ffe07a}
+@keyframes issenRing{from{transform:scale(1)}to{transform:scale(1.09)}}
+#app.simpleControls .actions #dodge.issen.lungeCooling{background-image:url(assets/ui/dash.webp)}
+/* 2026-12-04 사용자 요청: 대시 버튼은 빼고, 그 자리(오른쪽 아래 큰 버튼)에 일필휘지(붓글씨 획 긋기) 버튼 */
+#app.simpleControls .actions #dodge{display:none!important}
+#app.simpleControls #inkBtn{left:-30px;right:auto;top:auto;bottom:44px;width:76px!important;height:76px!important}
+#app.simpleControls #inkBtn svg{width:32px;height:32px;padding:9px}
+#app.simpleControls #inkBtn small{bottom:-17px;font-size:12px}
+/* 2026-12-04 궁수의 전설식 이동: 싸움 중엔 조이스틱을 숨겨 두고, 누른 자리에만 나타남 (game.js JOY) */
+#app.simpleControls #joystick{opacity:0;transition:opacity .1s}
+#app.simpleControls #joystick.held{opacity:1}
+#app.simpleControls #controls .move>span{display:none}
+/* 2026-12-04 사용자 요청: 일필휘지 획 긋는 칸은 화면 오른쪽에 고정된 상자 (ink-slash.js INKS.panel). 상자 가운데 = 검객 자리 */
+#inkPad.panel{inset:auto calc(10px + env(safe-area-inset-right,0px)) calc(150px + env(safe-area-inset-bottom,0px)) auto;width:min(52vw,340px);height:min(46vh,400px);
+  border-radius:18px;background:rgba(246,234,208,.16);border:3px solid #12152A;box-shadow:0 0 0 3px #f3e4c4aa,0 0 0 100vmax rgba(10,12,24,.3)}
+#inkPad.panel::before{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#F2C14E;box-shadow:0 0 0 3px #12152A;pointer-events:none}
+#inkPad.panel::after{content:'검객';position:absolute;left:50%;top:calc(50% + 12px);transform:translateX(-50%);font:900 11px system-ui;color:#fff;text-shadow:0 1px 0 #12152A;pointer-events:none}
+#inkPad.panel .inkHint{top:8px}
+#inkPad.panel .inkHint b{font-size:20px;letter-spacing:3px}
+#inkPad.panel .inkHint span{font-size:11px}
+#inkPad.panel .inkMeter i,#inkPad.panel .inkTime{width:120px}
+/* 2026-12-04 사용자 요청(임시): 일필휘지 버튼이 아래 가운데로 와서 조이스틱과 겹침 → 조작부터 맞추려고 잠시 숨김. 다시 쓰려면 이 줄만 지우기 */
+/* 2026-12-06 「칼이 핵심」: 붓 버튼을 다시 꺼냄 — 조이스틱(왼쪽 아래)과 안 겹치게 화면 오른쪽 아래에 고정 */
+#app.simpleControls #inkBtn:not([hidden]){display:grid!important;position:fixed;left:auto;top:auto;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));width:68px;height:68px;z-index:40}
+/* 2026-12-04 사용자 「조이스틱 검은 바닥이 밑을 가림」: 꽉 찬 남색 그림(joy-base.webp) 대신 반투명 유리판 + 금빛 테두리 · 네 방향 점.
+   테두리는 border 대신 inset 그림자 (border를 쓰면 손잡이 #stick 자리가 몇 px 밀림) */
+#app #joystick{background:radial-gradient(circle,rgba(255,232,170,.14) 0 26%,rgba(14,16,32,.16) 27% 64%,rgba(14,16,32,.3) 100%)!important;
+ box-shadow:inset 0 0 0 3px rgba(228,188,110,.85),inset 0 0 0 4.5px rgba(22,18,34,.45),0 0 0 1.5px rgba(22,18,34,.4)!important}
+#app #joystick::before{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle at 50% 11%,rgba(255,228,160,.8) 0 2.5px,transparent 3.5px),radial-gradient(circle at 50% 89%,rgba(255,228,160,.8) 0 2.5px,transparent 3.5px),radial-gradient(circle at 11% 50%,rgba(255,228,160,.8) 0 2.5px,transparent 3.5px),radial-gradient(circle at 89% 50%,rgba(255,228,160,.8) 0 2.5px,transparent 3.5px)}
+#app #stick{opacity:.9;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+/* 2026-12-04 GO! GO! (game.js goGoTick): 방을 깨고 성문이 열리면 위로 가라고 계속 깜빡임. 납작·단색·굵은 외곽선 */
+#goGo{position:absolute;left:50%;top:16%;transform:translateX(-50%);z-index:40;pointer-events:none;display:none;flex-direction:column;align-items:center;gap:2px}
+#goGo.on{display:flex}
+#goGo b{font:900 42px/1 system-ui,sans-serif;letter-spacing:2px;color:#ffd24a;-webkit-text-stroke:3px #1b1820;paint-order:stroke fill;text-shadow:0 4px 0 #1b1820;animation:goGoPop .6s ease-in-out infinite}
+#goGo .goArrows{display:flex;flex-direction:column;align-items:center;gap:2px;transform:rotate(var(--goRot,0deg));margin-bottom:4px}
+#goGo i{width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-bottom:18px solid #ffd24a;filter:drop-shadow(0 0 0 #1b1820) drop-shadow(0 2px 0 #1b1820);opacity:.25;animation:goGoArrow .9s linear infinite}
+#goGo i:nth-child(1){animation-delay:.6s}#goGo i:nth-child(2){animation-delay:.3s}#goGo i:nth-child(3){animation-delay:0s}   /* 아래 화살표부터 차례로 켜져 위로 올라가는 느낌 */
+@keyframes goGoPop{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes goGoArrow{0%{opacity:1}60%,100%{opacity:.2}}
+/* 2026-12-04 사용자 「포졸 체력은 머리 위에, 화면 가리는 창·말풍선은 빼기」: 오른쪽 동료 창 숨김 (체력은 hp-bars.js drawAllyBar 로 머리 위) */
+#allyHud{display:none!important}
+/* 위쪽 짧은 알림 (foe-intro.js topToast): Lv 막대·알약 바로 아래 한 줄, 납작·반투명·얇은 금테, 1.8초 */
+#topToast{position:absolute;left:56%;top:calc(env(safe-area-inset-top,0px) + 98px);transform:translate(-50%,-6px);z-index:35;pointer-events:none;max-width:56vw;   /* 왼쪽 고른 강화 목록과 안 겹치게 살짝 오른쪽 · 두 줄까지 */
+ padding:5px 12px;border-radius:14px;background:rgba(18,21,42,.72);box-shadow:inset 0 0 0 1.5px rgba(255,210,74,.7);
+ font:800 12px/1.3 system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#fff4d0;text-align:center;white-space:normal;word-break:keep-all;opacity:0;transition:opacity .2s,transform .2s}
+#topToast.show{opacity:1;transform:translate(-50%,0)}
+/* 2026-12-05 GPT 44 타이틀(가로): 그림 왼쪽 1/3이 제목 자리로 비어 있음 → 가로 화면에선 제목을 왼쪽으로 (주인공 갓을 가리지 않게) */
+@media(min-aspect-ratio:1/1){#modal.launch .launchTitle{left:3%;right:auto;width:40%;top:12%}#modal.launch .launchArt .launchLogo{max-width:min(36vw,460px);max-height:30vh}}
+
+/* 2026-12-05 사용자 「카드 글씨가 가려져 안 보임」: 이름은 늘 위에 보이고(위부터 채움), 설명은 3줄까지만(넘치면 …) */
+#app #perkPick .perkCard .cardText{justify-content:flex-start!important}
+#app #perkPick .perkCard .cardText b{flex:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app #perkPick .perkCard .cardText small{display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.15!important}
+/* 2026-12-05 사용자 「카드 별표가 글씨를 가림」: 별 줄을 카드 높이 53%에 고정하던 것 → 글씨 칸 바로 위(글씨 칸 top 과 맞춤)에 붙여 어떤 카드 크기에서도 안 겹치게 */
+#app #perkPick .perkCard .stars{top:auto!important;bottom:calc(37% + 1px)!important}
+#app #perkPick .perkCard[data-rarity='fusion'] .stars{bottom:calc(39.5% + 1px)!important}
+#app #perkPick .perkCard[data-rarity='deal'] .stars,#app #perkPick .perkCard[data-rarity='evolve'] .stars{bottom:calc(38% + 1px)!important}
+#goGo b{white-space:nowrap}
+#goGo.call b{font-size:30px;-webkit-text-stroke:2.5px #1b1820}   /* 싸우는 중 「좀비 떼가 있다! 진격!」 (horde.js CAMP) — 한 줄로 */
+
+/* 2026-12-05 으스스한 마을 (game.js moodTick): 가운데는 그대로, 가장자리로 갈수록 짙은 남보라 어둠 + 화면 전체 살짝 푸른 잿빛 + 천천히 흐르는 안개 두 겹 (transform만 움직여 가볍게) */
+#mood{--edge:.55;--tint:rgba(34,38,70,.2);position:absolute;inset:0;pointer-events:none;display:none;overflow:hidden;background:radial-gradient(ellipse 80% 62% at 50% 50%,rgba(12,10,30,0) 36%,rgba(12,10,30,var(--edge)) 100%),var(--tint);transition:background 3s}
+#mood.on{display:block}
+#mood i{position:absolute;left:-50%;top:-20%;width:200%;height:140%;opacity:.32;background:radial-gradient(closest-side at 20% 30%,rgba(214,210,236,.75),transparent),radial-gradient(closest-side at 62% 58%,rgba(214,210,236,.6),transparent),radial-gradient(closest-side at 40% 85%,rgba(214,210,236,.55),transparent),radial-gradient(closest-side at 85% 20%,rgba(214,210,236,.5),transparent);background-size:50% 45%,55% 50%,45% 40%,40% 38%;background-repeat:no-repeat;animation:moodFog 38s linear infinite alternate;will-change:transform}
+#mood i+i{opacity:.22;animation-duration:55s;animation-direction:alternate-reverse;transform:scaleX(-1)}
+@keyframes moodFog{from{transform:translate3d(-6%,0,0)}to{transform:translate3d(18%,-4%,0)}}
+/* 2026-12-05 사용자 「안개 잠깐 빼기」: 흐르는 안개 두 겹 숨김 (어둠·가장자리 그늘은 그대로). 다시 켜려면 이 줄 지우기 */
+#mood i{display:none}
+/* 2026-12-05 사용자 「쏠 때 다시 누르면 조이스틱이 안 먹음」: 버튼이 다 숨은 빈 .actions 상자(오른쪽 아래 168×160)가 터치를 삼켜 조이스틱이 무시했음 → 빈 곳은 통과, 버튼만 받음 */
+.actions{pointer-events:none}.actions>*{pointer-events:auto}
+
+/* 2026-12-06 GPT 51 진격 안내: 그림 화살표 · 글 왼쪽 아이콘 · 화면 가장자리 둥지 핀 (game.js goGoTick·nestPinTick) */
+#goGo.art i{width:56px;height:34px;border:0;background:var(--goUp) center/contain no-repeat;filter:none;margin-top:-6px}
+#goGo .goRow{display:flex;align-items:center;gap:8px}
+#goGo .goIco{width:52px;height:52px;object-fit:contain;animation:goGoPop .6s ease-in-out infinite}
+#goGo.call .goIco{width:44px;height:44px}
+#nestPin{position:absolute;z-index:39;width:64px;height:64px;margin:-40px 0 0 -32px;pointer-events:none;animation:goGoPop .7s ease-in-out infinite}
+#nestPin i{position:absolute;inset:0;background:center/contain no-repeat;transform-origin:50% 62%;transform:rotate(var(--pinRot,0deg))}   /* 핀의 흰 동그라미 가운데를 축으로 돌림 */
+#nestPin img{position:absolute;left:15px;top:23px;width:34px;height:34px;object-fit:contain}
+
+/* 2026-12-06 처음 하는 사람 일필휘지 안내: 붓 버튼 왼쪽 말풍선 + 획 칸에서 손가락이 비스듬히 긋는 시늉 (납작·단색·외곽선) */
+#inkBtn.teach::after{content:'눌러서 획을 그어 보세요!';position:absolute;right:70px;top:50%;transform:translateY(-50%);white-space:nowrap;background:#fff6d6;color:#12152A;border:3px solid #12152A;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:800;animation:inkTeachBob .9s ease-in-out infinite;pointer-events:none}
+@keyframes inkTeachBob{0%,100%{margin-right:0}50%{margin-right:6px}}
+#inkPad .inkFinger{display:none}
+#inkPad.teach .inkFinger{display:block;position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff6d6;border:4px solid #12152A;animation:inkTeachSwipe 1.4s ease-in-out infinite;pointer-events:none;z-index:3}
+@keyframes inkTeachSwipe{0%{transform:translate(0,0);opacity:0}15%{opacity:1}70%{transform:translate(-55px,-120px);opacity:1}100%{transform:translate(-55px,-120px);opacity:0}}
+/* 2026-12-06 첫판 검수: 안내 글이 좁게 줄어 낱말 중간에서 줄바꿈 → 내용만큼 넓게, 낱말 단위로 */
+#inkPad .inkHint{width:max-content;max-width:92vw;word-break:keep-all}
+#inkPad .inkHint span{display:block}
+/* 2026-12-06 첫판 검수: 「좀비 둥지를 부숴라!」 안내(z40)가 일시정지 창(#overlay z10) 제목을 덮음 → 창이 열리면 숨김 */
+#app:has(#overlay:not([hidden])) #goGo{visibility:hidden}
+/* 2026-12-06 첫판 검수: 창 제목이 「있습니/다」처럼 글자 하나만 다음 줄로 → 낱말 단위로 줄바꿈 */
+#modal h2,#modal p,#modal small{word-break:keep-all;overflow-wrap:anywhere}
+/* 2026-12-06 첫판 검수: 주막 「내 전투력」이 「내 전/투력」으로 쪼개짐 → 숫자 칸은 한 줄, 긴 안내만 낱말 단위로 줄바꿈 */
+#modal .runDesk .runPower{grid-template-columns:auto auto auto 1fr}
+#modal .runDesk .runPower span{white-space:nowrap}
+#modal .runDesk .runPower small{word-break:keep-all;text-align:right;line-height:1.25}
+/* 2026-12-06 첫판 검수: 대장간 강화 칸 「약초 보따/리」「LV 0 / / 10」 쪼개짐 → 이름은 낱말 단위, LV는 한 줄 */
+.upInfo>b{word-break:keep-all}
+.upInfo>b span{white-space:nowrap}
+/* 2026-12-06 검수: 토벌엔 각성이 없어 의복 「기본 형태/각성」 미리보기 단추는 숨김 */
+#modal .formPicker{display:none!important}
+/* 2026-12-06 출석 보상 · 우편함 · 오늘의 의뢰 (game.js giftBar/openGift) — 납작·단색·외곽선 */
+#modal .giftBar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+#modal .giftBar button{position:relative;margin:0;padding:9px 4px;min-height:40px;background:#2b3358;color:#fff;border:2px solid #0a0f15;border-radius:12px;font-size:13px;font-weight:800;box-shadow:none;word-break:keep-all}
+#modal .giftBar button b{color:#ffd65c}
+#modal .giftDot{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e5484d;color:#fff;border:2px solid #0a0f15;font:800 11px/14px sans-serif;font-style:normal}
+#modal .attendGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;list-style:none;padding:0;margin:12px 0}
+#modal .attendGrid li{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;background:#1b2140;border:2px solid #0a0f15;border-radius:10px;font-size:11px;word-break:keep-all}
+#modal .attendGrid li.big{grid-column:span 2;background:#3a2f12}
+#modal .attendGrid li.today{border-color:#ffd65c;background:#3b4470}
+#modal .attendGrid li.got{opacity:.5}
+#modal .attendGrid li em{position:absolute;inset:auto 0 40% 0;color:#7dff9a;font:900 15px sans-serif;transform:rotate(-12deg)}
+#modal .attendGrid img,#modal .mailRw img{width:30px;height:30px;object-fit:contain;display:block;margin:0 auto}
+#modal .rwCoin{color:#ffd65c;font-weight:800}
+#modal .rwChest{display:flex;flex-direction:column;align-items:center}
+#modal .mailList,#modal .questList{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px;text-align:left}
+#modal .mailList li{padding:10px;background:#1b2140;border:2px solid #0a0f15;border-radius:10px}
+#modal .mailList p{margin:4px 0;font-size:12px;opacity:.85}
+#modal .mailRw{display:flex;gap:12px;align-items:center;margin:6px 0;font-size:12px}
+#modal .mailList button{width:100%;margin:4px 0 0}
+#modal .questList li{position:relative;display:flex;justify-content:space-between;gap:8px;padding:10px;background:#1b2140;border:2px solid #0a0f15;border-radius:10px;overflow:hidden;font-size:13px}
+#modal .questList li i{position:absolute;left:0;bottom:0;height:4px;width:var(--progress);background:#ffd65c}
+#modal .questList li.done{opacity:.6}
+#modal .giftGot{color:#7dff9a;font-weight:800;word-break:keep-all}
+#modal .questNote,#modal .mailEmpty{font-size:12px;opacity:.75}
+#modal .attendGrid li.got{opacity:.55}
+#modal .attendGrid li em{inset:auto;top:-7px;right:-4px;padding:1px 5px;background:#2f8f4e;color:#fff;border:2px solid #0a0f15;border-radius:8px;font:800 10px/1.3 sans-serif;transform:none}
+#modal #giftGet:disabled{background:#3a4152;color:#aab;border-color:#0a0f15;box-shadow:none}
+#modal .giftWait{margin:10px 0;padding:10px;border:2px dashed #52607a;border-radius:10px;color:#c9d2e3;font-weight:700;word-break:keep-all}
+/* 2026-12-06 악몽 난이도 (5장 보스를 깨면 열림) */
+#modal .modeSwitch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+#modal .modeSwitch button{margin:0;padding:8px 4px;background:#1b2140;color:#c9d2e3;border:2px solid #0a0f15;border-radius:12px;font-weight:800;box-shadow:none}
+#modal .modeSwitch button small{font-size:10px;color:#ffd65c}
+#modal .modeSwitch button.active{background:#3b4470;color:#fff;border-color:#ffd65c}
+#modal .modeSwitch button[data-hard="1"].active{background:#5a1e2a;border-color:#ff6b6b}
+#modal .runDesk.hardMode .chapterBanner{outline:3px solid #ff6b6b;outline-offset:-3px}
+/* 2026-12-06 장비 상자 사기 (upgrade-ui.js chestShop) */
+#modal .chestShop{margin:14px 0 6px;padding:10px;background:#1b2140;border:2px solid #0a0f15;border-radius:12px}
+#modal .chestShop h4{margin:0 0 4px;font-size:15px}
+#modal .chestShop p{margin:0 0 8px;font-size:12px;opacity:.8;word-break:keep-all}
+#modal .chestBuy{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#modal .chestBuy button{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:8px 4px;background:#2b3358;color:#fff;border:2px solid #0a0f15;border-radius:10px;box-shadow:none}
+#modal .chestBuy button[aria-disabled="true"]{opacity:.5}
+#modal .chestBuy img{width:40px;height:40px;object-fit:contain}
+#modal .chestBuy small{font-size:10px;opacity:.8}
+#modal .chestBuy span{display:flex;align-items:center;gap:3px;color:#ffd65c;font-weight:800}

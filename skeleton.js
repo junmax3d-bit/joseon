@@ -67,7 +67,7 @@ export class PartBatch {
     if (typeof src === 'string') {
       if (typeof Image === 'undefined') return slot;
       const img = new Image();
-      img.onload = () => up(img);
+      img.onload = () => { (typeof createImageBitmap==='function'?createImageBitmap(img,{premultiplyAlpha:'none'}).catch(()=>img):Promise.resolve(img)).then(b => up(b)); };   // 2026-12-06 풀기는 따로 (판 시작 멈칫 줄임)
       img.onerror = () => { slot.failed = true; };
       img.src = src;
     } else up(src);

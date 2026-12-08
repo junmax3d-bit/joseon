@@ -5,7 +5,7 @@ import {STORY,BOSS_LINES,bossFace} from './story.js';
 
 const TYPE_MS=32,BOSS_HOLD=1900;
 
-export function createStory({root,play=()=>{}}){if(TEST.quiet)return {play(n,cb){if(cb)setTimeout(cb,0);},boss(c,go){if(go)setTimeout(go,0);},key(){return false},active:false};
+export function createStory({root,play=()=>{}}){if(TEST.quiet)return {ready(){return Promise.resolve();},play(n,cb){if(cb)setTimeout(cb,0);},boss(c,go){if(go)setTimeout(go,0);},key(){return false},active:false};
   const view=document.createElement('section'),boss=document.createElement('section');
   view.id='storyView';view.hidden=true;view.setAttribute('role','dialog');view.setAttribute('aria-label','이야기');
   view.innerHTML='<div class="stArt"><img alt="" decoding="async"><img alt="" decoding="async"></div><i class="stFlash" aria-hidden="true"></i><i class="stGlow" aria-hidden="true"></i>'
@@ -31,8 +31,15 @@ export function createStory({root,play=()=>{}}){if(TEST.quiet)return {play(n,cb)
     let i=0;stopType();typing=setInterval(()=>{i++;q(view,'.stLine').textContent=full.slice(0,i);if(i>=full.length)finishTyping();},TYPE_MS);
   }
   function showCut(){
-    const c=cuts[ci],next=imgs[1-front];next.src=c.art;
-    next.classList.remove('kb');void next.offsetWidth;next.classList.add('show','kb');imgs[front].classList.remove('show');front=1-front;
+    // 2026-12-05 사용자: 컷이 바뀔 때 검게 됐다가 다음 그림이 뜨던 것 → 옛 그림은 그대로 두고, 새 그림을 다 받은 뒤 그 위에 겹쳐 올림. 다 덮이면 옛 그림을 치움
+    const c=cuts[ci],next=imgs[1-front],prev=imgs[front],first=!prev.getAttribute('src');
+    next.classList.remove('show','kb');next.style.zIndex=2;prev.style.zIndex=1;next.classList.toggle('sq',!!c.square); // 정사각 그림(동료 합류 장면)은 안 잘리게 통째로
+    if(first)next.style.transition='none';
+    const live=()=>cuts[ci]===c&&imgs[front]===next;
+    const reveal=()=>{if(!live())return;void next.offsetWidth;next.classList.add('show','kb');if(first){void next.offsetWidth;next.style.transition='';}
+      setTimeout(()=>{if(live())prev.classList.remove('show','kb');},first?0:600);};
+    next.src=c.art;front=1-front;
+    if(next.complete&&next.naturalWidth)reveal();else{let go=false;const once=()=>{if(!go){go=true;reveal();}};(next.decode?next.decode():Promise.reject()).then(once,()=>{next.onload=once;next.onerror=once;if(next.complete)once();});setTimeout(once,2500);}
     const after=cuts[ci+1];if(after)new Image().src=after.art; // 다음 컷 미리 받기
     q(view,'.stPage').textContent=cuts.length>1?`${ci+1} / ${cuts.length}`:'';
     if(c.sfx)play(c.sfx);fx(c.fx);li=0;sayLine();
@@ -59,10 +66,13 @@ export function createStory({root,play=()=>{}}){if(TEST.quiet)return {play(n,cb)
   boss.addEventListener('click',closeBoss);
 
   return {
+    // 첫 컷 그림을 미리 받아 둠 (2026-12-05: 시작 화면 → 검은 화면 → 그림 대신 바로 그림이 뜨게). 길어도 3초면 그냥 진행
+    ready(kind){const c=STORY[kind]?.[0];if(!c)return Promise.resolve();const im=new Image();im.src=c.art;
+      return Promise.race([(im.decode?im.decode():Promise.resolve()).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);},
     // kind: 'intro' | 'ending'. 끝나거나 건너뛰면 onDone
     play(kind,onDone){
       const list=STORY[kind];if(!list){onDone?.();return;}
-      cuts=list;ci=0;done=onDone;front=0;view.hidden=false;void view.offsetWidth;view.classList.add('show');showCut();
+      for(const c of list)new Image().src=c.art;cuts=list;ci=0;done=onDone;front=0;view.hidden=false;void view.offsetWidth;view.classList.add('show');showCut();
     },
     // 챕터 ch(0부터) 보스 한마디
     boss(ch,onDone){

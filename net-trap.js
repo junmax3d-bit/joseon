@@ -66,7 +66,7 @@ export function netFree(a,f,why){(a.netBits||(a.netBits=[])).push({x:f.x,z:f.z,t
  a.effects.push({type:'shockRing',x:f.x,z:f.z,y:.3,life:.5,max:.5,big:true});a.shake=Math.max(a.shake||0,.22);
  for(const g of a.horde?.grunts||[]){if(g.dead||!g.landed)continue;const dx=g.x-f.x,dz=g.z-f.z;if(Math.hypot(dx,dz)<NET.breakR*boR)hurtGrunt(a,g,NET.breakDmg*boMul,dx||.01,dz,8,true);}
  dashReset(a,f);
- a.event('netBreakout','탈출 충격파! 대시 충전',{owner:0,x:f.x,y:3,z:f.z});}
+ a.event('netBreakout','탈출 충격파!',{owner:0,x:f.x,y:3,z:f.z});}
 
 // ── 그물 그림 (GPT 25번, 2026-11-29): 날아가는 그물 · 바닥에 깔린 그물(빗나감) · 씌워진 그물 · 찢어진 조각 ──
 // 그림이 없으면 false → render.js 가 예전 3D 고리 모양으로 그림

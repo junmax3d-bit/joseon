@@ -6,12 +6,14 @@ import {TEST} from './test-mode.js';
 // (들어가자마자 적이 몰려와 사용법을 모르겠다는 의견)
 // 다 끝내면 이 기기에 기억 → 다음 판부터는 보통 방 1. '안내 다시 보기'로 다시 볼 수 있다.
 const KEY='rivet-first-lesson-v1';
+// 2026-12-04 사용자 요청: 게임 들어갈 때 나오는 연습(움직여라 …)은 없앰. 다시 켜려면 true
+export const LESSON_ON=false;
 export const LESSON_TOTAL=6;   // 연습 방에서 벨 좀비 수 (보통 방 1은 8대)
 export const LESSON_STEPS=[
   {id:'move',cap:0,target:'#joystick',title:'움직이기',l1:'왼쪽 원을 밀어요',l2:'',
     done:s=>s.moved>=.6},
-  // 베기 버튼은 없앰(2026-11-28): 좀비가 칼 닿는 거리에 오면 저절로 베기 + 조이스틱을 1.5초 놓으면 가까운 좀비에게 저절로 다가감(game.js 자동 추격)
-  {id:'dash',cap:1,world:'me',title:'알아서 싸워요',l1:'손을 떼면 알아서 가서 베요',l2:'',
+  // 베기 버튼은 없앰(2026-11-28): 좀비가 칼 닿는 거리에 오면 저절로 베기 (자동 추격은 2026-12-03에 끔 — 직접 다가가야 함)
+  {id:'dash',cap:1,world:'me',title:'다가가서 베기',l1:'좀비 곁으로 가면 저절로 베요',l2:'',
     done:s=>s.kills>=1},
   {id:'combo',cap:3,target:'#dodge',title:'대시 베기',l1:'누르면 달려가며 베요',l2:'',
     done:s=>s.kills>=3},
@@ -59,7 +61,7 @@ export function createFirstLesson(root,{onStep}={}){if(TEST.quiet)return {tick()
       if(on&&(!a?.run||!a.running&&!view.blocked)){on=false;step=-1;dim.hidden=true;dim.classList.remove('show');return;}   // 판이 끝남(쓰러짐·그만둠): 다음 판에 처음부터
       if(!on){
         if(!a?.run||!a.running||a.run.room!==0||a.run.phase!=='fight'||a.run.lessonSeen)return;
-        a.run.lessonSeen=true;if(!wantsLesson(load(),view.bestRun))return;
+        a.run.lessonSeen=true;if(!LESSON_ON||!wantsLesson(load(),view.bestRun))return;
         // 연습 방 시작: 적 목록을 비우고(보통 좀비만) 단계마다 정해진 수만 나오게
         on=true;s={moved:0,kills:0,saw:false,t:0};const r=a.run,h=a.horde;r.hold=true;r.lesson=true;h.queue=[];r.need=LESSON_TOTAL;h.maxAlive=3;
         show(a,renderer,0);return;}

@@ -9,10 +9,10 @@ export function powerOf(o){
   return Math.max(1,Math.round(Math.sqrt(Math.max(1,tank)*Math.max(1,hit))*10+extra));
 }
 
-// 전투력 우위: 내 전투력 ÷ 챕터 권장 전투력(ratio)에 따라 적 공격·체력을 바꿈 (챕터 2부터)
+// 전투력 우위: 내 전투력 ÷ 챕터 권장 전투력(ratio)에 따라 적 공격·체력을 바꿈 (2026-12-03부터 챕터 1도 — 처음 검객은 권장보다 약해 5번 방쯤에서 막히고, 대장간 강화로 풀림)
 // - 권장보다 높으면 적이 약해지고, 모자라면 강해짐 → 대장간 강화가 확실히 도움이 되게
 // - 숫자: dmg = ratio^-dmgPow (min~max), hp = ratio^-hpPow (min~max)
-export const EDGE={from:1,dmgPow:1.3,dmgMin:.85,dmgMax:1.2,hpPow:.9,hpMin:.9,hpMax:1.12};   // 2026-11-29 밸런스: 권장보다 세도 덜 약해지게 (예전 공격 .62·체력 .72까지 내려감)
+export const EDGE={from:0,dmgPow:1.3,dmgMin:.85,dmgMax:1.2,hpPow:.9,hpMin:.9,hpMax:1.12};   // 2026-11-29 밸런스: 권장보다 세도 덜 약해지게 (예전 공격 .62·체력 .72까지 내려감)
 export function powerEdge(have,need,chapter=0){
   if(chapter<EDGE.from||!need)return {dmg:1,hp:1,ratio:1};
   const r=Math.max(.3,have/need),c=(v,a,b)=>Math.max(a,Math.min(b,v));

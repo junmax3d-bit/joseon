@@ -5,17 +5,19 @@
 // 숫자는 SHURI 표만 고치면 됨. 날아가고 맞히는 건 shots.js(kind 'shuriken'), 그림은 아래 drawShuriken.
 import { spawnShot, nearestTarget, targets, hit } from './shots.js';
 import { defineSprite } from './sprites.js';
+import { drawEvoRain } from './evolve.js';
 
 export const SHURI = {
-  every: [1.5, 1.2, .95],   // 단계별 던지는 간격(초)
-  count: [1, 2, 3],         // 단계별 한 번에 던지는 수
-  dmg: lv => 10 + 6 * lv,   // 단계별 피해
+  every: [1.6, 1.35, 1.1],   // 2026-12-05 밸런스: 표창 3단계가 공격 ×6 → 낮춤 (전 1.5·1.2·.95)   // 단계별 던지는 간격(초)
+  count: [1, 1, 2],         // 단계별 한 번에 던지는 수 (2026-12-04 사용자 「표창이 너무 셈」→ 절반쯤: 1·2·3 → 1·1·2)
+  dmg: lv => 6 + 3 * lv,    // 2026-12-05 밸런스 9·12·15 (전 11·15·19)    // 단계별 피해 (2026-12-04 16·22·28 → 11·15·19)
   spread: .2,               // 여러 개 던질 때 벌어지는 각도(라디안)
   speed: 14, life: .75, r: .32,
-  pierce: 2,                // 몇 마리까지 더 꿰뚫는지 (2 = 모두 3마리)
+  pierce: 1,                // 2026-12-05 밸런스 (전 2)                // 몇 마리까지 더 꿰뚫는지 (2 = 모두 3마리)
+  maxN: 3,                  // 2026-12-06 사용자 「최대 4개 → 3개」: 한 번에 던지는 표창 최대 수 (3단계 2개 + 세트 5개 1개 더)
   range: 8.5,               // 이 거리 안에 좀비가 있을 때만 던짐
   stormN: 8,                // (옛 방식) 대시 끝 표창 수
-  orbit: { n: 4, r: 2.4, spin: 3.6, hitR: .75, every: .4, dmgK: .9, size: 1.35 },   // 표창 회오리: 도는 표창 수 · 반지름 · 도는 빠르기(라디안/초) · 맞는 거리 · 같은 적 다시 때리는 간격(초) · 피해 배율 · 그림 크기
+  orbit: { n: 2, r: 2.4, spin: 3.6, hitR: .75, every: .4, dmgK: .7, size: 1.35 },   // 표창 회오리: 도는 표창 수 · 반지름 · 도는 빠르기(라디안/초) · 맞는 거리 · 같은 적 다시 때리는 간격(초) · 피해 배율 · 그림 크기
   storm: { size: 1.6, speed: 9, life: 1.1, curl: 3.4, pierce: 4 },   // 회오리 표창: 크게 · 느리게 · 휘며 날아감 · 더 많이 꿰뚫음
   size: .62, spin: 22,      // 그림 크기, 도는 빠르기
 };
@@ -73,7 +75,7 @@ export function shurikenTick(a, P, dt, lv, storm, mul, size, double) {
   const t = nearestTarget(a, P.x, P.z, SHURI.range);
   if (!t) { a.shuriT = .2; return; }
   a.shuriT = SHURI.every[lv - 1];
-  const n = SHURI.count[lv - 1] * (double ? 2 : 1), base = Math.atan2(t.x - P.x, t.z - P.z);
+  const n = Math.min(SHURI.maxN, SHURI.count[lv - 1] * (double ? 2 : 1)), base = Math.atan2(t.x - P.x, t.z - P.z);
   for (let i = 0; i < n; i++) throwOne(a, P, base + (i - (n - 1) / 2) * SHURI.spread, SHURI.dmg(lv) * mul, size, i === 0);
   a.event('pshot', '', { owner: 0 });
 }
@@ -81,7 +83,8 @@ export function shurikenTick(a, P, dt, lv, storm, mul, size, double) {
 // 그림: 카메라를 보는 별이 빙글빙글 (좀비 사이에서도 보이게 서 있는 그림). 뒤에 옅은 잔상 두 개
 export function drawShuriken(r, s) {
   const S = r.sprites; if (!S || !S.ready('shuriken')) return false;
-  const h = SHURI.size * (s.r / SHURI.r), rot = s.age * SHURI.spin, fade = Math.min(1, (s.life - s.age) / .12);
+  if (s.evo && drawEvoRain(r, s)) return true;   // 천 개의 표창 (evolve.js, GPT 35번)
+  const h = s.storm ? SHURI.size * (s.r / SHURI.r) : SHURI.size, rot = s.age * SHURI.spin, fade = Math.min(1, (s.life - s.age) / .12);
   const sp = Math.hypot(s.vx, s.vz) || 1, ux = s.vx / sp, uz = s.vz / sp;
   if (s.storm) {
     // 회오리 표창: 휘어 온 길을 따라 잔상 여러 개 + 금빛 빛
@@ -94,7 +97,12 @@ export function drawShuriken(r, s) {
     S.add('shuriken', { x: s.x, y: 1, z: s.z, h, rot, alpha: fade, top: true });
     return true;
   }
-  for (let k = 2; k >= 1; k--) S.add('shuriken', { x: s.x - ux * k * .32, y: 1, z: s.z - uz * k * .32, h, rot: rot - k * .5, alpha: .22 / k * fade, tint: [.6, .95, 1.2] });
+  // 2026-12-06 사용자 「표창도 화살처럼 날아갈 때 이펙트 느낌」: 지나온 길에 연보라 빛 꼬리(화살 하늘색과 구분)(잔상 5개, 뒤로 갈수록 작고 옅게) + 몸통 뒤 옅은 빛
+  // 빛줄기: 대시 꼬리와 같은 하늘색 줄(fx.js fx-streak-violet-light)을 표창 뒤로 길게 — 날기 시작하면 0.15초 동안 늘어남
+  { const L = Math.min(1, s.age / .15), len = 3.2 * L, back = .3 * len; if (r.meshes?.['fx-taper-violet-light'] && len > .05) { const yaw = Math.atan2(ux, uz); r.draw('fx-taper-violet-light', s.x - ux * back, 1, s.z - uz * back, yaw, [2.4, 1, len], 1.05, 0, .85 * fade); r.draw('fx-taper-violet-light', s.x - ux * back * .6, 1, s.z - uz * back * .6, yaw, [5, 1, len * .55], .9, 0, .35 * fade); } }
+  const tail = 5;
+  for (let k = tail; k >= 1; k--) S.add('shuriken', { x: s.x - ux * k * .26, y: 1, z: s.z - uz * k * .26, h: h * (1 - k * .1), rot: rot - k * .45, alpha: .42 * (1 - k / (tail + 1)) * fade, glow: true, tint: [1.15, .55, 1.6] });
+  S.add('shuriGlow', { x: s.x - ux * .12, y: 1, z: s.z - uz * .12, h: h * 1.25, alpha: .32 * fade, glow: true });
   S.add('shuriken', { x: s.x, y: 1, z: s.z, h, rot, alpha: fade, top: true });
   return true;
 }
