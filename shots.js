@@ -22,9 +22,9 @@ export function hit(a,t,dmg,ux,uz,knock,src='shot',heavy=false){
   if(t.grunt){const hs=a.hitstop||0;hurtGrunt(a,t,dmg,ux||.01,uz,knock,heavy);if(a.hitstop<.15)a.hitstop=hs;}   // 2026-12-05 사용자 「한 마리 맞으면 옆 좀비도 같이 멈칫」: 화살·표창이 맞을 땐 화면 전체 멈춤 없음 (방 정리·처형 같은 큰 멈춤만 남김)
   else{a.damage(t,dmg,0,ux,uz,false,false,'normal',src);famHit(a,a.dmgFam,dmg);} // 정예·보스 피해도 스킬 기록에
 }
-function explode(a,x,z,r,dmg){
+function explode(a,x,z,r,dmg,skip=null){
   a.effects.push({type:'shockRing',x,z,y:.25,life:.3,max:.3,big:true},{type:'fxBlast',x,z,y:.5,lv:1,life:.45,max:.45});
-  for(const t of targets(a))if(Math.hypot(t.x-x,t.z-z)<r+(t.grunt?0:.6))hit(a,t,dmg,t.x-x,t.z-z,5,'blast');
+  for(const t of targets(a))if(t!==skip&&Math.hypot(t.x-x,t.z-z)<r+(t.grunt?0:.6))hit(a,t,dmg,t.x-x,t.z-z,5,'blast');
   for(const b of a.blocks)if(b.alive&&b.prop&&Math.hypot(b.x-x,b.z-z)<r+.5)a.hitBlock(b,dmg*blockShotMul(a,b),0);
 }
 // 가장 가까운 적 (유도 미사일 목표)
@@ -67,11 +67,12 @@ export function updatePlayerShots(a,dt){
       if(s.hit.has(t))continue;const rr=s.r+(t.grunt?.45:.9);if(Math.hypot(t.x-s.x,t.z-s.z)>rr)continue;
       s.hit.add(t);const len=s.speed||1;
       if(s.blast){explode(a,s.x,s.z,s.blast,s.dmg);s.done=true;break;}
-      if(s.bow)bowFuseHit(a,s,t);
       let dm=s.dmg,pow=!!s.power;if(s.bow&&s.crit>0&&a.random()<s.crit){dm*=BOW_CARD.critK;pow=true;a.event('bowCrit','급소!',{owner:0,x:t.x,y:2.6,z:t.z});}   // 카드 「급소 노리기」
+      if(s.bow&&!t.grunt&&a.fighters[0]?.fireArrow)dm+=s.dmg*BOW_FUSE.fire.k;   /* 2026-12-24 「불화살」을 고르면 보스가 덜 아프던 것: 불꽃이 먼저 맞아 보스가 0.23초 무적 → 본 피해가 막혔음. 보스에겐 불꽃 몫을 한 번에 더해 줌 */
       if(pow&&t.grunt)t.powerFly=true;
       const light=s.bow&&!pow&&t.grunt;   // 2026-12-05 사용자 「달려오는 좀비가 맞으면 안 몰려옴」: 보통 화살은 좀비를 거의 안 밀고 아주 잠깐만 멈칫 (0.4초마다 쏘니 예전엔 계속 밀려나 못 다가옴)
       hit(a,t,dm,s.vx/len,s.vz/len,light?BOW.gruntKnock:(s.knock||4)*(pow?BOW_POWER.knockK:1),'shot',pow);
+      if(s.bow)bowFuseHit(a,s,t);   // 불꽃·번개는 화살 본 피해 다음에
       if(light&&!t.dead){t.stagger=Math.min(t.stagger||0,BOW.gruntStagger);}
       if(pow)bowPowerFx(a,t,s.vx/len,s.vz/len);
       if(s.bow){const P=a.fighters[0];
@@ -122,7 +123,7 @@ export const BOW_ACC={base:.7,far:4,farK:.025,min:.35,max:.97,solid:[1,.3],graze
 export function bowHitChance(p,d){const A=BOW_ACC;return Math.max(A.min,Math.min(A.max,A.base+(p.bowAcc||0)+(p.gearBowAcc||0)-Math.max(0,d-A.far)*A.farK));}
 // 활 합체: 맞은 순간 터지는 효과 (불화살·번개 화살)
 function bowFuseHit(a,s,t){const p=a.fighters[0];if(!p)return;
-  if(p.fireArrow){const F=BOW_FUSE.fire;a.burst?.(t.x,t.z,0xff7a2a,16);a.burst?.(t.x,t.z,0xffd36a,10);explode(a,t.x,t.z,F.r,s.dmg*F.k);a.event('fireArrow','',{owner:0});}
+  if(p.fireArrow){const F=BOW_FUSE.fire;a.burst?.(t.x,t.z,0xff7a2a,16);a.burst?.(t.x,t.z,0xffd36a,10);explode(a,t.x,t.z,F.r,s.dmg*F.k,t.grunt?null:t);a.event('fireArrow','',{owner:0});}
   if(p.thunderArrow){const T=BOW_FUSE.thunder;const L=targets(a).filter(o=>o!==t&&!o.dead&&!o.under&&Math.hypot(o.x-t.x,o.z-t.z)<T.r).sort((u,v)=>Math.hypot(u.x-t.x,u.z-t.z)-Math.hypot(v.x-t.x,v.z-t.z)).slice(0,T.n);let from=t;
     for(const o of L){a.effects.push({type:'repairLink',x:o.x,z:o.z,y:1,tx:from.x,tz:from.z,life:.35,max:.35,zap:true},{type:'boltBurst',x:o.x,z:o.z,y:1.1,r:a.random()*6.3,life:.35,max:.35});a.burst?.(o.x,o.z,0x8fe8ff,8);hit(a,o,s.dmg*T.k,o.x-from.x,o.z-from.z,3);from=o;}
     if(L.length)a.event('thunderArrow','',{owner:0});}}
@@ -146,6 +147,7 @@ function swipeTick(a,p,dt){
   a.effects.push({type:'slash',x:p.x,z:p.z,y:(p.y||0)+1,angle:ang,combo:fin?3:1+(n&1),hc:true,range:R,life:.24,max:.24});
   a.event(fin?'slash3':n&1?'slash1':'slash2','',{owner:0});
 }
+const COIL_NEAR=2.6;
 export function bowTick(a,dt){
   tickRain(a,dt);
   const p=a.fighters[0];if(!p||!a.simple||!a.horde)return;
@@ -159,7 +161,9 @@ export function bowTick(a,dt){
   p.stanceT=(p.stanceT||0)+dt;
   const inp=a.lastInput||{x:0,z:0},moving=Math.hypot(inp.x||0,inp.z||0)>BOW.still;
   const busy=sword||moving||p.respawn>0||p.hitstun>0||p.dropIn>0||p.held||p.grabTimer>0||p.charging||(p.recover||0)>0||a.finished;
-  let t=null;if(!busy){let bd=BOW.range;for(const e of targets(a)){if(e.under||e.dead)continue;let d=Math.hypot(e.x-p.x,e.z-p.z);if(e.nest&&d<BOW.range-.5)d-=BOW.nestBias;/* 2026-12-05 좀비 둥지: 사거리 안이면 조금 더 먼저 노림 (좀비가 계속 나와도 둥지를 부술 수 있게) */if(d<bd){bd=d;t=e;}}}   // 땅속 좀비는 안 노림
+  let t=null;if(!busy){let bd=BOW.range;for(const e of targets(a)){if(e.under||e.dead)continue;let d=Math.hypot(e.x-p.x,e.z-p.z);if(e.nest&&d<BOW.range-.5)d-=BOW.nestBias;/* 2026-12-05 좀비 둥지: 사거리 안이면 조금 더 먼저 노림 (좀비가 계속 나와도 둥지를 부술 수 있게) */if(d<bd){bd=d;t=e;}}
+    /* 2026-12-24 거미 요괴 석등: 「석등부터 베세요」라면서 활이 안 노리던 것 → 사거리 안 석등을 먼저 쏨 (바로 앞에 붙은 좀비가 있으면 좀비부터) */
+    if(!(t?.grunt&&bd<COIL_NEAR)){let cd=BOW.range;for(const b of a.blocks){if(!b.alive||b.prop!=='coil')continue;const d=Math.hypot(b.x-p.x,b.z-p.z);if(d<cd){cd=d;t=b;}}}}
   if(!t){p.bowT=0;p.bowAim=null;if(moving)p.bowFired=false;return;}   /* 2026-12-04 사용자 「움직이고 멈춘 뒤 쏘기까지 너무 김」: 멈추면 첫 발은 짧은 first(.3초)로 (전엔 계속 draw .85초) */
   p.bowAim=t;p.angle=Math.atan2(t.x-p.x,t.z-p.z);
   if(p.bowCool>0)return;

@@ -1,4 +1,5 @@
 import {TEST} from './test-mode.js';
+import {spawnAt} from './horde.js';
 // 첫 판 연습 방: 게임을 처음 하는 사람에게 방 1을 '연습'으로 바꿔 한 가지씩 직접 해 보게 한다.
 // 주변을 어둡게 하고 지금 누를 곳(조이스틱·대시 버튼·칼바람 스위치·위 막대)만 밝게 비춘다.
 // 적은 단계마다 조금씩만 나오고(0 → 1 → 3 → 6대), 연습 중엔 거의 공격하지 않는다.
@@ -79,4 +80,20 @@ export function createFirstLesson(root,{onStep}={}){if(TEST.quiet)return {tick()
     // '안내 다시 보기': 다음 판에 연습 방을 다시
     reset(){store('again');},
   };
+}
+
+// ── 2026-12-24 첫 5분: 글 없이 손짓만. 처음 두 판에서 가만히 있으면 화면 아래에 손가락이 끄는 시늉을 보여 주고,
+//    첫 방에서는 좀비가 먼저 다가옴(가만히 있으면 게임이 멈춘 것처럼 보이던 것). 방에서 벨 좀비 수는 그대로
+export const IDLE_HELP={runs:2,show:2.5,come:4.5,again:5,n:3,far:6.5};
+let idleT=0,comeT=0;
+export function idleHelp(a,dt,{on,runs,moving}){
+  let el=document.getElementById('moveHand');
+  if(!on||runs>=IDLE_HELP.runs||moving||a.ink?.mode){idleT=0;comeT=0;if(el&&!el.hidden)el.hidden=true;return;}
+  idleT+=dt;comeT+=dt;
+  if(idleT>IDLE_HELP.show){if(!el){el=document.createElement('div');el.id='moveHand';el.setAttribute('aria-hidden','true');el.innerHTML='<i></i><b></b>';(document.getElementById('app')||document.body).append(el);}el.hidden=false;}
+  const h=a.horde,p=a.fighters[0];
+  if(a.run?.room===0&&a.run.phase==='fight'&&comeT>IDLE_HELP.come&&h?.queue?.length&&!h.grunts.some(g=>!g.dead&&!g.nest&&Math.hypot(g.x-p.x,g.z-p.z)<9)){
+    comeT=IDLE_HELP.come-IDLE_HELP.again;const zs=a.layout?.zScale||1;
+    for(let i=0;i<IDLE_HELP.n;i++){const q=h.queue.indexOf('grunt');if(q<0)break;h.queue.splice(q,1);spawnAt(a,'grunt',p.x-IDLE_HELP.far,Math.max(-4.4*zs,Math.min(4.4*zs,p.z+(i-1)*1.8)));}
+  }
 }

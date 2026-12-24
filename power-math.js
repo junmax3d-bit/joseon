@@ -5,7 +5,7 @@ export function powerOf(o){
   const tank=(o.hp+shield)/(1-Math.min(.25,o.damageReduction||0));
   const hit=(14+(o.damageBonus||0))*(1+(o.runCrit||0)/2);
   const extra=(5+(o.runRoomHeal||0))*3+(o.runRoomShield||0)*2+(o.speedBonus||0)*20
-    +(o.runStartCards?.length||0)*30+(o.runFirstRare?20:0)+(o.runBolt||0)*10+(o.runRerolls||0)*10+(o.runReach||0)*25+(o.runOverTime||0)*50+(o.petCoreEvery?60/o.petCoreEvery:0);
+    +(o.runStartCards?.length||0)*30+(o.runFirstRare?20:0)+(o.runBolt||0)*10+(o.runRerolls||0)*10+(o.runReach||0)*25+(o.runOverTime||0)*50+(o.inkPow||0)*100/* 붓 다듬기: 단계당 +3 */+(o.petCoreEvery?60/o.petCoreEvery:0);
   return Math.max(1,Math.round(Math.sqrt(Math.max(1,tank)*Math.max(1,hit))*10+extra));
 }
 

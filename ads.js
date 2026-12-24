@@ -15,6 +15,7 @@ const state={rewarded:'idle',interstitial:'idle'};   // idle | loading | ready
 // hooks: {onShow, onClose} 광고가 화면을 덮는 동안 게임 소리·진행을 멈추고 되살림. ID가 빈 종류는 꺼짐
 export function useTossAds(fns,groupIds={},h={}){sdk=fns;Object.assign(ids,groupIds);hooks=h;state.rewarded=state.interstitial='idle';}
 export const adsSupported=(kind='rewarded')=>{if(!ids[kind])return false;try{return sdk.loadFullScreenAd.isSupported?.()!==false&&sdk.showFullScreenAd.isSupported?.()!==false;}catch{return false;}};
+export const adReady=kind=>state[kind]==='ready';
 export const adShowing=()=>showing;
 
 // 미리 불러오기. 같은 종류는 한 번에 하나만

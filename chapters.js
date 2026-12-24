@@ -23,19 +23,25 @@ export const CHAPTERS=[
  {id:1,power:600,name:'대숲길',region:1,boss:'furnace',hp:1.15,dmg:.57,count:1.4,alive:1,   /* 2026-12-06 챕터 1~5 난이도 검수: 챕터마다 곱으로 너무 세짐(챕터 5 ≈ 챕터 1의 20배) → 완만하게 (전 hp 1.65 dmg 1.8 count 1.15) */ bossHp:.95,bossDmg:.8,bossGap:.85,summon:1,bolt:1.25,first:150,desc:'어두운 대숲 사이로 떼가 밀려와요'},
  {id:2,power:800,name:'도깨비 궁궐',region:2,boss:'volt',hp:1.2,dmg:.63,count:.65,alive:1,   /* 전 2.3·2.4·1.3·2 */ bossHp:1.05,bossDmg:.85,bossGap:.78,summon:1,bolt:1.5,first:200,desc:'도깨비불이 떠도는 궁궐 마당'},
  {id:3,power:1150,name:'안개 늪',region:3,boss:'frost',hp:1.25,dmg:.69,count:.7,alive:1,   /* 전 3.0·3.1·1.45·3 */ bossHp:1.25,bossDmg:.85,bossGap:.7,summon:2,bolt:1.75,first:250,desc:'안개 낀 늪가 · 더 많은 떼'},
- {id:4,power:1400,   /* 2026-12-06 강화 효과를 키워(공격 +2·생명 +8) 대장간만으로 1324 → 권장을 올려 장비·검객 성장도 필요하게 (전 1050·1250) */ name:'무너진 산성',region:4,boss:'reactor',hp:1.3,dmg:.75,count:.8,alive:2,   /* 2026-12-06 진행 시뮬: 5장 3번 방(대포·궁수·둥지)에서 매번 체력 180~290%를 잃어 3번 방에서만 계속 쓰러짐 → 수 .9→.8 */   /* 전 3.75·3.8·1.6·4 */ bossHp:1.35,bossDmg:.85,bossGap:.62,summon:2,bolt:2,first:400,desc:'무너진 산성과 마지막 보스'},
+ {id:4,power:1400,   /* 2026-12-06 강화 효과를 키워(공격 +2·생명 +8) 대장간만으로 1324 → 권장을 올려 장비·검객 성장도 필요하게 (전 1050·1250) */ name:'무너진 산성',region:4,boss:'reactor',hp:1.3,dmg:.75,count:.8,alive:2,   /* 2026-12-06 진행 시뮬: 5장 3번 방(대포·궁수·둥지)에서 매번 체력 180~290%를 잃어 3번 방에서만 계속 쓰러짐 → 수 .9→.8 */   /* 전 3.75·3.8·1.6·4 */ bossHp:2.1,hardBossHp:1.6,/* 2026-12-24 마지막 두목전 28초→42초 (전 1.35), 악몽은 1.6으로 덜 올림 */bossDmg:.85,bossGap:.62,summon:2,bolt:2,first:400,desc:'무너진 산성과 마지막 보스'},
 ];
 const chapterBase=i=>CHAPTERS[Math.max(0,Math.min(CHAPTERS.length-1,i|0))];
 // ── 악몽 (2026-12-06 출시 준비): 5장 보스를 깨면(엔딩 뒤) 열리는 두 번째 난이도. 같은 5장을 적이 더 세게, 엽전 2배로
 //    1장부터 다시 차례로 열림. 저장: chapter.hard(고름), hb·hc(악몽 장별 최고 방·격파 수)
 /* 장마다 배수 (진행 시뮬 2026-12-06: 한 배수로는 악몽 1·2·4장은 첫판에 깨고 3장 8판·5장 17판에도 못 깸 → 앞은 세게, 3·5장은 약하게) */
 export const HARD={hp:[2,1.9,1.5,1.7,1.45],dmg:[1.8,1.7,1.35,1.55,1.3],bossHp:1.6,bolt:2,first:2,power:[1450,1550,1650,1750,1850]};
-const hardCache=[];
-function hardChapter(i){const c=chapterBase(i);return hardCache[c.id]||(hardCache[c.id]={...c,hard:true,name:'악몽 · '+c.name,hp:+(c.hp*HARD.hp[c.id]).toFixed(2),dmg:+(c.dmg*HARD.dmg[c.id]).toFixed(2),bossHp:+((c.bossHp||1)*HARD.bossHp).toFixed(2),bolt:c.bolt*HARD.bolt,first:c.first*HARD.first,power:HARD.power[c.id]});}
-export const chapterOf=(i,hard=false)=>hard?hardChapter(i):chapterBase(i);
+// 2026-12-24 악몽 1~4단: 한 단의 5장까지 깨면 다음 단이 열림. 1단은 예전 악몽 그대로(기록 hb·hc), 2~4단 기록은 hx[단]. 고른 단은 hl
+export const HARD_TIERS=4,TIER={hp:[1,1.2,1.45,1.75],dmg:[1,1.1,1.2,1.32],bolt:[1,1.25,1.5,1.75],power:[0,40,80,120],chest:[null,1,2,2]};
+const hardCache={};
+function hardChapter(i,L=1){const c=chapterBase(i),t=Math.max(1,Math.min(HARD_TIERS,L===true?1:L|0))-1,key=c.id+'-'+t;return hardCache[key]||(hardCache[key]={...c,hard:t+1,name:(t?`악몽 ${t+1}단 · `:'악몽 · ')+c.name,hp:+(c.hp*HARD.hp[c.id]*TIER.hp[t]).toFixed(2),dmg:+(c.dmg*HARD.dmg[c.id]*TIER.dmg[t]).toFixed(2),bossHp:+((c.hardBossHp||c.bossHp||1)*HARD.bossHp).toFixed(2),bolt:+(c.bolt*HARD.bolt*TIER.bolt[t]).toFixed(2),first:Math.round(c.first*HARD.first*TIER.bolt[t]),power:HARD.power[c.id]+TIER.power[t]});}
+export const chapterOf=(i,hard=false)=>hard?hardChapter(i,hard):chapterBase(i);
 export const hardUnlocked=c=>!!(c?.clears?.[CHAPTERS.length-1]>0);
-export const hardOn=c=>hardUnlocked(c)&&!!c.hard;
-export const hardOpen=c=>{let o=0;while(o<CHAPTERS.length-1&&(c?.hc?.[o]||0)>0)o++;return o;};
+// 단마다 기록 {b:최고 방, c:격파 수}
+export const hardRec=(c,L=1)=>L>1?(c?.hx?.[L]||{b:[],c:[]}):{b:c?.hb||[],c:c?.hc||[]};
+export const hardTierOpen=c=>{let L=1;while(L<HARD_TIERS&&(hardRec(c,L).c[CHAPTERS.length-1]||0)>0)L++;return L;};
+// 악몽이 꺼져 있으면 0, 켜져 있으면 고른 단(1~4)
+export const hardOn=c=>hardUnlocked(c)&&c.hard?Math.max(1,Math.min(hardTierOpen(c),c.hl|0||1)):0;
+export const hardOpen=(c,L=hardOn(c)||1)=>{const k=hardRec(c,L).c;let o=0;while(o<CHAPTERS.length-1&&(k[o]||0)>0)o++;return o;};
 
 // 저장 데이터: open=열린 마지막 챕터 번호, pick=고른 챕터, best=챕터별 최고 방, clears=챕터별 보스 격파 수
 export function cleanChapters(c,bestRun=0){const safe=(v,max)=>Number.isInteger(v)?Math.max(0,Math.min(max,v)):0,n=CHAPTERS.length;
@@ -43,10 +49,10 @@ export function cleanChapters(c,bestRun=0){const safe=(v,max)=>Number.isInteger(
  if(!c&&bestRun)best[0]=Math.min(10,bestRun); // 챕터 전 저장: 예전 최고 방은 챕터 1 기록으로
  const open=Math.max(safe(c?.open,n-1),...clears.map((v,i)=>v>0?Math.min(n-1,i+1):0));
  const hb=Array.from({length:n},(_,i)=>safe(c?.hb?.[i],10)),hc=Array.from({length:n},(_,i)=>safe(c?.hc?.[i],1000000)),hard=c?.hard===true&&clears[n-1]>0;
- const q={open,pick:Math.min(open,safe(c?.pick,n-1)),best,clears,hard,hb,hc};if(hard)q.pick=Math.min(q.pick,hardOpen(q));return q;}
+ const q={open,pick:Math.min(open,safe(c?.pick,n-1)),best,clears,hard,hb,hc};{const hx={};for(let L=2;L<=HARD_TIERS;L++)if(c?.hx?.[L])hx[L]={b:Array.from({length:n},(_,i)=>safe(c.hx[L].b?.[i],10)),c:Array.from({length:n},(_,i)=>safe(c.hx[L].c?.[i],1000000))};q.hx=hx;q.hl=Math.max(1,safe(c?.hl,HARD_TIERS));}if(hard)q.pick=Math.min(q.pick,hardOpen(q));return q;}
 
 // 도전 한 판이 끝났을 때: 기록 갱신, 보스 격파면 다음 챕터 열기. 첫 클리어 엽전을 돌려줌
-export function finishChapter(c,i,cleared,won,hard=false){if(hard){const ch=chapterOf(i,true),n=CHAPTERS.length;c.hb=c.hb||Array(n).fill(0);c.hc=c.hc||Array(n).fill(0);c.hb[ch.id]=Math.max(c.hb[ch.id],cleared);let first=0,opened=null;if(won){if(!c.hc[ch.id])first=ch.first;c.hc[ch.id]++;if(ch.id+1<n&&c.hc[ch.id]===1){opened=ch.id+1;c.pick=ch.id+1;}}return {first,opened,hard:true};}
+export function finishChapter(c,i,cleared,won,hard=false){if(hard){const L=hard===true?1:hard,ch=chapterOf(i,L),n=CHAPTERS.length;if(L>1){c.hx=c.hx||{};c.hx[L]=c.hx[L]||{b:Array(n).fill(0),c:Array(n).fill(0)};}else{c.hb=c.hb||Array(n).fill(0);c.hc=c.hc||Array(n).fill(0);}const R=hardRec(c,L);R.b[ch.id]=Math.max(R.b[ch.id]||0,cleared);let first=0,opened=null,chest=null,tierUp=null;if(won){if(!R.c[ch.id]){first=ch.first;chest=TIER.chest[L-1];}R.c[ch.id]=(R.c[ch.id]||0)+1;if(R.c[ch.id]===1){if(ch.id+1<n){opened=ch.id+1;c.pick=ch.id+1;}else if(L<HARD_TIERS){tierUp=L+1;c.hl=L+1;c.pick=0;}}}return {first,opened,hard:L,chest,tierUp};}
  const ch=chapterOf(i);c.best[ch.id]=Math.max(c.best[ch.id],cleared);let first=0,opened=null;
  if(won){if(!c.clears[ch.id])first=ch.first;c.clears[ch.id]++;if(ch.id+1<CHAPTERS.length&&c.open<ch.id+1){c.open=ch.id+1;opened=ch.id+1;c.pick=ch.id+1;}}
  return {first,opened};}

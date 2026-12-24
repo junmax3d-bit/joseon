@@ -28,6 +28,7 @@ export function runOptions(p,paint=p.paint){
   runStartShield:t.startShield||0,
   runBaseDash:(t.dashRate||1)*(1-M.dash),runBaseLunge:(t.lunge||1)*(1+M.lunge),runBaseExtra:(t.dashExtra||0)+M.dashExtra,
   runFirstRare:!!(t.firstRare||o.runFirstRare),
+  inkPow:(p.upgrades.ink||0)*.03,inkLen:M.inkLen,inkStart:M.inkStart>0, // 붓 다듬기(대장간) · 서예(수련)
   runRerolls:(o.runRerolls||0)+gearTotals(p).rerolls, // 향낭 (장비 새 종류)
   runRoomHeal:(o.runRoomHeal||0)+p.upgrades.craft*2+(o.petRoomHeal||0)+(t.roomHeal||0)+gearTotals(p).roomHeal+M.roomHeal,
   runRoomShield:(o.runRoomShield||0)+(o.petRoomShield||0)+gearTotals(p).roomShield+M.roomShield, // 철릭·수호 부적

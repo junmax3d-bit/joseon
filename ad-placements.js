@@ -3,7 +3,7 @@
 // ctx: {arena, profile(), save(), modal(html), hide(), freeze(on), playEffect(e), revivePlayer(a), giveUpRun(a)}
 // 그림: assets/ui/ad-btn.webp(버튼), ad-chest.webp(무료 상자), ad-revive.webp(이어하기) · 지시서 26
 // 토스 광고 정책: 광고 버튼엔 '광고'를 밝히고, 끝까지 본 보상형만 보상, 막힌 화면 없음(그만하기·닫기 항상 있음)
-import {preloadAd,showRewardedAd,showInterstitialAd,adsSupported} from './ads.js';
+import {preloadAd,showRewardedAd,showInterstitialAd,adsSupported,adReady} from './ads.js';
 import {AD_RULES,chestReady,chestBolts,claimChest,InterstitialPacer} from './ad-rewards.js';
 
 const adMark='<i class="adMark" aria-label="광고">광고</i>';
@@ -69,9 +69,17 @@ export function setupAds(ctx){
   });
 
   // 5) 전면 광고: 결과 화면을 닫을 때 (3판마다 · 조건은 ad-rewards.js)
+  // 2026-12-24: 광고를 기다리다 두 번 누르면 새로 시작한 판이 날아가던 것 → 한 번만 받고 버튼을 잠금. 광고가 아직 안 왔으면 기다리지 않고 바로 넘어감(다음 판에 보여 줌)
+  let leaving=false;
   async function afterResult(next){
-    pacer.noteRun(watchedThisRun);watchedThisRun=false;
-    if(adsSupported('interstitial')&&pacer.due(ctx.profile().matches||0)){pacer.shown();await showInterstitialAd();}
+    if(leaving)return;leaving=true;
+    try{
+      pacer.noteRun(watchedThisRun);watchedThisRun=false;
+      if(adsSupported('interstitial')&&pacer.due(ctx.profile().matches||0)){
+        if(adReady('interstitial')){for(const b of document.querySelectorAll('.resultActions button')){b.disabled=true;b.textContent='잠깐만요…';}if(await showInterstitialAd())pacer.shown();}
+        else preloadAd('interstitial');
+      }
+    }catch(e){console.warn('afterResult',e);}finally{leaving=false;}
     next();
   }
 

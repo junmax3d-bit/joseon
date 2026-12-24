@@ -18,7 +18,7 @@ export function createFortuneUi(root,{effect=()=>{},onOpen=()=>{},onClose=()=>{}
  const fx=type=>effect({type,owner:0});
  function build(){
   el=document.createElement('section');el.id='fortuneBox';el.setAttribute('role','dialog');el.setAttribute('aria-label','점괘판');el.hidden=true;
-  el.classList.toggle('art',FORT_ART_READY);if(FORT_ART_READY){el.style.setProperty('--fFrame',`url(${ART19_20.frame})`);el.style.setProperty('--fBellArt',`url(${ART19_20.bell})`);}
+  el.classList.toggle('art',FORT_ART_READY);if(FORT_ART_READY){el.style.setProperty('--fFrame',`url(${new URL(ART19_20.frame,document.baseURI)})`);el.style.setProperty('--fBellArt',`url(${new URL(ART19_20.bell,document.baseURI)})`);}
   const strip=[...FORT_STRIP,...FORT_STRIP,...FORT_STRIP].map(s=>`<i class="fSym s-${s}"><img src="${FORT_ART(s)}" alt="${FORT_NAME[s]}" draggable="false"></i>`).join('');
   el.innerHTML=`<div class="fPanel"><div class="fHead"><b>점괘판</b><small class="fPulls"></small></div>
    <div class="fBody"><div class="fFrame"><div class="fReels">${[0,1,2].map(i=>`<div class="fReel" data-reel="${i}"><div class="fStrip">${strip}</div></div>`).join('')}<i class="fLine" aria-hidden="true"></i></div></div>

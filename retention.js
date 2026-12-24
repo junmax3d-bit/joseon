@@ -24,17 +24,23 @@ export function offers(profile,stage){const offset=(profile.matches+stage*2)%MOD
 export function equip(options,id,paint='standard'){const m=evolvedModule(id,options.robotLevel||1);return {...options,module:m?.id||'standard',moduleTier:m?.tier||0,paint,wallChain:m?.wallChain||0,finisherRange:m?.finisherRange||0,turretRate:m?.turretRate||.9,craftHeal:m?.craftHeal||0,coreHeal:m?.coreHeal||0,transformShield:m?.transformShield||0,damageReduction:m?.damageReduction||0,shieldInterval:m?.shieldInterval||0,shieldAmount:m?.shieldAmount||0,overhealShield:m?.overhealShield||0,jumpEvade:m?.jumpEvade||0,jumpCooldown:m?.jumpCooldown||0,evadeFinisher:m?.evadeFinisher||0,hp:options.hp+(m?.hp||0),damageBonus:options.damageBonus+(m?.damage||0),speedBonus:options.speedBonus+(m?.speed||0),turretBonus:options.turretBonus+(m?.turret||0),startParts:m?.parts||0,playerCells:3,playerDuration:(m?.duration||8)+(options.petDuration||0),finisherBonus:m?.finisherBonus||0,partHeal:m?.heal||0};}
 export function dayKey(date=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);}
 // 2026-12-06 출시 준비: 오늘의 의뢰를 칼 게임에 맞게 (예전 로봇 경기 의뢰 「KO·상자 던지기」 → 좀비 베기·방 깨기·일필휘지)
-export const QUEST_COIN=100,QUEST_ALL=300;
+export const QUEST_COIN=100;
+// 2026-12-24 오늘의 글자: 날마다 바뀌는 한글 비급 하나를 토벌에서 붓으로 쓰면 상자. 의뢰를 모두 끝내도 상자
+export const QUEST_CHEST=1,JAMO_DAY=['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ'],JAMO_CHEST=0;
+export const todayJamo=(date=new Date())=>JAMO_DAY[Math.floor(Date.parse(dayKey(date)+'T00:00:00+09:00')/86400000)%JAMO_DAY.length];
+export const questGifts=p=>p.daily?.gifts||[];
+export function takeQuestGift(p){const g=questGifts(p);if(!g.length)return null;const t=g[0];p.daily.gifts=g.slice(1);return {chest:t};}
 export function contracts(profile,date=new Date()){
  const day=dayKey(date),rotation=Math.floor(Date.parse(day+'T00:00:00+09:00')/86400000)%3;
- if(!profile.daily||profile.daily.day!==day||profile.daily.v!==2)profile.daily={v:2,day,progress:[0,0,0],claimed:[false,false,false],complete:false};/* v2: 예전 로봇 의뢰 진행은 버림 */
+ if(!profile.daily||profile.daily.day!==day||profile.daily.v!==2)profile.daily={v:2,day,progress:[0,0,0],claimed:[false,false,false],complete:false,jamo:false,gifts:[...(profile.daily?.gifts||[])]};/* v2: 예전 로봇 의뢰 진행은 버림 */
  return [{id:'kills',title:'좀비 150마리 베기',goal:150},{id:'rooms',title:'방 8개 깨기',goal:8},[{id:'ink',title:'일필휘지 5번 긋기',goal:5},{id:'bolts',title:'엽전 1,000닢 줍기',goal:1000},{id:'runs',title:'토벌 2번 떠나기',goal:2}][rotation]].map((t,i)=>({...t,value:Math.min(t.goal,profile.daily.progress[i]||0),claimed:!!profile.daily.claimed[i]}));
 }
 const questAmount=(id,a)=>id==='kills'?(a.horde?.kills||0):id==='rooms'?(a.run?.cleared||0):id==='ink'?(a.metrics?.inkStrokes||0):id==='bolts'?(a.boltsPicked||0):id==='runs'?1:0;
 export function awardLoop(profile,arena,reward,date=new Date()){
  const tasks=contracts(profile,date);let bonus=0,completed=[];
  if(arena.run)for(let i=0;i<3;i++){const t=tasks[i];profile.daily.progress[i]=Math.min(t.goal,(profile.daily.progress[i]||0)+questAmount(t.id,arena));if(!profile.daily.claimed[i]&&profile.daily.progress[i]>=t.goal){profile.daily.claimed[i]=true;bonus+=QUEST_COIN;completed.push(t.title);}}
- if(profile.daily.claimed.every(Boolean)&&!profile.daily.complete){profile.daily.complete=true;bonus+=QUEST_ALL;completed.push('오늘의 의뢰 모두 완료');}
+ if(profile.daily.claimed.every(Boolean)&&!profile.daily.complete){profile.daily.complete=true;profile.daily.gifts=[...questGifts(profile),QUEST_CHEST];completed.push('오늘의 의뢰 모두 완료');}
+ if(arena.run&&!profile.daily.jamo&&(arena.metrics?.jamo?.[todayJamo(date)]||0)>0){profile.daily.jamo=true;profile.daily.gifts=[...questGifts(profile),JAMO_CHEST];completed.push(`오늘의 글자 「${todayJamo(date)}」`);}
  let mastery=null;const module=MODULES.find(m=>m.id===arena.options.module);
  if(module&&reward.passed){const previous=profile.mastery[module.id]||0;profile.mastery[module.id]=Math.min(3,previous+1);mastery={name:module.name,value:profile.mastery[module.id],unlocked:previous<3&&profile.mastery[module.id]===3};if(mastery.unlocked)bonus+=40;}
  profile.coins+=bonus;return {bonus,completed,mastery};

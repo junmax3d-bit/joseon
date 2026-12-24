@@ -8,7 +8,7 @@ import {CHESTS,chestImg} from './chests.js';
 import {playerPower,powerAfter} from './power.js';
 
 // 강화마다 지금 능력치 (runOptions 기준, 검객·펫 포함)
-const statNow={power:o=>14+o.damageBonus,armor:o=>o.hp,craft:o=>5+o.runRoomHeal};
+const statNow={power:o=>14+o.damageBonus,armor:o=>o.hp,craft:o=>5+o.runRoomHeal,ink:o=>100+Math.round((o.inkPow||0)*100)};
 // 다음으로 넘을 챕터 (아직 안 깬 첫 챕터, 다 깼으면 마지막)
 const goalChapter=p=>CHAPTERS.find(c=>!p.chapter?.clears?.[c.id])||CHAPTERS[CHAPTERS.length-1];
 
